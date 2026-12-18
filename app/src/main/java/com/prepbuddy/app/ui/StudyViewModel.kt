@@ -3,16 +3,30 @@ package com.prepbuddy.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.prepbuddy.app.data.SeedRepository
+import com.prepbuddy.app.data.StudyRepository
+import com.prepbuddy.app.domain.StudyEdit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal enum class ImportState { LOADING, READY, SYNCING, SYNCED, FAILED }
+internal class Notice(val message: String, val undo: StudyRepository.Undo? = null)
 
-internal class StudyViewModel(private val seed: SeedRepository) : ViewModel() {
+internal class StudyViewModel(
+    private val seed: SeedRepository,
+    private val study: StudyRepository,
+) : ViewModel() {
     private val _import = MutableStateFlow(ImportState.LOADING)
     val importState = _import.asStateFlow()
+    private val _notice = MutableStateFlow<Notice?>(null)
+    val notice = _notice.asStateFlow()
+    val tree = study.tree
+        .catch { _import.value = ImportState.FAILED }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
         sync(firstLaunch = true)
@@ -29,6 +43,35 @@ internal class StudyViewModel(private val seed: SeedRepository) : ViewModel() {
                 throw e
             } catch (_: Exception) {
                 _import.value = ImportState.FAILED
+            }
+        }
+    }
+
+    fun edit(change: StudyEdit) {
+        _notice.value = null
+        viewModelScope.launch {
+            try {
+                val undo = study.edit(change) ?: return@launch
+                val message = if (change is StudyEdit.Delete) "Item removed" else "Marked all done"
+                _notice.value = Notice(message, undo)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _notice.value = Notice("Couldn’t save changes. Please try again.")
+            }
+        }
+    }
+
+    fun dismiss(message: Notice, undo: Boolean) {
+        if (!_notice.compareAndSet(message, null) || !undo) return
+        val change = message.undo ?: return
+        viewModelScope.launch {
+            try {
+                study.undo(change)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _notice.value = Notice("Couldn’t undo. Check your latest changes.")
             }
         }
     }

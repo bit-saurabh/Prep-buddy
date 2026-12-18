@@ -19,6 +19,6 @@ internal class AppContainer(application: Application) {
     ).build()
 
     val seed = SeedRepository(database, application.assets, clock)
-    val study = StudyRepository(database)
+    val study = StudyRepository(database, clock)
     val events = EventRepository(database.events(), clock)
 }

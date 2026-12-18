@@ -36,7 +36,7 @@ class DatabaseTest {
         val root = dao.insert(NodeRow(title = "Subject", seedKey = "subject", position = 0))
         val child = dao.insert(NodeRow(parentId = root, title = "Leaf", position = 1))
         dao.saveLeaves(listOf(LeafRow(child, StudyStatus.DONE, 15, 10)))
-        val records = StudyRepository(db).records.first()
+        val records = StudyRepository(db, clock).records.first()
         assertEquals(2, records.size)
         assertNull(records.first().state)
         assertEquals(root, records.last().node.parentId)

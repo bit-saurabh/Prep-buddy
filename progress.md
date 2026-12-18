@@ -173,3 +173,37 @@ Did the X300 install or update and pass the shell checks above? Please report an
 - Not verified / needs device test: Android instrumentation compiled only. No phone launch or on-device Re-sync result. The Settings button interaction will be exercised with Subjects in P2-03.
 - Commit: P2-02: seed bundled study files and add manual re-sync
 - Decisions, surprises, blockers: The Gradle directory setter required path strings. RoomDatabase here needs explicit close in finally in the persistence test. Corrected both before the passing run. Source text is bundled but never displayed. First-run state is committed with the rows, and a manual re-sync reads all files again.
+
+### P2-03: Progress tracking and signed Part A update
+- Date: 2026-12-18
+- What changed (key files): domain/Progress.kt, StudyRepository, StudyViewModel, PrepBuddyShell, StudyScreen and StudyDialog implement equal leaf weighting, status timestamps, Subjects, the topic tree, node editing and ordering, confirmed bulk completion and undo. The Home placeholder shows version 0.2.0, counts and overall progress. Settings contains only Re-sync. Increased versionCode to 3 with signing unchanged. Added ProgressTest, extended ShellTest and SeedDatabaseTest, updated docs/PLAN.md and docs/TASKS.md and wrote docs/PART-A-CHECK.md.
+- Verified (command and result): `.\gradlew.bat --offline :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` succeeded. All 20 JVM tests passed with zero failures, errors or skips. The first full run passed 19/20 because the simulated viewport did not contain Arrays. The test now scrolls the lazy list before selecting each item. The ShellTest rerun passed both tests, then the full suite passed including numeric progress-bar assertions.
+- Verified (APK): Android Build Tools `apksigner.bat verify --print-certs` confirmed a valid signature matching the original Phase 1 APK. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app, 0.2.0 (3), min 26, target 37 and no INTERNET or storage permissions. Python zipfile compared the eight packaged Markdown assets to the originals byte-for-byte. `Get-FileHash` returned the digest below.
+- Not verified / needs device test: No X300 install, launch, visual or touch inspection, force-stop, process restart or on-phone Re-sync. AndroidJUnitRunner did not run. Real Room close/reopen in a JVM simulation is distinct from killing and reopening the phone app. No upgrade migration test applies yet because this is the first schema.
+- Commit: P2-03: track leaf progress and edit the Subjects tree
+- Decisions, surprises, blockers: In progress changes the derived parent status but contributes zero to the done fraction. Bulk undo restores exact status and timestamp rows. Removed or renamed source keys follow the approved archive rule. Offline lint showed 0 errors, 1 obsolete AndroidX lifecycle registry warning. UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage were skipped.
+
+## Phase 2: Part A  [status: awaiting owner device check]
+
+### Part A summary
+The Phase 1 review (2388b4c), Room (2f90a96), seed import (c9664d9) and P2-03 are locally verified. Stopped after task 3. The rest of Phase 2 remains open. No task/checklist, revision, theme selection, dashboard or Diagnostics feature was built.
+
+### Exact JVM coverage
+- Plain JUnit 4 with kotlin.test, 13 passed. TabTest (1) checked ordered navigation. SeedTest (6) checked title cleanup, fences and ignored deeper levels, jumps and duplicate keys, invalid input, repeat sync with edits/removal/return and structural changes. ProgressTest (6) checked empty/untouched, weighting, in-progress behavior, timestamps, confirmed bulk edits and tree changes through sync.
+- Robolectric using the shared AndroidJUnit4 sources, 7 passed. DatabaseTest (3) covered constraints/joins, rollback and event pruning. SeedDatabaseTest (2) covered real file import, idempotency, persistence and exact undo of bulk completion and deletion. ShellTest (2) covered navigation and version, then Arrays Done, Strings In progress, topic and subject counts, numeric DSA and overall bar values, Settings → Re-sync and retained statuses.
+- Android device tests executed: 0. Instrumentation APK assembled successfully. Manual checklist pending.
+
+### Owner handoff
+- App APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- SHA-256: `C72717E0614396B71D894FE8A5FD620EE1374CC87029BA1765B371DD533193B7`
+- Follow docs/PART-A-CHECK.md. Copy the APK into Download, open it and choose Update over the existing app. Never uninstall or clear data. Expect Home 0.2.0, 8 subjects and 133 topics. Set Arrays to Done and Strings to In progress. Expect DSA 1/28 and overall 1/133. Force-stop via App info, reopen, then run Settings → Re-sync study material twice. Expect the same counts and statuses.
+
+### Concepts used (teach-back)
+- Room generates the SQLite access code from Kotlin entities and DAO queries.
+- A transaction commits the whole import together or leaves the previous tree intact.
+- A seedKey identifies the source heading even if you edit the display title locally.
+- Parents compute their progress from leaves so a small subject cannot outweigh a large one.
+- StateFlow sends a new snapshot to Compose when Room data changes, similar to updating React state.
+
+### Open questions
+Did the X300 update, reopen and retain both topic statuses after Re-sync? Please record any skipped steps or unexpected counts. No further work has started.

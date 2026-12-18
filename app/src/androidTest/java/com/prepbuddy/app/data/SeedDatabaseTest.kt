@@ -5,6 +5,8 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.prepbuddy.app.domain.StudyStatus
+import com.prepbuddy.app.domain.StudyEdit
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -15,6 +17,29 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SeedDatabaseTest {
+    @Test fun editsAndBulkUndoRestoreExactRows() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, PrepDatabase::class.java).build()
+        try {
+            val repo = StudyRepository(db, Clock.systemUTC())
+            SeedRepository(db, context.assets, Clock.systemUTC()).sync()
+            val subject = repo.tree.first().subjects.first()
+            val arrays = subject.children.single { it.node.title == "Arrays" }.node.id
+            repo.edit(StudyEdit.SetStatus(arrays, StudyStatus.IN_PROGRESS))
+            val before = db.study().snapshot()
+            val undo = repo.edit(StudyEdit.SetStatus(subject.node.id, StudyStatus.DONE, true))
+            assertEquals(28, repo.tree.first().overall.done)
+            repo.undo(requireNotNull(undo))
+            assertEquals(before, db.study().snapshot())
+            val deletion = repo.edit(StudyEdit.Delete(subject.node.id))
+            assertEquals(105, repo.tree.first().overall.total)
+            repo.undo(requireNotNull(deletion))
+            assertEquals(before, db.study().snapshot())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun realAssetsAreIdempotentAndSurviveDatabaseReopen() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = "seed-test-${UUID.randomUUID()}.db"

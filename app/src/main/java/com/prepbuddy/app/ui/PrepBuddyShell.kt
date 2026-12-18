@@ -1,26 +1,15 @@
 package com.prepbuddy.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.TextButton
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -29,27 +18,48 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.prepbuddy.app.BuildConfig
 import com.prepbuddy.app.R
+import com.prepbuddy.app.domain.StudyTree
+
+private const val DetailRoute = "subject/{id}"
 
 @Composable
 internal fun PrepBuddyShell(model: StudyViewModel) {
     val sync by model.importState.collectAsStateWithLifecycle()
+    val tree by model.tree.collectAsStateWithLifecycle()
+    val notice by model.notice.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
     val colors = MaterialTheme.colorScheme
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(notice) {
+        val item = notice ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(
+            message = item.message,
+            actionLabel = if (item.undo != null) "Undo" else null,
+            duration = SnackbarDuration.Long,
+        )
+        model.dismiss(item, result == SnackbarResult.ActionPerformed)
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = colors.surface) {
                 Tab.entries.forEach { tab ->
-                    val selected = entry?.destination?.route == tab.route
+                    val selected = route == tab.route || (route == DetailRoute && tab == Tab.Subjects)
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            if (!selected) {
+                            if (route != tab.route) {
+                                if (route == DetailRoute || route == "settings") nav.popBackStack()
                                 nav.navigate(tab.route) {
                                     popUpTo(Tab.Home.route) { saveState = true }
                                     launchSingleTop = true
@@ -66,7 +76,7 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
     ) { padding ->
         Column(Modifier.padding(padding)) {
             Row(
-                Modifier.padding(horizontal = 22.dp, vertical = 16.dp),
+                Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -83,7 +93,7 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                if (entry?.destination?.route == Tab.Home.route) {
+                if (route == Tab.Home.route) {
                     TextButton(onClick = { nav.navigate("settings") { launchSingleTop = true } }) {
                         Text("Settings")
                     }
@@ -93,8 +103,22 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
                 composable("settings") {
                     SeedSettings(sync, { model.sync() }, { nav.popBackStack() })
                 }
+                composable(DetailRoute) { destination ->
+                    val id = destination.arguments?.getString("id")?.toLongOrNull()
+                    StudyScreen(tree, sync, id, model::edit, { model.sync() }, {}, { nav.popBackStack() })
+                }
                 Tab.entries.forEach { tab ->
-                    composable(tab.route) { Placeholder(tab) }
+                    composable(tab.route) {
+                        if (tab == Tab.Subjects) {
+                            StudyScreen(
+                                tree, sync, null, model::edit, { model.sync() },
+                                { id -> nav.navigate("subject/$id") { launchSingleTop = true } },
+                                {},
+                            )
+                        } else {
+                            Placeholder(tab, tree, sync)
+                        }
+                    }
                 }
             }
         }
@@ -102,7 +126,7 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
 }
 
 @Composable
-private fun Placeholder(tab: Tab) {
+private fun Placeholder(tab: Tab, tree: StudyTree?, sync: ImportState) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -128,6 +152,17 @@ private fun Placeholder(tab: Tab) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = colors.onSurfaceVariant,
             )
+            if (tab == Tab.Home) {
+                Text("Version " + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelLarge)
+                when {
+                    sync == ImportState.FAILED -> Text("Import failed. Open Settings to retry.")
+                    sync == ImportState.LOADING || tree == null -> Text("Loading study material…")
+                    else -> {
+                        Spacer(Modifier.height(8.dp))
+                        ProgressSummary("Overall progress", tree.overall, tree.countLabel())
+                    }
+                }
+            }
         }
     }
 }

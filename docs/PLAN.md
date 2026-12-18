@@ -66,6 +66,8 @@ Use epoch ms for every instant, local minutes 0–1439 for wall times and Monday
 
 ## Navigation and core behavior
 
+In Part A the app imports from the packaged assets on first launch. A single Room join exposes a consistent tree snapshot through Flow. The ViewModel keeps a StateFlow for the UI. The pure domain layer computes counts from active leaves and derives parent state. One Room transaction applies each edit and stores only changed rows. Undo for a delete or bulk completion restores the previous rows and timestamps if they have not changed since the action. Re-sync retains intentionally deleted rows as hidden and preserves manual position and title overrides. The Home placeholder displays the build version and one overall progress bar. Tracked details and the full owner test are in [PART-A-CHECK.md](PART-A-CHECK.md).
+
 Home, Subjects, Tasks, Revise and Timer are top-level destinations. Start at Home, keep a single copy of each tab with saved state, and pop details before leaving a tab. Respect font scaling, label icons, expose chart summaries, keep actions in reach and give each future empty screen a next action.
 
 - Home → Stats, Streak/heatmap, Goals, Settings. Part A keeps the Home placeholder with version and overall progress only. Due count waits for P2-07. Later add rings, streak, tasks left, quick timer and mini week chart. Settings → reminders list/editor, reliability, theme, revision options/read-only intervals, streak, goals, Pomodoro, session defaults, re-sync, Diagnostics and backup.
