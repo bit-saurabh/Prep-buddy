@@ -157,3 +157,11 @@ Did the X300 install or update and pass the shell checks above? Please report an
 - Not verified / needs device test: No recorded owner result for the earlier X300 gate or private key backup. No Android test execution. Proceeding on the owner's explicit Part A request without treating those checks as passed.
 - Commit: P2-00: review Phase 1 and align the verification checklist
 - Decisions, surprises, blockers: No major blocker. Stable external signing and USE_EXACT_ALARM are present. Diagnostics UI is P2-08, only event_log storage belongs here. Match seedKey alone, archive absent keys, discard former leaf state on branching, validate and safety-copy before atomic restore. Manual file-copy phone checks only.
+
+### P2-01: Room v1, repositories and test wiring
+- Date: 2026-12-18
+- What changed (key files): Added PrepBuddyApplication and AppContainer, Room/KSP, all 15 v1 tables, StudyDao, StudyRepository, EventDao, EventRepository, domain models, app/schemas/com.prepbuddy.app.data.PrepDatabase/1.json and shared DatabaseTest. Only the schema exists for later feature areas. Updated PLAN, SETUP, TASKS and AGENTS for normal JVM execution of shared AndroidJUnit4 sources.
+- Verified (command and result): `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --info` succeeded. JVM 5/5 passed with zero skips. TabTest, Robolectric ShellTest and three Robolectric DatabaseTest cases covered tree joins, unique seed keys, foreign keys, transactional rollback and 201 events capped to IDs 2–201 despite timestamps rolling back. Compared exported JSON with PLAN row by row in a script. All 15 tables, 107 columns, types, nullability, primary keys, indexes and foreign keys matched. No destructive fallback.
+- Not verified / needs device test: Instrumentation compiled only. No X300 run. There is no prior schema to migrate and no diagnostics screen or event producers yet.
+- Commit: P2-01: export Room v1 and test study and event repositories
+- Decisions, surprises, blockers: KSP resolution initially failed, so its plugin group now resolves via Maven Central. Removed a PowerShell-split JVM option on retry. Robolectric is test-only. Use testDebugUnitTest directly, without the former private init script.

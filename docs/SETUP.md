@@ -8,7 +8,7 @@ Use PowerShell from the checkout root. This is a single Android app for the vivo
 2. Unlock the X300, connect a data cable, and choose **File transfer** in the USB notification. In Windows File Explorer open This PC → vivo X300 → internal storage → Download. Copy the app APK there. Wait for the copy to finish and disconnect.
 3. On the phone open the file manager → Downloads and tap the new APK. If Android requests permission to install from this source, allow only this file manager for this install, then return to the installer. Leave security checks enabled. Menu labels may differ on OriginOS.
 4. Choose **Update** if Prep Buddy is installed, otherwise **Install**. Keep the existing app and its data. If Android reports a conflict, downgrade or blocked install, stop and report the exact message and installed version. Never uninstall or clear storage to fix an update.
-5. Tap **Open**. Expect Prep Buddy on Home. Complete the [Phase 1 checks](TASKS.md#phase-1-owner-check). Revoke temporary install permission afterward if granted.
+5. Tap **Open**. Expect Prep Buddy on Home. Use the current build’s checklist in [TASKS.md](TASKS.md). Revoke temporary install permission afterward if granted.
 
 ## This PC and owner license review
 
@@ -44,7 +44,7 @@ For a new local.properties use `sdk.dir=C\:/path/to/your/sdk` with the actual ab
 Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256
 ```
 
-Expect BUILD SUCCESSFUL, a verified signature and a per-build SHA-256. Review app/build/reports for failures and warnings. Compiling the instrumentation APK does not run Android tests. The private local Robolectric init script on the original PC is optional and absent on clean checkouts. Owner verification always follows the manual checklist.
+Expect BUILD SUCCESSFUL, a verified signature and a per-build SHA-256. Review app/build/reports for failures and warnings. Compiling the instrumentation APK does not run Android tests. From P2-01, testDebugUnitTest also runs the shared AndroidJUnit4 cases under Robolectric. Allow the first test run to download the Android JVM runtime from Maven Central. No local init script is needed. Owner verification always follows the manual checklist.
 
 ## Signing continuity
 

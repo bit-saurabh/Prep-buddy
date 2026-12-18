@@ -2,6 +2,7 @@ pluginManagement {
     repositories {
         google {
             content {
+                excludeGroup("com.google.devtools.ksp")
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
                 includeGroupByRegex("androidx.*")

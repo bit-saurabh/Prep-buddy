@@ -5,6 +5,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 val signingFile = rootProject.file("signing.properties")
@@ -62,10 +64,28 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // Run the same AndroidJUnit4 test sources under Robolectric and package them for Android.
+    sourceSets.getByName("test").kotlin.srcDir("src/androidTest/java")
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
+room { schemaDirectory("$projectDir/schemas") }
+
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "1024m"
+    systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
 }
 
 dependencies {
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.lifecycle.compose)
+    implementation(libs.lifecycle.viewmodel)
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)
@@ -74,6 +94,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.android.junit)
+    testImplementation(libs.espresso)
+    testImplementation(libs.compose.test)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.android.junit)
     androidTestImplementation(libs.android.runner)
