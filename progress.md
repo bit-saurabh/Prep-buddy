@@ -148,3 +148,12 @@ Phase 1 close-out is ready for the owner. Commits 0a2178c, 0f337ca and d29b532 c
 
 ### Open questions
 Did the X300 install or update and pass the shell checks above? Please report any differing screen text or installer message. No further product decisions are pending from section 14.
+
+## Phase 2: Part A  [status: in progress]
+### P2-00: Review of Phase 1
+- Date: 2026-12-18
+- What changed (key files): Read instruction.md through section 15, AGENTS.md, docs/PLAN.md, docs/TASKS.md, docs/SETUP.md and progress.md. TASKS.md now explicitly carries the signing, alarm access, diagnostics, identity, restore and owner-check rules. PLAN.md clarifies the Home placeholder and the P2-07 boundary.
+- Verified (command and result): `.\gradlew.bat --offline clean :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest` passed all 74 build tasks on the original Phase 1 code. TabTest passed 1/1. Checked the real signing configuration, manifest, 15-table plan and task text. A Python text audit of both documents and `git diff --check` passed.
+- Not verified / needs device test: No recorded owner result for the earlier X300 gate or private key backup. No Android test execution. Proceeding on the owner's explicit Part A request without treating those checks as passed.
+- Commit: P2-00: review Phase 1 and align the verification checklist
+- Decisions, surprises, blockers: No major blocker. Stable external signing and USE_EXACT_ALARM are present. Diagnostics UI is P2-08, only event_log storage belongs here. Match seedKey alone, archive absent keys, discard former leaf state on branching, validate and safety-copy before atomic restore. Manual file-copy phone checks only.
