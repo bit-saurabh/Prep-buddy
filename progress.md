@@ -24,3 +24,11 @@
 - Not verified / needs device test: Mapping awaits owner confirmation. Import and parser tests belong to Phase 2.
 - Commit: P1-03: document study material inventory and mapping
 - Decisions, surprises, blockers: Propose 141 nodes, 133 leaves. Exclude the recall table, alternate blueprint and writing outline. File 08's heading reads Aptitude and communication.
+
+### P1-04: Architecture, conventions and ordered work
+- Date: 2026-12-18
+- What changed (key files): Completed docs/PLAN.md, AGENTS.md and docs/TASKS.md. Included package boundaries, 14 proposed tables and indexes, navigation, algorithms, failure handling and phase gates.
+- Verified (command and result): Python pathlib/re checks against the Markdown found all 11 real filenames, 14 schema rows and 22 ordered task IDs (8/7/7 across Phases 2–4). Reviewed the design against sections 2–10.
+- Not verified / needs device test: Design only. No Room schema generated or feature behavior tested. Owner review pending.
+- Commit: P1-04: plan architecture and phase gates
+- Decisions, surprises, blockers: Proposed explicit seed rename mappings, dormant leaf history and recoverable Room/DataStore replacement. These are plans for later phases.
