@@ -92,3 +92,11 @@ C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 - Not verified / needs device test: No in-place phone install, phone data-retention test, owner backup or restoration on another PC. Release build was a signing check only.
 - Commit: P1-07: preserve the APK signer across debug and release
 - Decisions, surprises, blockers: The original debug identity is still present in the original Windows debug store. Secure that profile and the two new private files. Changing the key would prevent an ordinary update. The public fingerprint alone cannot sign updates.
+
+### P1-08: Exact alarm access
+- Date: 2026-12-18
+- What changed (key files): app/src/main/AndroidManifest.xml declares USE_EXACT_ALARM and caps SCHEDULE_EXACT_ALARM at API 32. No receivers or scheduling features added.
+- Verified (command and result): Read Android Developers' Schedule alarms, Manifest.permission.USE_EXACT_ALARM and AlarmManager.setAlarmClock references. `aapt2.exe dump badging` and `dump xmltree` showed both declarations with the cap, com.prepbuddy.app, min 26, target 37 and no INTERNET or storage permission. `.\gradlew.bat --offline -I .local-tools/smoke.gradle :app:testDebugUnitTest` passed both TabTest and ShellTest on the JVM.
+- Not verified / needs device test: No runtime permission, alert, OS delivery, channel or OriginOS behavior tested. Alarms remain Phase 3.
+- Commit: P1-08: declare version-specific exact alarm access
+- Decisions, surprises, blockers: Core user-visible timers and study alarms justify precision. No request screen on Android 13+. Only Android 12/12L need the older permission flow. Notification consent is separate.
