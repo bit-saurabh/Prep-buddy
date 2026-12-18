@@ -43,3 +43,43 @@
 - Commit: P1-05: build themed five-tab Android shell and test wiring
 - Decisions, surprises, blockers: Used a local SDK under .local-tools and ignored local.properties. The Gradle URL probe and Java download timed out. Generated the wrapper with a pinned distribution checksum and populated its cache with the verified ZIP. Resumed two interrupted emulator downloads and verified archive hashes. Gradle initially tried to reinstall the unrecognized 37.2 platform and reported an unaccepted license. Registered the extracted platform using Google's package metadata and license text. No license acceptance recorded. Escaped the drive colon after lint flagged the SDK path.
 - Test fix: Transitive Espresso 3.5.0 failed on InputManager.getInstance() before navigation. Pinned test-only Espresso 3.7.0 and switched to the v2 Compose rule. The passing JVM run printed `Invalid ID 0x00000000` to stderr without a failed assertion. Check on-device logs if repeated.
+
+## Phase 1: Plan and scaffold  [status: blocked]
+### P1-06: Handoff and owner questions
+- Date: 2026-12-18
+- What changed (key files): Appended phase summary, device limitations, teach-back and section 14 questions to progress.md.
+- Verified (command and result): `git log --oneline -5` showed 8808d90 (log), 6ab3d20 (tools), 25d6bd7 (mapping), 46390c4 (plan) and 75dd2e7 (shell). `git status --short` was empty after the scaffold commit. `Get-FileHash app/build/outputs/apk/debug/app-debug.apk` returned SHA-256 81AFCA74C6DC5EFD7E21AB50F3E8401DEED8D5D86059F87473243E4893E196D5.
+- Not verified / needs device test: Owner review, phone launch and AndroidJUnitRunner execution on Android remain open.
+- Commit: P1-06: record Phase 1 handoff and owner questions
+- Decisions, surprises, blockers: Phase 1 deliverables are ready for review. The gate awaits owner answers and review. No Phase 2 work started.
+
+### Phase summary
+A single-module Compose shell with Home, Subjects, Tasks, Revise and Timer, a debug APK, tests, a seed proposal and the remaining phase checklists are ready. No tracking, seed import, data storage or other product features exist yet. From the repo root on this PC with one authorized phone, use:
+
+```powershell
+C:\platform-tools\adb.exe install -r .\app\build\outputs\apk\debug\app-debug.apk
+C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
+```
+
+### Known issues
+- No authorized phone or functioning emulator. Run `.\gradlew.bat :app:connectedDebugAndroidTest` on a test device when available. The local JVM check does not verify installation, device rendering or Android instrumentation.
+- Lint reported four version notices (Compose BOM, Activity, Navigation, Kotlin Compose plugin) and one outdated AndroidX lifecycle lint registry. UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage were skipped. No lifecycle collection logic exists in this shell.
+- The SDK and local smoke script are ignored machine-local files. Another checkout needs its own SDK. The Gradle wrapper is committed. The debug APK is an ignored build output.
+
+### Concepts used (teach-back)
+- A Kotlin composable resembles a React component. It describes what to show for the current state.
+- The Activity hosts Compose and is Android's launch entry point.
+- Navigation Compose keeps a back stack like a browser history. The selected tab follows its current route.
+- MaterialTheme supplies shared colors and type styles like a React theme provider.
+- The Gradle wrapper pins the build tool. The version catalog pins the libraries and plugins.
+- A JVM test runs on the computer. An instrumented test installs a second APK and runs on Android.
+
+### Open questions
+1. What is the exact Vivo model, Android version and OriginOS or Funtouch OS version?
+2. Will the phone be available over USB with debugging enabled and this PC authorized, or should I provide APKs only?
+3. Confirm the name **Prep Buddy** and application ID **com.prepbuddy.app** before we build on this identity?
+4. Approve 01–08 as eight subjects with 133 H2 leaves and future H3 sub-topics? Keep 09-one-page-cheat-sheet.md, BLUEPRINT.md and OUTLINE.md as references outside the app?
+5. Should display titles drop numbering, decorative emoji and Markdown formatting, as in “01 · DSA patterns” → “DSA patterns”?
+6. Confirm one rest day per Monday–Sunday week by default, neither adding to nor breaking the streak? Should that still apply if the marked day also meets the study threshold?
+7. Is there another SDK or emulator setup on this machine I should use? The initial check found no SDK manager, global Gradle or emulator accelerator. The local wrapper and SDK cover the build. Should future device checks use USB or a separately configured accelerated emulator?
+8. Have you reviewed docs/PLAN.md, and are there any changes needed before the Phase 1 gate can close?
