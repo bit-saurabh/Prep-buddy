@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -34,7 +36,8 @@ import androidx.navigation.compose.rememberNavController
 import com.prepbuddy.app.R
 
 @Composable
-fun PrepBuddyShell() {
+internal fun PrepBuddyShell(model: StudyViewModel) {
+    val sync by model.importState.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val colors = MaterialTheme.colorScheme
@@ -76,11 +79,20 @@ fun PrepBuddyShell() {
                 )
                 Text(
                     stringResource(R.string.app_name),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
+                if (entry?.destination?.route == Tab.Home.route) {
+                    TextButton(onClick = { nav.navigate("settings") { launchSingleTop = true } }) {
+                        Text("Settings")
+                    }
+                }
             }
             NavHost(navController = nav, startDestination = Tab.Home.route) {
+                composable("settings") {
+                    SeedSettings(sync, { model.sync() }, { nav.popBackStack() })
+                }
                 Tab.entries.forEach { tab ->
                     composable(tab.route) { Placeholder(tab) }
                 }

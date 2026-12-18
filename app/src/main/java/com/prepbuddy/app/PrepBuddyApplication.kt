@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.data.PrepDatabase
 import com.prepbuddy.app.data.StudyRepository
+import com.prepbuddy.app.data.SeedRepository
 import java.time.Clock
 
 class PrepBuddyApplication : Application() {
@@ -17,6 +18,7 @@ internal class AppContainer(application: Application) {
         application, PrepDatabase::class.java, "prep-buddy.db",
     ).build()
 
+    val seed = SeedRepository(database, application.assets, clock)
     val study = StudyRepository(database)
     val events = EventRepository(database.events(), clock)
 }

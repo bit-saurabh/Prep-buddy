@@ -32,6 +32,25 @@ val signerMatches = runCatching {
 }.getOrDefault(false)
 check(signerMatches) { "Cannot verify the original signing identity. Restore the signing backup." }
 
+val seedAssets = layout.buildDirectory.dir("generated/studyAssets")
+val bundleStudyMaterial = tasks.register<Sync>("bundleStudyMaterial") {
+    from(rootProject.file("study material")) {
+        include(
+            "01-dsa.md",
+            "02-oop-and-design-patterns.md",
+            "03-dbms-and-sql.md",
+            "04-operating-systems-and-networks.md",
+            "05-system-design.md",
+            "06-web-development.md",
+            "07-ai-engineering.md",
+            "08-aptitude-introduction-and-hr.md",
+        )
+        into("study")
+    }
+    into(seedAssets)
+}
+tasks.named("preBuild") { dependsOn(bundleStudyMaterial) }
+
 android {
     namespace = "com.prepbuddy.app"
     compileSdk {
@@ -70,7 +89,8 @@ android {
     }
 
     // Run the same AndroidJUnit4 test sources under Robolectric and package them for Android.
-    sourceSets.getByName("test").kotlin.srcDir("src/androidTest/java")
+    sourceSets.getByName("main").assets.directories.add(seedAssets.get().asFile.path)
+    sourceSets.getByName("test").kotlin.directories.add("src/androidTest/java")
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 
