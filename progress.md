@@ -16,3 +16,11 @@
 - Not verified / needs device test: No authorized phone or running emulator. Vivo model and OS unknown.
 - Commit: P1-02: record toolchain baseline
 - Decisions, surprises, blockers: Sandbox ADB could not create `\.android`. Retried under the Windows owner successfully. Use the Gradle wrapper and an ignored project-local SDK. No global PATH changes.
+
+### P1-03: Inspect all seed inputs and propose mapping
+- Date: 2026-12-18
+- What changed (key files): docs/PLAN.md records the inventory and proposed mapping. No app parser or seed data added.
+- Verified (command and result): `Get-ChildItem -File -Recurse -LiteralPath "study material" | Measure-Object Length -Sum` gave 11 files, 221399 bytes. Read every file via Python Path.read_text (UTF-8) and scanned every line with fence tracking. Modules 01–08 have 8 H1s, 133 H2s, zero H3s and 128 fenced blocks. All fences closed.
+- Not verified / needs device test: Mapping awaits owner confirmation. Import and parser tests belong to Phase 2.
+- Commit: P1-03: document study material inventory and mapping
+- Decisions, surprises, blockers: Propose 141 nodes, 133 leaves. Exclude the recall table, alternate blueprint and writing outline. File 08's heading reads Aptitude and communication.
