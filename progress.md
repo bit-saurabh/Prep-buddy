@@ -100,3 +100,11 @@ C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 - Not verified / needs device test: No runtime permission, alert, OS delivery, channel or OriginOS behavior tested. Alarms remain Phase 3.
 - Commit: P1-08: declare version-specific exact alarm access
 - Decisions, surprises, blockers: Core user-visible timers and study alarms justify precision. No request screen on Android 13+. Only Android 12/12L need the older permission flow. Notification consent is separate.
+
+### P1-09: Rebuild instructions and license handoff
+- Date: 2026-12-18
+- What changed (key files): docs/SETUP.md explains Windows prerequisites, the manual platform 37.2 registration from Google metadata, clean SDK setup, private signing restore, build checks and APK file copy. Added local Google command-line tools only to the ignored SDK.
+- Verified (command and result): Compared downloads with Google's published archive checksums. The 24.0 sdkmanager compatibility script ignores --licenses. `sdkmanager.bat --help` from 20.0 listed interactive --licenses and --sdk_root. `Test-Path .local-tools/sdk/licenses` returned False. No acceptance command was run.
+- Not verified / needs device test: No clean-machine rebuild, owner license acceptance, file transfer or installation on the X300.
+- Commit: P1-09: document clean SDK setup and private signing recovery
+- Decisions, surprises, blockers: Use the exact 20.0 command in SETUP.md for owner review. The current build used the existing local SDK and offline dependency cache.
