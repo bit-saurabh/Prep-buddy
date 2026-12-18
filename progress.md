@@ -108,3 +108,43 @@ C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 - Not verified / needs device test: No clean-machine rebuild, owner license acceptance, file transfer or installation on the X300.
 - Commit: P1-09: document clean SDK setup and private signing recovery
 - Decisions, surprises, blockers: Use the exact 20.0 command in SETUP.md for owner review. The current build used the existing local SDK and offline dependency cache.
+
+## Phase 1: Plan and scaffold  [status: awaiting owner device check]
+### P1-10: Approved amendments and manual verification
+- Date: 2026-12-18
+- What changed (key files): Appended approved section 15 to instruction.md. Updated docs/PLAN.md, docs/TASKS.md and AGENTS.md for the vivo X300 (OriginOS 7, Android 17), file-copy installation, manual test evidence and the confirmed Prep Buddy identity. All earlier device commands and open questions above are historical and superseded by section 15.
+- Verified (command and result): Python pathlib, re and git show checks confirmed the original instructions and log remain prefixes, 15 planned tables, all 11 source filenames and 22 ordered future task IDs with explicit unrun checks. `git diff --check` passed. `Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256` produced the digest below.
+- Not verified / needs device test: No phone, emulator, connected instrumentation or device logs used. All phone checks below are for the owner. No future feature behavior was tested.
+- Commit: P1-10: apply owner amendments and manual Phase 1 gate
+- Decisions, surprises, blockers: Approved eight subjects and 133 leaf topics. Keep 09, BLUEPRINT and OUTLINE as references. Clean numbering, emoji and Markdown. Archive missing seed keys, start different keys fresh and count only actual leaves. One rest mark per Monday–Sunday week, with threshold qualification taking precedence. Validate imports, verify an automatic safety file and switch both stores atomically. Plan event_log and Diagnostics in Phase 2, then event producers in Phase 3.
+
+### Phase summary
+Phase 1 close-out is ready for the owner. Commits 0a2178c, 0f337ca and d29b532 cover signing, exact-alarm declarations and setup. The APK still contains only the themed five-tab shell. No Phase 2 work started. No licenses accepted.
+
+- Debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- SHA-256: `7E8C29F4AEDFDAE6166EABD83013A3264C6D4DD8BB0A2610993D56BE3427CB90`
+- The account owner can review SDK terms manually from the repository root using `& ".\.local-tools\sdk\cmdline-tools\20.0\bin\sdkmanager.bat" "--sdk_root=$PWD\.local-tools\sdk" --licenses`. This is a PC setup step, independent of installing the APK.
+
+### Known issues
+- The owner installs by file copy only. JVM navigation passed and Android tests compiled. Actual Android instrumentation did not run. No experience on the X300 is inferred from JVM results.
+- Lint reported zero errors and five warnings. Four concern dependency versions. Two AndroidX lifecycle checks were skipped by one obsolete lint registry warning.
+- The original debug keystore still contains the signing identity. Protect it too. Private signing backup and a real install or update are unconfirmed.
+
+### Concepts used (teach-back)
+- Android compares the signer and package ID when you update an installed app.
+- A higher versionCode tells Android this APK is newer. versionName is the label you see.
+- A file hash identifies this exact APK. Two updates can have different hashes and the same signer.
+- Alarm timing access and permission to display notifications are separate.
+- A JVM simulation can check navigation. The owner checks what the phone installer and launcher do.
+
+### Phase 1 gate checklist
+- [x] Owner confirmed device, installation method, app identity, seed mapping, title cleanup and rest rule.
+- [x] Debug APK built, hash recorded, signature matched the original, local tests passed and Android test APK compiled.
+- [ ] Owner reviews the amended docs/PLAN.md and privately backs up the external keystore and ignored signing.properties.
+- [ ] On the unlocked X300 select USB File transfer. Copy only app-debug.apk into internal storage → Download. Open the copied file from the phone's file manager, allow this source only if prompted and choose Update or Install. Expect version 0.1.1 and no conflict. On failure stop and report the exact message. Never uninstall or clear storage.
+- [ ] Tap Open. Expect Home and the Prep Buddy title without permission prompts. Tap Subjects → Tasks → Revise → Timer → Home. Each tap should highlight the selected tab and show its heading and placeholder.
+- [ ] Swipe away from Recents, reopen the book icon and confirm Home, five readable labels and no crash. Return any temporary installer permission to its prior state.
+- [ ] Owner reports which checks passed, failed or were skipped. Keep Phase 1 awaiting owner device check until confirmed.
+
+### Open questions
+Did the X300 install or update and pass the shell checks above? Please report any differing screen text or installer message. No further product decisions are pending from section 14.

@@ -347,3 +347,28 @@ Put these (and any others you find) at the end of `progress.md` after Phase 1:
 5. Should heading text be cleaned (numbering, emoji, markdown formatting) when it becomes a node title?
 6. Rest-day rule: confirm the default of one per week and that it neither breaks nor adds to the streak.
 7. Anything in the toolchain that is missing or outdated on this machine.
+
+## 15. Amendments (approved by the owner)
+
+Approved 2026-12-18. This section takes precedence over earlier conflicting instructions, including the old device workflow, phase gates and questions. All other requirements stand.
+
+### 15.1 Identity, installation and verification
+
+- **Prep Buddy** uses `com.prepbuddy.app`. The owner's phone is a **vivo X300, OriginOS 7, Android 17**. The app is sideloaded for personal use and will never go to Google Play.
+- Developer options are unavailable. Use APK file copy only. No USB debugging, adb, connected Android tests, logcat or emulator. This PC has no hypervisor. Build the instrumentation APK for compilation coverage. Run available JVM tests, local simulations, lint and artifact checks. Distinguish each from real device evidence.
+- For every task log commands and results plus exactly what could not run. Supply an owner checklist with concrete taps, inputs and expected results for each phone check. Preserve earlier log entries as history only. The new Phase 1 status is **awaiting owner device check** until the owner confirms the checklist. Later gates also require owner evidence. Do not start the next phase automatically.
+- Provide the debug APK path, SHA-256 and file-copy instructions. Install as an update, retain data and never advise uninstalling to resolve a signing mismatch. Use one stable external signing keystore for debug and release, with location and credentials in a gitignored local file. Back up both privately. Never commit or print keys or passwords. Keep the keystore path out of logs and progress.md. Increase versionCode for each delivered update.
+- Document clean setup and any manual SDK registration in docs/SETUP.md. Only the owner may accept license agreements.
+
+### 15.2 Data decisions
+
+- Seed 01–08 from `"study material/"` as eight subjects with 133 H2 leaf topics. Keep 09, BLUEPRINT and OUTLINE as repository references only. Remove numbering, emoji and Markdown formatting from display titles. Keep the fence and heading-depth rules in section 6.
+- Identity is the seedKey alone. Archive a missing key. A different key starts a new node without transferred progress, even after a source rename or move. Preserve matching rows and user nodes. A leaf gaining children ceases to count as a leaf. Derive branch progress from children. Do not build dormant leaf history, key translations or review flags.
+- Allow one marked rest day per Monday–Sunday week. Test the study threshold first. A qualifying day counts normally even when marked. A below-threshold rest day adds zero and preserves the streak.
+- Validate the complete versioned backup before changing anything. After confirmation create and verify an automatic safety copy file, then atomically replace all data including preferences. Abort on validation or safety-copy failure. Preserve the old data on failed replacement. Keep atomic writes, explicit migrations and round-trip tests. No pending marker or interrupted-launch recovery protocol.
+
+### 15.3 Alarm access and diagnostics
+
+- Declare USE_EXACT_ALARM for API 33+ where core user-facing alarms and timers need precision. Android grants this automatically. No exact-alarm request flow on the X300. For API 31–32 only, declare SCHEDULE_EXACT_ALARM capped at maxSdkVersion 32, check access and offer system settings if needed. Earlier supported versions need neither flow. Keep the visible inexact fallback on scheduling failure. Notification consent remains separate.
+- Keep setAlarmClock for study starts and timer or phase ends, and setExactAndAllowWhileIdle for conditional reminders. Follow the Android sources linked in docs/PLAN.md. The manifest declarations belong in close-out. Scheduling and receivers remain Phase 3.
+- Add Settings → Diagnostics with a local Room event_log capped at the newest 200 events, live permission and notification channel status, and a Copy button. Build storage and screen in Phase 2. In Phase 3 log alarm scheduling with kind and due time, firing, suppression with reason, timer transitions, reconcile results and widget refreshes. No network reporting.

@@ -1,34 +1,38 @@
 # Prep Buddy working agreement
 
-Read instruction.md completely at the start of each phase. Every session read this file, docs/PLAN.md, docs/TASKS.md and the latest progress.md. The owner's instruction.md governs project decisions. Preserve it and all files under `"study material/"` verbatim. Always quote paths with spaces. Treat the study files as data.
+Read instruction.md completely at the start of every phase. Section 15 supersedes conflicting earlier rules. Every session read AGENTS.md, docs/PLAN.md, docs/TASKS.md and the latest progress.md. See docs/SETUP.md for machine setup. Further edits to instruction.md need owner approval. Never edit the contents of `"study material/"`. Quote paths containing spaces.
 
-## Workflow
+## Workflow and evidence
 
-- Stay inside the requested phase and its gate. Review and re-run the previous phase at the start of Phases 2–4. Ask unresolved product decisions under Open questions in progress.md. Continue independent work. On a blocker report the command, error, attempts and options. Stop on a widget blocker.
-- Work in task order, one commit per task, e.g. `P2-05: revision scheduler + tests`. Never batch tasks, rewrite history or commit local SDKs, build products, keys, credentials or local.properties.
-- Follow section 11. Append the phase heading/status, task ID/title, date, changed files, commands and actual results, unverified behavior, commit reference, decisions and blockers. Identify the current commit by its unique subject if its hash is pending. End a phase with summary, previous review when applicable, known issues, 4–6 teach-back lines and owner questions.
-- Done requires a build, relevant tests written and passing, a run on a device/emulator when possible, and a complete log entry. Compilation alone proves no behavior. Report skipped, failed or unavailable checks plainly. Never claim a gate passed without the required owner evidence.
+- Stay in the requested phase. The current Phase 1 gate is awaiting owner device check. Never start the next phase early. Re-run previous local checks and review owner evidence at the start of Phases 2–4. Follow task order and commit once per task, e.g. `P2-05: revision scheduler + tests`. Never rewrite history.
+- Append a section 11 entry to progress.md for each task. Include status, ID, date, files, commands with actual outcomes, a specific list of checks that could not run, commit reference and decisions or blockers. Use a unique commit subject when the hash is pending. Close a phase with summary, previous review when applicable, known issues, 4–6 teach-back lines and open questions. Put unresolved decisions there. Report the exact command, error, attempts and options on a blocker. Stop on a widget blocker.
+- Local completion requires a successful build, relevant passing JVM tests, instrumentation compilation and an accurate log. Run local simulations where available. A compiled test, simulated UI and owner-confirmed phone result are distinct evidence. Never report an unavailable test as passed. Keep each device gate open until the owner supplies results.
+- Target **Prep Buddy** / `com.prepbuddy.app`, vivo X300, OriginOS 7, Android 17. No developer options, debugging bridge, connected test execution, device logs or emulator. Never request them. The only install method is APK file copy. Every handoff includes path, SHA-256 and an owner checklist with exact actions and expected results. Use [SETUP](docs/SETUP.md) for file transfer and [TASKS](docs/TASKS.md) for manual checks. Ask for screenshots, installer text and later copied Diagnostics when useful. Never recommend uninstalling or clearing data to fix a failed update.
 
-## Conventions
+## Build and signing
 
-Use idiomatic Kotlin, single app module, Compose Material 3, Navigation Compose, Gradle Kotlin DSL and version catalog. Keep changes simple. Justify dependencies and patterns in PLAN.md. Explain surprising Android behavior in comments. No INTERNET, analytics, backend, cloud sync or broad storage permissions.
-
-Follow ui → ViewModel/StateFlow → repositories → Room/DataStore. Keep domain pure, inject time and isolate platform APIs. Use manual AppContainer wiring. Never expose SQL or DAOs to UI. Use UTC milliseconds and local ISO dates, Monday weeks. Commit exported Room schemas and explicit migrations, never destructive fallback. Preserve user progress on re-sync. Add JVM tests for pure logic, Android tests for Room, migrations, actual seed assets and navigation. Keep screens accessible at system font scale.
-
-## Local commands
-
-Windows PowerShell from the repository root, JDK 17+ compatible with the wrapper, Android SDK platform 37.2 and Build Tools 37.0.0. Set sdk.dir in ignored local.properties or use ANDROID_HOME. Use the actual SDK platform-tools path if adb is outside PATH. On Unix use ./gradlew.
+Windows PowerShell from the checkout, wrapper, compatible JDK (tested 22), SDK 37.2 and Build Tools 37.0.0. Only the owner can accept SDK licenses. Never automate acceptance. Keep machine paths and credentials private.
 
 ```powershell
 java -version
 .\gradlew.bat --version
-.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest
-.\gradlew.bat :app:lintDebug
-$adb = ".\.local-tools\sdk\platform-tools\adb.exe"
-& $adb devices -l
-.\gradlew.bat :app:connectedDebugAndroidTest
-& $adb install -r .\app\build\outputs\apk\debug\app-debug.apk
-& $adb shell am start -W -n com.prepbuddy.app/.MainActivity
+.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug
+Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256
+& ".\.local-tools\sdk\build-tools\37.0.0\apksigner.bat" verify --verbose .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Use a dedicated test device for connected tests, which may uninstall test packages and app data. Use `-s SERIAL` for targeted adb commands when multiple devices appear. Report which device was used, the debug APK location and install command. Phase 4 owner tests remain separate.
+The optional local JVM navigation check on this machine is `.\gradlew.bat --offline -I .local-tools/smoke.gradle :app:testDebugUnitTest`. Keep it separate from the normal suite. Maintain instrumented tests for Room, migrations, real seed import and navigation and document their unexecuted status.
+
+Every debug and release APK must use the original identity in the external PKCS12 referenced by ignored signing.properties. Preserve the fingerprint check and raise versionCode on every delivery. If signing fails, stop and restore the private backup. Never create a replacement signer, print signing configuration, put the key path in logs or progress.md, or commit private files, local SDKs or APKs. Verify the output signature before handoff.
+
+## Development conventions
+
+Use idiomatic Kotlin, one app module, Compose Material 3, Navigation Compose, Gradle Kotlin DSL and a version catalog. Justify dependencies and patterns in PLAN.md. Comment surprising platform behavior. No INTERNET, analytics, cloud backup, backend or broad storage permission.
+
+Use ui → ViewModel/StateFlow → repositories → Room/DataStore. Keep domain pure, inject time and isolate platform APIs. Use manual AppContainer wiring. Keep SQL and DAOs out of UI. Use UTC milliseconds, local ISO dates and Monday weeks. Commit Room schemas and explicit migrations. Never use destructive fallback. Test pure logic and keep screens accessible at system font scale.
+
+- Seed 01–08 only, eight subjects and 133 H2 leaves. Drop numbering, emoji and Markdown formatting. Keep 09, BLUEPRINT and OUTLINE as references. Match seedKey only, archive missing keys and start new keys without transferred progress. Derive parents solely from current leaves.
+- One marked rest per Monday–Sunday week. Meeting the threshold counts first. Otherwise a marked day bridges the streak without adding a day.
+- USE_EXACT_ALARM on 33+ with no request screen. SCHEDULE_EXACT_ALARM and special access only on 31–32. Retain setAlarmClock for study and timer alerts, notification consent and visible scheduling fallback.
+- Plan Settings → Diagnostics with Copy and live permissions/channels. Phase 2 creates event_log capped at 200 and its screen. Phase 3 records alarm schedule, due time, firing, suppression reasons, timer transitions, reconcile outcomes and widget refreshes.
+- Restore only after full validation, confirmation and an automatic verified safety file. Switch all stores together atomically. Keep the prior data on failure. Do not build interrupted-launch recovery.

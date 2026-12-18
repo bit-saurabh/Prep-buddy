@@ -1,40 +1,63 @@
 # Ordered delivery checklist
 
-All items below are future work. Apply AGENTS.md checks to each code task, log evidence and commit each ID separately. At each phase start review the last phase and re-run its build, tests and available smoke checks. Record any missing device evidence.
+Section 15 of instruction.md governs this checklist. Follow AGENTS.md for one commit and a section 11 entry per task. Review the preceding phase at each gate. All Phase 2–4 items below are planned. **None has run.** For each task report actual local commands, results, failures and everything that could not run. Keep owner results separate from automated checks. Compile the instrumentation APK where applicable. Real Android instrumentation, DAO and migration execution remain unverified here. A successful build or manual UI check cannot establish those results.
+
+## Phase 1 owner check
+
+Use the [file-copy procedure](SETUP.md#install-by-file-copy) on the vivo X300, Android 17 and OriginOS 7. These steps are pending owner verification.
+
+- [ ] Copy the new app-debug.apk to Download, open it in the file manager and choose Update over the first shell or Install on a new phone. Expect success without uninstalling. Long-press Prep Buddy → App info and look for version 0.1.1. Report which install path you used.
+- [ ] Tap Open. Expect **Prep Buddy**, Home selected and “This screen is a placeholder.” No permission request should appear.
+- [ ] Tap Subjects → Tasks → Revise → Timer → Home. After each tap expect the matching heading and highlighted tab, the placeholder and no crash.
+- [ ] Swipe the app away from Recents and reopen from the book icon. Expect Home and five readable labels. Report any clipping or wrong destination with a screenshot.
+- [ ] Review PLAN.md, back up the private signing files as described in SETUP.md and report pass/fail or skipped for each phone step. The owner decisions in section 15 replace the old questions. Wait for the owner before starting Phase 2.
+
+## How to use later checks
+
+Only perform a row when that phase's APK includes its screen. Use Update and keep app data. For failed checks record the APK version, actual steps, expected and observed times, screenshots and, when available, Settings → Diagnostics → Copy. Review copied text before sharing it. Rows marked “Owner, unrun” are phone checklists. Tests under “Local” are also pending until recorded in progress.md.
 
 ## Phase 2 · Core build
 
-- [ ] **P2-01** Room v1, KSP, manual container and repositories. Check exported schema against PLAN, DAO transactions, indexes and foreign keys on device.
-- [ ] **P2-02** Asset copy, parser, first import and Settings re-sync action. Unit-test fences, duplicates, empty and jumped levels. Import the approved files twice on device and compare counts, titles, archives and saved progress.
-- [ ] **P2-03** Subject tree editing, leaf states and progress bars. Test weighted leaf counts, timestamps, reorder, bulk confirmation and undo. Relaunch and inspect persisted totals.
-- [ ] **P2-04** Tasks, recurrence, filters and reusable checklists. Test daily, weekdays and N-day rules across month/year boundaries, missed ticks and inclusive ends. Exercise overdue highlighting, reset, copy and undo.
-- [ ] **P2-05** Revision policy, enrolment, due list and history. Test all ratings at every step, clamping, overdue dates, skipped ratings and first completion. Verify log and due order after restart.
-- [ ] **P2-06** System/light/dark selection with DataStore. Switch all modes, rotate, restart and check contrast and font scaling.
-- [ ] **P2-07** Home progress and due revisions only. Change a leaf and complete a revision, verify both Home values and navigation.
-- [ ] **P2-08** Settings basics and entry points. Verify persistence, auto-enrol switch, read-only intervals and repeat re-sync without lost data.
+- [ ] **P2-01** Build Room v1, KSP, repositories and the manual container, including event_log. **Local** — compare exported schema, compile DAO and transaction tests, and exercise the cap with 201 events including identical timestamps and clock rollback. Expect IDs 2–201. **Owner, unrun** — open the updated shell twice. Expect no startup error. Internal keys, pruning and transactions cannot be verified visually.
+- [ ] **P2-02** Bundle only 01–08 and import or re-sync by seedKey. **Local** — test fences, empty/jumped headings, duplicates, title cleanup, unchanged keys, archive/removal, new keys with no transfer and two imports of the full corpus. **Owner, unrun after P2-03/08** — open Subjects and count topics by module. Expect 28, 13, 14, 13, 16, 17, 17 and 15. Open Settings → Re-sync twice. Expect 8 subjects, 133 topics, clean titles and no reference documents or duplicates.
+- [ ] **P2-03** Tree edits, derived progress and undo. **Local** — test leaf-only totals, adding the first child, timestamps and bulk undo. **Owner, unrun** — on untouched DSA mark Arrays done. Expect 1/28. Re-sync and reopen. Expect Arrays still done. Confirm bulk completion and tap Undo. Expect the earlier count. Add a test topic, give it a child and mark that child done. Expect the branch to count only its child.
+- [ ] **P2-04** Tasks, recurrence, filters and checklists. **Local** — test weekdays, daily and N-day rules across month/year boundaries, missed dates, sorting and reset. **Owner, unrun** — create an overdue one-off and a daily task starting today. Expect both in Today, with overdue highlighted. Tick the daily task and reopen. Expect today's tick retained. Tick two checklist items, Reset and Add to today. Expect both items cleared and two independent tasks.
+- [ ] **P2-05** Revision scheduling, due list and history. **Local** — test all step/rating combinations, clamping, defaults and actual review dates. **Owner, unrun** — mark a new leaf done today with auto-enrol on. Tomorrow open Revise, complete it as Medium and open history. Expect a single entry and next due three days from completion.
+- [ ] **P2-06** System/light/dark with DataStore. **Local** — test restored theme selection. **Owner, unrun** — select Dark, close and reopen, then choose Light and System. Toggle phone dark mode and increase font size one step. Expect persistence, correct contrast, System following the phone and readable controls. Restore phone preferences.
+- [ ] **P2-07** Home progress and due count. **Local** — check state updates from both repositories. **Owner, unrun** — mark one unfinished leaf done. Return Home and expect the numerator to increase by one. On a due day tap the count, complete a review and return. Expect one fewer due item.
+- [ ] **P2-08** Settings, re-sync, auto-enrol and Diagnostics. **Local** — test persistence, empty and 200-event display, newest-first order, redaction and Copy formatting. **Owner, unrun** — turn auto-enrol off, reopen Settings and check it stays off. Restore it and check the read-only 1/3/7/14/30 intervals. Open Diagnostics → Copy and paste into a private note. Expect the displayed status, empty event list before producers exist and clear channel availability. Delete the note.
 
-Gate requires green unit tests and owner phone checks of prefilled subjects, marks, recurring ticks, due revisions and dark mode.
+Gate requires passed local tests and owner confirmation of the subject, task, revision, theme and Diagnostics steps.
 
 ## Phase 3 · Time and platform
 
-- [ ] **P3-01** Persisted stopwatch, countdown and Pomodoro engine. Test pause/resume, elapsed bounds, phase targets and missed transitions with fake time. Reopen mid-run and compare elapsed time.
-- [ ] **P3-02** Session assignment, focus intervals, history and manual edits. Test splitByDay across midnight, exact boundaries, multiple days, pauses and DST. Check short-session prompt, subject filter and grouped totals.
-- [ ] **P3-03** Alarms, permissions, notifications, receivers and Vivo guidance. Test conditional checks, denied permissions and idempotent scheduling. Verify screen-off alerts, channel changes, actions and reboot recovery.
-- [ ] **P3-04** Streak, rest dates and heatmap. Test empty history, threshold edits, weekly limits, midnight and rest bridges. Tap a day and compare its sessions.
-- [ ] **P3-05** Goals, rings, remaining Home cards and Stats. Test Monday/month boundaries and optional weekly goal. Compare charts and completions to known history.
-- [ ] **P3-06** Versioned SAF backup and restore. Unit-test export/wipe/import equality, malformed input and incompatible versions. Check cancel, recovery and replacement using disposable data.
-- [ ] **P3-07** Glance widget last. Test both sizes and themes, body link, start/stop, Running, saved totals, midnight, boot and fallback. Stop and report failure and options if blocked.
+- [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.
+- [ ] **P3-02** Assignment, history, focus intervals and manual edits. **Local** — test exact midnight, multi-day spans, DST and pauses. **Owner, unrun** — add a manual DSA interval 23:50 yesterday to 00:10 today. Expect 10 minutes on each day. Edit to 00:05 and filter by DSA. Expect five minutes today. Remove the test entry. Stop a new stopwatch before one minute and expect a discard prompt.
+- [ ] **P3-03** Alarm scheduling, notification controls, reliability and event producers. **Local** — test API 26–30, 31–32 and 33+ access branches, conditional suppression, repeated rescheduling and denied notifications. **Owner, unrun** — enable a study alarm for today's weekday three minutes ahead. Allow notifications, lock and wait. Expect one alert and no exact-alarm prompt. Run a two-minute countdown and expect a single end alert. Check Diagnostics for kind, due time and firing. With study already recorded, set the zero-study reminder two minutes ahead. Expect no nudge and a suppression reason. Change a channel's sound or vibration, return to Diagnostics and compare the updated status. Disable test reminders.
+- [ ] **P3-04** Streaks, rest dates and heatmap. **Local** — test threshold-first counting, empty history, missed dates, Monday boundary and edits. **Owner, unrun** — use three recent dates with no prior time. Set threshold 30. Add 30 minutes on the first and last dates, mark the middle date as rest. Expect a two-day run. Add 30 minutes on the marked date. Expect three days and a matching heatmap entry. Try a second mark in the same Monday–Sunday week. Expect refusal. Undo test changes.
+- [ ] **P3-05** Goals, rings, remaining Home cards and Stats. **Local** — test optional goals, denominators and week/month boundaries. **Owner, unrun** — set a four-hour goal and add an hour on an otherwise empty day. Expect 25% on Home and 60 minutes for that subject in Stats. Navigate Day, Week and Month back and forward. Expect the hour included once in each applicable range and weeks starting Monday.
+- [ ] **P3-06** SAF backup and restore. **Local** — compare complete export/wipe/import data, inject invalid references, malformed JSON, safety-file errors and interrupted writes. Expect either the complete old pair or the complete replacement. **Owner, unrun** — use disposable test data. Export, add a task, change theme and cancel import. Expect both changes retained. Confirm import of the export. Expect the earlier task list and theme together, plus a readable automatic pre-import safety copy. Select that safety copy to restore the test changes. Never overwrite the only backup.
+- [ ] **P3-07** Glance widget and refresh events last. **Local** — test snapshot values, refresh reasons and duplicate action handling. **Owner, unrun** — long-press the launcher → Widgets → Prep Buddy. Place it, resize from compact to wide and tap its body. Expect Home. Start from the widget, wait over a minute and stop. Expect Running, then saved totals and matching Diagnostics refresh entries. Repeat in each theme. Stop and report any blocker and options.
 
-Gate requires correct elapsed time after 10 locked minutes, working alarms, correct streak and heatmap and a widget refresh after saving.
+Gate requires owner evidence of locked timing, alert delivery, correct streak and heatmap, and a widget update after save.
 
 ## Phase 4 · Verification and hardening only
 
-- [ ] **P4-01** Audit against instruction.md and PLAN.md. Map each requirement to evidence or a gap in docs/GAPS.md.
-- [ ] **P4-02** Fill test gaps. Run all unit and connected suites including migrations when applicable. Check reports for skips and failures.
-- [ ] **P4-03** Run lint, fix real issues and re-run lint and regression tests. Explain remaining warnings.
-- [ ] **P4-04** Write docs/DEVICE-TEST.md with steps and expected outcomes. Cross-check screen off 10+ minutes, swipe away, reboot mid-timer, battery saver alarms after reboot, midnight sessions/streak/recurrence, widget after save and force-stop, theme switching, full seed performance, update survival and exact Vivo menu paths.
-- [ ] **P4-05** Reproduce and fix discovered bugs, one scoped commit per issue with regression evidence. Re-run affected device steps.
-- [ ] **P4-06** Write docs/TEST-REPORT.md with environment, tested/passed, known broken and unverified cases. Reconcile against suite output and owner results.
-- [ ] **P4-07** Produce locally signed release APK. Verify signature, install and update with the same key. Document key location and owner backup requirement, verify secrets are untracked and update report.
+- [ ] **P4-01** Audit instruction.md including section 15 against PLAN and code. **Local** — map requirements to evidence in GAPS.md. **Unrun** — flag each unsupported phone claim and link its manual step.
+- [ ] **P4-02** Fill test gaps. **Local** — run all available JVM suites and build the instrumented APK including DAO, seed and applicable migration tests. Count skips and failures. **Unrun** — identify all Android-only cases. Use P4-07 for owner-visible upgrade behavior only.
+- [ ] **P4-03** Fix actionable lint findings. **Local** — rerun lint and affected tests and explain warnings. **Owner, unrun** — repeat each affected checklist step on the fixed APK and compare the stated outcome.
+- [ ] **P4-04** Write DEVICE-TEST.md using the above checks and the extended checklist below. **Local** — trace every section 10 case to steps and expected results. **Owner, unrun** — execute them on the X300 and record actual OriginOS paths.
+- [ ] **P4-05** Fix reproduced bugs separately. **Local** — add a failing regression test then verify it passes. **Owner, unrun** — update, repeat the original failing taps and confirm the expected result with screenshots or Diagnostics.
+- [ ] **P4-06** Write TEST-REPORT.md with build IDs, local results, owner observations, known failures and missing evidence. **Local** — reconcile totals against reports. **Unrun** — keep unanswered owner cases open.
+- [ ] **P4-07** Produce the release APK with the same external signer and increased versionCode. **Local** — verify signature, signer continuity, hash and Git exclusions. **Owner, unrun** — back up data, record a task, theme and session total, copy the release APK and choose Update. Reopen and compare all three values. Expect no reset. Stop on an install conflict.
 
-Gate requires the owner to run DEVICE-TEST.md personally and use the app daily for a few days.
+### Extended Phase 4 owner checklist
+
+- [ ] Start a stopwatch, swipe the app away and lock for at least 10 minutes. Reopen and compare against an independent clock. Expect elapsed wall time excluding pauses. Repeat across a reboot, unlock and reopen. Expect reconciliation without duplicate sessions.
+- [ ] Enable battery saver. Schedule an alarm 10 minutes ahead, reboot, unlock and leave the app closed. Expect one alert at the selected time. Open Diagnostics and compare scheduled, fired and any suppressed events. Restore battery settings.
+- [ ] Start focus at 23:55, pause at 23:58, resume at 00:02 and stop at 00:07. Expect approximately three and five minutes on adjacent dates. Check the prior day's threshold, a fresh daily task and widget totals after rollover.
+- [ ] In phone Settings → Apps → Prep Buddy, force-stop the app after a widget update. Reopen manually and save another session. The widget can be stale while stopped. Expect it to refresh after reopening and saving.
+- [ ] Open Make reminders reliable. Follow each notification and battery link and record the actual OriginOS menu names. Inspect auto-start, background activity and Recents lock. Return after each change and compare live status. Do not infer a vendor switch state the app cannot read.
+- [ ] Repeat the theme checks and open all eight subjects. Scroll through DSA, re-sync twice and reopen. Expect responsive lists, unchanged progress and all 133 original topics. Record delays or crashes.
+
+Gate requires the owner's completed checklist and several days of daily use.
