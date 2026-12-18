@@ -83,3 +83,12 @@ C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 6. Confirm one rest day per Monday–Sunday week by default, neither adding to nor breaking the streak? Should that still apply if the marked day also meets the study threshold?
 7. Is there another SDK or emulator setup on this machine I should use? The initial check found no SDK manager, global Gradle or emulator accelerator. The local wrapper and SDK cover the build. Should future device checks use USB or a separately configured accelerated emulator?
 8. Have you reviewed docs/PLAN.md, and are there any changes needed before the Phase 1 gate can close?
+
+## Phase 1: Close-out  [status: in progress]
+### P1-07: Stable signing and versioned update
+- Date: 2026-12-18
+- What changed (key files): app/build.gradle.kts now uses one external PKCS12 configuration for both build types, rejects a different public certificate and raises versionCode from 1 to 2 (0.1.1). Imported the original signer for continuity. The ignored signing.properties and new keystore are private to the Windows owner.
+- Verified (command and result): `git check-ignore signing.properties` matched. Checked ACLs and scanned changed files for private configuration. `.\gradlew.bat --offline :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` succeeded. `.\gradlew.bat --offline :app:testDebugUnitTest :app:assembleRelease` succeeded with 1/1 normal JVM test. `apksigner.bat verify --print-certs` compared in memory confirmed the original APK, new debug APK and release signing check use one identical certificate.
+- Not verified / needs device test: No in-place phone install, phone data-retention test, owner backup or restoration on another PC. Release build was a signing check only.
+- Commit: P1-07: preserve the APK signer across debug and release
+- Decisions, surprises, blockers: The original debug identity is still present in the original Windows debug store. Secure that profile and the two new private files. Changing the key would prevent an ordinary update. The public fingerprint alone cannot sign updates.
