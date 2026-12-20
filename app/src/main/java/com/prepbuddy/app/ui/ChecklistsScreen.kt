@@ -28,6 +28,7 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
         if (list == null) {
             ScreenBar("Checklists")
             TaskPanes(true) { if (!it) back() }
+            Spacer(Modifier.height(Space.small))
         } else ScreenBar(list.name, back = ::leave)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = Space.medium),
             verticalArrangement = Arrangement.spacedBy(Space.medium)) {

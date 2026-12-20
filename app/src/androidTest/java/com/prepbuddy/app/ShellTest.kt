@@ -74,7 +74,8 @@ class ShellTest {
             val tab = tab(name)
             if (i > 0) tab.performClick()
             tab.assertIsSelected()
-            compose.onNode(hasText(name) and !hasClickAction()).assertIsDisplayed()
+            val heading = if (name == "Tasks") hasText("Tasks · ", substring = true) else hasText(name)
+            compose.onNode(heading and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
             else if (name == "Tasks") awaitText("+ Task")
             else if (name == "Revise") awaitText("History")
@@ -318,7 +319,10 @@ class ShellTest {
     @Test fun hiddenTaskLinksToNotesAndReturnsToItsFilter() {
         awaitText("8 subjects · 133 topics")
         tab("Tasks").performClick()
-        compose.onNodeWithTag("filter-All").assertIsSelected()
+        compose.onNodeWithContentDescription("Filter priority").assertIsDisplayed()
+        val first = compose.onNodeWithTag("filter-All").assertIsSelected().fetchSemanticsNode()
+        val viewport = compose.onNodeWithTag("task-filters").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(first.boundsInRoot.left >= viewport.left && first.boundsInRoot.width == first.size.width.toFloat())
         compose.onNodeWithTag("filter-Upcoming").performScrollTo().performClick()
         compose.onNodeWithText("+ Task").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("Drill")

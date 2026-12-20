@@ -12,7 +12,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.painterResource
 import com.prepbuddy.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,10 +53,10 @@ private val views = listOf(TaskView.ALL, TaskView.TODAY, TaskView.UPCOMING, Task
 private fun PriorityMenu(priority: Priority?, choose: (Priority?) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }) {
-            Icon(painterResource(R.drawable.ic_filter), "Filter priority")
-            Spacer(Modifier.width(Space.small))
-            Text(priority?.caption ?: "Filter")
+        IconButton(onClick = { expanded = true },
+            modifier = Modifier.semantics { stateDescription = priority?.caption ?: "All priorities" }) {
+            Icon(painterResource(R.drawable.ic_filter), "Filter priority",
+                tint = if (priority == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
         }
         DropdownMenu(expanded, { expanded = false }) {
             (listOf(null) + Priority.entries).forEach { option ->
@@ -69,12 +72,32 @@ private fun PriorityMenu(priority: Priority?, choose: (Priority?) -> Unit) {
 
 @Composable
 internal fun TaskPanes(checklists: Boolean, choose: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    PrimaryTabRow(selectedTabIndex = if (checklists) 1 else 0,
+        containerColor = MaterialTheme.colorScheme.background) {
         listOf("Tasks", "Checklists").forEachIndexed { index, title ->
-            SegmentedButton(selected = checklists == (index == 1), onClick = { choose(index == 1) },
-                shape = SegmentedButtonDefaults.itemShape(index, 2),
+            androidx.compose.material3.Tab(
+                selected = checklists == (index == 1), onClick = { choose(index == 1) },
                 modifier = Modifier.heightIn(min = Space.touch).testTag("pane-$title"),
-                icon = {}) { Text(title) }
+            ) {
+                Text(title, Modifier.padding(vertical = Space.small), style = MaterialTheme.typography.titleSmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ViewChip(option: TaskView, selected: Boolean, choose: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(Modifier.testTag("filter-${option.caption}")
+        .selectable(selected, role = Role.RadioButton, onClick = choose)
+        .sizeIn(minWidth = Space.touch, minHeight = Space.touch), contentAlignment = Alignment.Center) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = if (selected) colors.secondaryContainer else colors.surfaceVariant,
+            contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        ) {
+            Text(option.caption, Modifier.padding(horizontal = Space.medium, vertical = Space.tiny),
+                style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -90,7 +113,8 @@ internal fun TasksScreen(
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val topics = remember(tree) { tree?.topicNames().orEmpty() }
     val hidden by model.hidden.collectAsStateWithLifecycle()
-    val scroll = rememberScrollState()
+    // A restored horizontal offset can hide All when returning to this pane.
+    val scroll = remember(checklists) { ScrollState(0) }
     LaunchedEffect(hidden) {
         val event = hidden ?: return@LaunchedEffect
         if (snack.showSnackbar(event.message, "View", withDismissAction = true,
@@ -111,23 +135,18 @@ internal fun TasksScreen(
     }
     val count = entries.count { !it.done }
     Column(Modifier.fillMaxSize().padding(horizontal = Space.page)) {
-        ScreenBar("Tasks") { PriorityMenu(priority) { priority = it } }
+        val summary = if (view == TaskView.DONE) "${entries.size} done" else "$count open"
+        ScreenBar("Tasks · $summary") { PriorityMenu(priority) { priority = it } }
         TaskPanes(false) { checklists = it }
-        Row(Modifier.horizontalScroll(scroll).testTag("task-filters"),
+        Row(Modifier.padding(vertical = Space.small).horizontalScroll(scroll).testTag("task-filters"),
             horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             views.forEach { option ->
-                FilterChip(view == option, { view = option }, label = { Text(option.caption) },
-                    modifier = Modifier.sizeIn(minWidth = Space.touch, minHeight = Space.touch).testTag("filter-${option.caption}"))
+                ViewChip(option, view == option) { view = option }
             }
         }
         key(view, priority) {
             LazyColumn(Modifier.weight(1f).testTag("tasks-list"),
                 verticalArrangement = Arrangement.spacedBy(Space.medium)) {
-                item {
-                    Text(if (view == TaskView.DONE) "${entries.size} done" else "$count open",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelLarge)
-                }
                 if (count == 0 && view == TaskView.TODAY && priority == null && book != null) {
                     item { EmptyAction("You're all caught up", "View upcoming") { view = TaskView.UPCOMING } }
                 } else if (entries.isEmpty()) item {

@@ -184,3 +184,11 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Offline :app:testDebugUnitTest --tests '*TaskPresentationTest' passed and stored the configuration cache. No init script.
 - Not verified — full gate with configuration cache deferred to P2-09. No device execution.
 - Commit `B2b: archive Phase 1 and enable incremental Gradle checks`.
+
+### P2-07d · 2026-12-20 · complete locally
+- TasksScreen.kt, ChecklistsScreen.kt, ShellTest.kt and docs/TASKS.md. Shared underlined tabs, title counts, priority icon and smaller chips with 48 dp targets.
+- Reset horizontal position on pane entry. Kept view, priority, checklist actions and data rules intact.
+- Offline :app:testDebugUnitTest filtered to ShellTest opensHome*, hiddenTask*, tasksAnd* and bothPalettes* passed (4 Robolectric cases).
+- Checked first-chip bounds, two palettes at 160%, navigation and copy/return behavior.
+- Not verified — physical taps or X300 rendering, instrumentation execution. Combined build and lint follow in P2-09.
+- Commit `P2-07d: simplify the Tasks and Checklists header`.
