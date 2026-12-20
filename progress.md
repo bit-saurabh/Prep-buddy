@@ -264,3 +264,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - A visit remembers a manual choice or automatic mark, so Undo cannot restart its timer.
 - A list can scroll behind floating controls and still leave room to reveal its last row.
 - The upcoming preview has five places. The enrolment total counts every active schedule.
+
+### P3-A-M1 · 2026-12-20 · complete locally
+- AGENTS.md, docs/CHECKPOINT.md, domain/Timer.kt and TimerTest.kt. Authorized Part A only. Prior X300 checks remain open.
+- Step 0 reviewed the requested sections. `git status --short --branch` clean at dbd632a. Wrapper cache access denied in sandbox, retried with cache access.
+- Offline single-worker `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest` succeeded (52 up-to-date).
+- Offline `.\gradlew.bat :app:testDebugUnitTest --tests '*TimerTest'` passed 6/6. Covered rollback, pause, planned ends, manual/auto catch-up, target, repeat calls, DST and midnight.
+- Waiting represents the next unstarted phase. The target ends on focus. Only continuous focus intervals are emitted.
+- Not verified — persistence, UI, instrumentation execution and phone timing.
+- Commit `P3-A-M1: derive timer transitions and local day splits`.

@@ -4,10 +4,15 @@ Read instruction.md completely at the start of every phase. Section 15 supersede
 
 ## Workflow and evidence
 
-- Stay in the requested phase. The owner authorized Phase 2 through Part B2b only. The prior device result remains unrecorded. Never start the next phase early. Re-run previous local checks and review owner evidence at the start of Phases 2–4. Follow task order and commit once per task, e.g. `P2-06: revision scheduler + tests`. Never rewrite history.
+- Stay in the requested phase. The owner authorized Phase 3 Part A through M4 only. The prior device result remains unrecorded. Never start the next part early. Re-run previous local checks and review owner evidence at the start of Phases 2–4. Follow task order and commit once per milestone. Never rewrite history.
 - Append a section 11 entry to progress.md for each task. Include status, ID, date, files, commands with actual outcomes, a specific list of checks that could not run, commit reference and decisions or blockers. Use a unique commit subject when the hash is pending. Close a phase with summary, previous review when applicable, known issues, 4–6 teach-back lines and open questions. Put unresolved decisions there. Report the exact command, error, attempts and options on a blocker. Stop on a widget blocker.
 - Local completion requires a successful build, relevant passing JVM tests, instrumentation compilation and an accurate log. Run local simulations where available. A compiled test, simulated UI and owner-confirmed phone result are distinct evidence. Never report an unavailable test as passed. Keep each device gate open until the owner supplies results.
 - Target **Prep Buddy** / `com.prepbuddy.app`, vivo X300, OriginOS 7, Android 17. No developer options, debugging bridge, connected test execution, device logs or emulator. Never request them. The only install method is APK file copy. Every handoff includes path, SHA-256 and an owner checklist with exact actions and expected results. Use [SETUP](docs/SETUP.md) for file transfer and [TASKS](docs/TASKS.md) for manual checks. Ask for screenshots, installer text and later copied Diagnostics when useful. Never recommend uninstalling or clearing data to fix a failed update.
+
+## Checkpoint protocol for every part
+
+- Create or overwrite docs/CHECKPOINT.md at the outset. Keep it under 50 lines with the part name, compact self-contained prompt scope and rules, milestone list with status (not started / in progress / done) and commit hashes, Now (current milestone and three-line plan), uncommitted work (yes/no and what), one-sentence Next action, decisions (up to five lines) and what remains unverified.
+- Overwrite it before each milestone with in-progress status and plan. Commit once per milestone as soon as targeted tests pass, then overwrite the checkpoint with done status, hash and next action. Mark the final checkpoint complete. If budget runs low, commit what compiles as `WIP Mx: ...` and record the partial state there.
 
 ## Efficiency rules
 
