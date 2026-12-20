@@ -200,3 +200,30 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Pop directly to Home, save on topic open and synchronize assertions with the visible card. Reran only dashboardShortcuts* and topicControls*, both passed. Covered editor updates, shortcuts, reader, progress and re-sync.
 - Not verified — real relaunch, device navigation, midnight changes, instrumentation execution. Combined gate follows in P2-09.
 - Commit `P2-08: build the live Home dashboard and resume the last topic`.
+
+### P2-09 · 2026-12-20 · complete locally
+- app/build.gradle.kts, Application, Activity, SettingsRepository/ViewModel/Screen, EventRepository, RevisionRepository/Policy, domain and platform Diagnostics, DiagnosticsScreen, PrepBuddyShell, ShellTest, DatabaseTest, RevisionDatabaseTest, DiagnosticsTest, SettingsPersistenceTest, PLAN, TASKS and PART-B2B-CHECK.
+- Offline :app:testDebugUnitTest filtered to DiagnosticsTest, SettingsPersistenceTest, RevisionTest, autoEnrol*, newestTwo*, diagnostics* and themeSelection* passed 12/13. Plain Windows JVM could not rename a second DataStore write over an existing file. Isolated each preference in a fresh file, closed and reopened it. SettingsPersistenceTest alone passed. Android simulations covered repeated writes.
+- Full gate below initially built both APKs and ran lint with 61/62 JVM passes. ShellTest.opensHomeAndSwitchesAllFiveTabs missed “Pick a topic to start” after another test saved a topic. Scoped the settings delegate to AppContainer to isolate test applications. Reran only that method, passed.
+- Final gate passed with configuration cache reuse. Auto-enrol defaults on, applies to first Done, and preserves manual choices. Diagnostics refreshes on resume. Reports omit arbitrary text and use recognized codes only.
+- Not verified — Android instrumentation execution, X300 permissions, live channel changes, clipboard, preference persistence across real relaunch and event production. No Phase 3 work.
+- Commit `P2-09: connect revision settings and private Diagnostics for 0.4.0`.
+
+## Phase 2 close-out · 2026-12-20 · complete locally, owner gate open
+
+### Summary and evidence
+- B2a review above. B2b commits 80cee1b (housekeeping), 6c0d33f (header), 6b3be84 (Home) and P2-09 above. Phase 2 covers offline import, tracking, reading, tasks, checklists, revision, themes, Home, Settings and Diagnostics. No new Room schema.
+- `.\gradlew.bat --offline --max-workers=1 --continue --console=plain :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` succeeded in 7m 8s on the final pass. Both APKs assembled. XML totals 62/62 passed, 36 plain JVM and 26 Robolectric, no skips. Lint finished with zero errors and one existing AndroidX warning.
+- `git diff --exit-code 8f9a526 -- app/schemas instruction.md "study material"` clean. `apksigner.bat verify --verbose --print-certs` verified one v2 signer. Corrected the verification script to read the tool’s “V2 Signer” label and confirmed the certificate digest matches the original pin at 8f9a526. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app, 0.4.0 (7), no Internet or storage permissions.
+- Signed debug APK `app/build/outputs/apk/debug/app-debug.apk`. `Get-FileHash -Algorithm SHA256` returned `D7526D518378C491E7A86BB3430D5EED72DDDDAA0A52DB4EB62472F19C93399C`. [Ten X300 checks](docs/PART-B2B-CHECK.md) cover the file-copy update and B2b flows.
+
+### Known issues and open questions
+- ObsoleteLintCustomCheck in the AndroidX lifecycle registry skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. No checks disabled locally.
+- Not verified — no Android instrumentation run or owner evidence of Update, retained data, card destinations, device appearance, status values or copied report. Prior phone gates remain open. Which X300 steps passed or failed? For failures record installer text or a screenshot and a reviewed Diagnostics copy if relevant.
+
+### Concepts used (teach-back)
+- Every visible leaf counts once, even when its subject has several levels.
+- A recurring task contributes one next open date. Ticking today does not create overdue copies.
+- A saved topic ID follows a rename. Home resolves it against the current tree.
+- Turning auto-enrol off keeps existing reviews and manual enrolment available.
+- Event IDs keep insertion order when the clock changes. The clipboard report excludes free-form details.

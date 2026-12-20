@@ -9,6 +9,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prepbuddy.app.data.ThemeChoice
 import com.prepbuddy.app.ui.SettingsViewModel
+import com.prepbuddy.app.platform.systemStatus
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -37,7 +38,10 @@ class MainActivity : ComponentActivity() {
 
     private val settings by viewModels<SettingsViewModel> {
         viewModelFactory {
-            initializer { SettingsViewModel((application as PrepBuddyApplication).container.settings) }
+            initializer {
+                val app = application as PrepBuddyApplication
+                SettingsViewModel(app.container.settings, app.container.events) { systemStatus(app) }
+            }
         }
     }
 

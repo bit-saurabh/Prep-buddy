@@ -70,6 +70,7 @@ class DatabaseTest {
             repeat(200) { repository.record("test", detail = it.toString()) }
             db.events().append(EventRow(occurredAt = 1, eventType = "earlier"))
         }
+        assertEquals((201L downTo 2L).toList(), db.events().observe().first().map { it.id })
         val events = repository.events.first()
         assertEquals((201L downTo 2L).toList(), events.map { it.id })
         assertEquals(1L, events.first().occurredAt)

@@ -18,6 +18,7 @@ internal class RevisionRepository(
     private val db: PrepDatabase,
     private val clock: Clock,
     private val zone: () -> ZoneId = { clock.zone },
+    private val autoEnrol: suspend () -> Boolean = { DEFAULT_AUTO_ENROL },
 ) {
     private val dao = db.revisions()
     private fun day(now: Long) = Instant.ofEpochMilli(now).atZone(zone()).toLocalDate()
@@ -44,8 +45,10 @@ internal class RevisionRepository(
         if (hasRun) return@withTransaction
         val now = clock.millis()
         val today = day(now)
-        val plan = backfillPlan(hasRun, records(), dao.known().toSet(), today) ?: return@withTransaction
-        plan.forEach { add(it, now, today) }
+        if (autoEnrol()) {
+            val plan = backfillPlan(hasRun, records(), dao.known().toSet(), today) ?: return@withTransaction
+            plan.forEach { add(it, now, today) }
+        }
         // Seed 1 belongs to the asset importer. Seed 2 records even an empty revision import.
         db.study().setSeedState(SeedState(REVISION_SEED, "revision-done-v1", now))
     }
@@ -53,6 +56,7 @@ internal class RevisionRepository(
     // Called inside the same Room transaction as the corresponding progress write.
     suspend fun onStatus(before: List<StudyRecord>, after: List<StudyRecord>, now: Long): List<Enrolment> {
         val today = day(now)
+        if (!autoEnrol()) return emptyList()
         return newlyDone(before, after, dao.known().toSet(), today).map { add(it, now, today) }
     }
 

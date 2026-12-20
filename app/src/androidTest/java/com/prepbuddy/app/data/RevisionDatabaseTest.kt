@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.prepbuddy.app.PrepBuddyApplication
 import com.prepbuddy.app.domain.*
 import java.time.*
 import java.util.UUID
@@ -85,6 +86,31 @@ class RevisionDatabaseTest {
             StudyRepository(db, clock).edit(StudyEdit.SetStatus(new, StudyStatus.DONE))
             assertTrue(repo.items.first().isEmpty())
         } finally { db.close() }
+    }
+
+    @Test fun autoEnrolPreferenceAffectsFirstDoneOnly() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, PrepDatabase::class.java).build()
+        val settings = (context as PrepBuddyApplication).container.settings
+        val original = settings.autoEnrol.first()
+        try {
+            settings.setAutoEnrol(false)
+            val repo = RevisionRepository(db, clock) { settings.autoEnrol.first() }
+            val study = StudyRepository(db, clock, repo)
+            val a = db.study().insert(NodeRow(title = "A", position = 0))
+            val b = db.study().insert(NodeRow(title = "B", position = 1))
+            study.edit(StudyEdit.SetStatus(a, StudyStatus.DONE))
+            assertTrue(repo.items.first().isEmpty())
+            repo.setEnrolled(a, true)
+            assertEquals(enrol(a, today), repo.items.first()[a])
+            settings.setAutoEnrol(true)
+            study.edit(StudyEdit.SetStatus(b, StudyStatus.DONE))
+            assertEquals(enrol(b, today), repo.items.first()[b])
+            settings.setAutoEnrol(false)
+            assertEquals(2, repo.items.first().size)
+        } finally {
+            settings.setAutoEnrol(original)
+            db.close()
+        }
     }
 
     @Test fun bulkUndoRemovesOnlyItsOwnSchedulesAndLogSegments() = runBlocking {

@@ -2,6 +2,8 @@ package com.prepbuddy.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.prepbuddy.app.data.EventRepository
+import com.prepbuddy.app.domain.SystemStatus
 import com.prepbuddy.app.data.ThemeChoice
 import com.prepbuddy.app.data.SettingsRepository
 import java.io.IOException
@@ -11,7 +13,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-internal class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
+internal class SettingsViewModel(
+    private val repository: SettingsRepository, events: EventRepository, private val readStatus: () -> SystemStatus,
+) : ViewModel() {
+    val events = events.events.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    private val _status = MutableStateFlow(SystemStatus())
+    val status = _status.asStateFlow()
+    fun refreshStatus() { _status.value = readStatus() }
+
+    val autoEnrol = repository.autoEnrol.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    fun setAutoEnrol(enabled: Boolean) = save { repository.setAutoEnrol(enabled) }
+
     val choice = repository.choice.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeChoice.SYSTEM)
     private val _failed = MutableStateFlow(false)
     val failed = _failed.asStateFlow()

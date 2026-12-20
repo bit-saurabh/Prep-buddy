@@ -91,7 +91,7 @@ Default new one-offs to today and allow clearing the date. Today keeps today's c
 
 ### P2-06 · Revision enrolment and upgrade decision
 
-The B1 owner request overrides §4.3 for existing Done leaves only. Enrol those leaves at step zero **due today** on the first launch with this update. First-time Done transitions and manual enrolments start **due tomorrow**. The default-on constant, intervals and rating deltas live together in domain/RevisionPolicy.kt. Date calculations use the current device zone and an injected clock.
+The B1 owner request overrides §4.3 for existing Done leaves only. Enrol those leaves at step zero **due today** on the first launch with this update. First-time Done transitions and manual enrolments start **due tomorrow**. The default-on preference value, intervals and rating deltas live together in domain/RevisionPolicy.kt. Date calculations use the current device zone and an injected clock.
 
 Keep Room v1 unchanged. The seed_state table holds two independent imports. Asset sync continues to read and write only ID 1. ID 2 with version revision-done-v1 is the durable “has run” marker, saved in the same transaction as the backfill even for zero matches. This prevents a restart between writes and requires no new store or library. Include both IDs in future restore validation.
 
@@ -168,3 +168,9 @@ P2-07b supersedes the old All screen description. All groups open items by Overd
 Home combines the live study tree, task book, revision schedules and local day using a pure dashboard projection. It shares leaf filtering with Revise. Order dated open work by date, then priority and time. Each recurrence contributes its next unchecked date only. Undated items remain in All. Home shortcuts select Today or All explicitly and clear any stale checklist or priority filter. The editor is shared with Tasks.
 
 SettingsRepository reuses the existing settings DataStore. Save only the last opened topic ID and resolve its current path against the visible tree so renames appear immediately and missing topics lead to Subjects. No new library or Room change.
+
+### P2-09 · Settings and Diagnostics
+
+Store auto-enrol beside theme and last topic. Default it on. Consult it on first Done, including bulk changes, and before initial backfill. Switching off leaves existing schedules and manual controls intact. Turning it back on affects future first completions. Read the displayed intervals from RevisionPolicy.
+
+On each Diagnostics resume, query notification permission, channel counts, exact-alarm capability and battery optimization independently. An unreadable service shows “not available”. No permission requests or scheduling. Room still prunes by insertion ID in the append transaction. Show events in descending ID order and UTC. Exclude details from the display model. Clipboard reports accept only known codes, numeric IDs, instants, app build and typed status values. Unknown event types become EVENT and unknown reasons and kinds are omitted. No Phase 3 producers.

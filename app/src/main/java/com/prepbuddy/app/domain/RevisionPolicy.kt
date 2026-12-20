@@ -3,8 +3,8 @@ package com.prepbuddy.app.domain
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit.DAYS
 
-const val AUTO_ENROL = true
-private val intervals = listOf(1L, 3L, 7L, 14L, 30L)
+const val DEFAULT_AUTO_ENROL = true
+internal val revisionIntervals = listOf(1L, 3L, 7L, 14L, 30L)
 enum class Rating(val delta: Int) { EASY(2), MEDIUM(1), HARD(-1) }
 
 data class Revision(
@@ -16,12 +16,12 @@ data class Revision(
 ) {
     fun reviewed(today: LocalDate, now: Long, rating: Rating = Rating.MEDIUM): Revision {
         require(today >= due)
-        val next = (step + rating.delta).coerceIn(intervals.indices)
-        return Revision(nodeId, today.plusDays(intervals[next]), next, rating, now)
+        val next = (step + rating.delta).coerceIn(revisionIntervals.indices)
+        return Revision(nodeId, today.plusDays(revisionIntervals[next]), next, rating, now)
     }
 }
 
-fun enrol(id: Long, today: LocalDate) = Revision(id, today.plusDays(intervals.first()))
+fun enrol(id: Long, today: LocalDate) = Revision(id, today.plusDays(revisionIntervals.first()))
 
 data class DueRevision(val item: Revision, val overdueDays: Long)
 
@@ -38,7 +38,7 @@ fun activeLeaves(records: List<StudyRecord>): List<StudyRecord> {
 
 fun newlyDone(
     before: List<StudyRecord>, after: List<StudyRecord>, everEnrolled: Set<Long>, today: LocalDate,
-    enabled: Boolean = AUTO_ENROL,
+    enabled: Boolean = DEFAULT_AUTO_ENROL,
 ): List<Revision> {
     if (!enabled) return emptyList()
     val old = before.associateBy { it.node.id }

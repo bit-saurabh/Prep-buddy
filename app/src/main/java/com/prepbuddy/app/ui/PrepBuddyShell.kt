@@ -59,11 +59,18 @@ internal fun PrepBuddyShell(
     // Each destination owns its insets. Opening a full-screen reader must not resize
     // the outgoing tree before Navigation saves its LazyColumn position.
     NavHost(navController = nav, startDestination = Tab.Home.route) {
+        composable("diagnostics") {
+            DiagnosticsScreen(settings) { nav.popBackStack() }
+        }
         composable("settings") {
             TabPage(nav, "settings", snackbar) {
                 val choice by settings.choice.collectAsStateWithLifecycle()
                 val failed by settings.failed.collectAsStateWithLifecycle()
-                SeedSettings(sync, { model.sync() }, { nav.popBackStack() }, choice, failed, settings::select)
+                val autoEnrol by settings.autoEnrol.collectAsStateWithLifecycle()
+                SettingsScreen(sync, { model.sync() }, { nav.popBackStack() }, choice, failed,
+                    settings::select, autoEnrol, settings::setAutoEnrol) {
+                    nav.navigate("diagnostics") { launchSingleTop = true }
+                }
             }
         }
         composable(DetailRoute) { destination ->

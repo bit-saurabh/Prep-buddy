@@ -1,6 +1,7 @@
 package com.prepbuddy.app
 
 import android.app.Application
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.data.SettingsRepository
@@ -12,6 +13,7 @@ import com.prepbuddy.app.platform.localDays
 import java.time.ZoneId
 import com.prepbuddy.app.data.SeedRepository
 import java.time.Clock
+import kotlinx.coroutines.flow.first
 
 class PrepBuddyApplication : Application() {
     internal val container by lazy { AppContainer(this) }
@@ -24,10 +26,12 @@ internal class AppContainer(application: Application) {
     ).build()
 
     val seed = SeedRepository(database, application.assets, clock)
-    val revision = RevisionRepository(database, clock, ZoneId::systemDefault)
+    // Keep the singleton scoped to this Application, including isolated test applications.
+    private val Application.preferences by preferencesDataStore(name = "settings")
+    val settings = SettingsRepository(application.preferences)
+    val revision = RevisionRepository(database, clock, ZoneId::systemDefault) { settings.autoEnrol.first() }
     val study = StudyRepository(database, clock, revision)
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
-    val settings = SettingsRepository(application)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
 }
