@@ -14,11 +14,6 @@ internal data class Dashboard(
     val notStarted = progress.total - progress.started
 }
 
-internal fun StudyTree.due(items: Collection<Revision>, today: LocalDate): List<DueRevision> {
-    val leaves = subjects.flatMap { it.leaves() }.toSet()
-    return dueRevisions(items.filter { it.nodeId in leaves }, today)
-}
-
 internal fun dashboard(
     tree: StudyTree, revisions: Collection<Revision>, tasks: List<Task>,
     ticks: Map<Long, Set<LocalDate>>, today: LocalDate,
@@ -37,5 +32,5 @@ internal fun dashboard(
         entry.copy(date = next, done = false)
     }.sortedBy { it.date }
     return Dashboard(tree.overall, open.count { it.overdue || it.date == today },
-        tree.due(revisions, today).size, open.take(3))
+        tree.revisionQueue(revisions, today).due.size, open.take(3))
 }

@@ -42,6 +42,15 @@ For Part A use the [vivo X300 update, progress and persistence checklist](PART-A
 
 Gate requires passed local tests and owner confirmation of the subject, task, revision, theme and Diagnostics steps.
 
+### Phase 2 close-out fixes · 0.4.1 (8) · vivo X300 checks pending
+
+1. [Copy the APK](SETUP.md#install-by-file-copy) to Download, open it and choose Update over the existing app without uninstalling.
+2. Open a Not started leaf topic and leave it visible for about 12 seconds. Expect In progress and “Marked In progress”.
+3. Tap Undo. Expect Not started to remain after another 12 seconds on the same screen.
+4. Open a Done topic for about 12 seconds. Expect Done to stay unchanged.
+5. In Tasks and Checklists, check that the list runs behind the floating button with no blank band. Scroll to the end and check the last row clears the button.
+6. Open Revise → Due. With no enrolments expect Browse subjects. With only future reviews expect the next date and count. Tap an Upcoming entry to open its notes.
+
 ## Phase 3 · Time and platform
 
 - [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.

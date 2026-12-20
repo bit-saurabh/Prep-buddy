@@ -8,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.prepbuddy.app.domain.*
 import java.time.LocalDate
@@ -24,9 +26,10 @@ internal fun ReviseScreen(
 ) {
     var past by rememberSaveable { mutableStateOf(false) }
     val names = remember(tree) { tree?.topicNames().orEmpty() }
-    val due = remember(tree, itemsById, today) {
-        tree?.due(itemsById.orEmpty().values, today).orEmpty()
+    val queue = remember(tree, itemsById, today) {
+        if (tree != null && itemsById != null) tree.revisionQueue(itemsById.values, today) else null
     }
+    val due = queue?.due.orEmpty()
     key(past) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.page),
             verticalArrangement = Arrangement.spacedBy(Space.medium)) {
@@ -38,7 +41,7 @@ internal fun ReviseScreen(
                 }
             }
             when {
-                tree == null || itemsById == null -> item { Text("Loading revisions…") }
+                queue == null -> item { Text("Loading revisions…") }
                 past -> {
                     if (history.isEmpty()) item { EmptyAction("Your completed reviews will appear here.", "View due") { past = false } }
                     items(history, key = { it.id }) { record ->
@@ -49,8 +52,19 @@ internal fun ReviseScreen(
                     }
                 }
                 due.isEmpty() -> item {
-                    Text("Nothing due today", style = MaterialTheme.typography.titleLarge)
-                    OutlinedButton(onClick = subjects) { Text("Browse subjects") }
+                    Column(verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                        Text("Nothing due today", style = MaterialTheme.typography.titleLarge)
+                        val next = queue.next
+                        if (next == null) {
+                            Text("No topics in revision yet. With Auto-enrol on, topics are added the first time you mark them Done. You can also enrol a topic from its notes.")
+                            OutlinedButton(onClick = subjects) { Text("Browse subjects") }
+                        } else {
+                            val date = next.due.friendly(today, relativeTomorrow = false)
+                            Text("Next: ${names.getValue(next.nodeId)} on $date", style = MaterialTheme.typography.titleMedium)
+                            val label = if (queue.enrolled == 1) "topic" else "topics"
+                            Text("${queue.enrolled} $label in revision", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
                 else -> {
                     item { Text("Tap a topic for notes. Done rates it Medium.") }
@@ -75,6 +89,20 @@ internal fun ReviseScreen(
                                 OutlinedButton(onClick = { review(item, Rating.EASY) }) { Text("Easy") }
                                 OutlinedButton(onClick = { review(item, Rating.HARD) }) { Text("Hard") }
                             }
+                        }
+                    }
+                }
+            }
+            if (!past && queue != null && queue.enrolled > 0) {
+                item {
+                    Text("Upcoming", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+                }
+                if (queue.upcoming.isEmpty()) item { Text("No later reviews scheduled.") }
+                items(queue.upcoming, key = { "upcoming-${it.nodeId}" }) { item ->
+                    OutlinedCard(onClick = { open(item.nodeId) }, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(Space.page), verticalArrangement = Arrangement.spacedBy(Space.tiny)) {
+                            Text(names.getValue(item.nodeId), style = MaterialTheme.typography.titleMedium)
+                            Text(item.due.friendly(today), color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }

@@ -84,7 +84,11 @@ class ShellTest {
             compose.onNode(heading and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
             else if (name == "Tasks") awaitText("+ Task")
-            else if (name == "Revise") awaitText("History")
+            else if (name == "Revise") {
+                awaitText("History")
+                awaitText("Nothing due today")
+                compose.onNodeWithText("Browse subjects").assertExists()
+            }
             else if (name == "Timer") compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
         }
     }
@@ -124,7 +128,13 @@ class ShellTest {
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Done").performScrollTo().performClick()
             awaitText("Nothing due today")
-            compose.onNodeWithText("History").performClick()
+            compose.onNodeWithText("Next: DSA patterns › Arrays on Mon, 4 Jan").assertExists()
+            compose.onNodeWithText("1 topic in revision").assertExists()
+            compose.onNodeWithText("Upcoming").assertExists()
+            compose.onNodeWithText("DSA patterns › Arrays").performScrollTo().performClick()
+            awaitText("Arrays")
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("History").performScrollTo().performClick()
             awaitText("Today · Medium · Step 1 → 2")
             tab("Subjects").performClick()
             reveal("DSA patterns")

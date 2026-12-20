@@ -10,11 +10,11 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-internal fun LocalDate.friendly(today: LocalDate, overdue: Boolean = false): String {
+internal fun LocalDate.friendly(today: LocalDate, overdue: Boolean = false, relativeTomorrow: Boolean = true): String {
     val days = ChronoUnit.DAYS.between(this, today)
     return when {
         days == 0L -> "Today"
-        days == -1L -> "Tomorrow"
+        days == -1L && relativeTomorrow -> "Tomorrow"
         overdue && days == 1L -> "1 day overdue"
         overdue && days > 1L -> "$days days overdue"
         else -> format(DateTimeFormatter.ofPattern(

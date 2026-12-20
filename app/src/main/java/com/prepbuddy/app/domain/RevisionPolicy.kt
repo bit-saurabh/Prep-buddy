@@ -25,9 +25,26 @@ fun enrol(id: Long, today: LocalDate) = Revision(id, today.plusDays(revisionInte
 
 data class DueRevision(val item: Revision, val overdueDays: Long)
 
+private val revisionOrder = compareBy<Revision>({ it.due }, { it.nodeId })
+
+internal data class RevisionQueue(
+    val due: List<DueRevision>,
+    val upcoming: List<Revision>,
+    val enrolled: Int,
+) {
+    val next get() = upcoming.firstOrNull()
+}
+
+internal fun StudyTree.revisionQueue(items: Collection<Revision>, today: LocalDate): RevisionQueue {
+    val leaves = subjects.flatMap { it.leaves() }.toSet()
+    val active = items.filter { it.nodeId in leaves }
+    val upcoming = active.filter { it.due > today }.sortedWith(revisionOrder).take(5)
+    return RevisionQueue(dueRevisions(active, today), upcoming, active.size)
+}
+
 fun dueRevisions(items: Collection<Revision>, today: LocalDate): List<DueRevision> =
     items.filter { it.due <= today }
-        .sortedWith(compareBy({ it.due }, { it.nodeId }))
+        .sortedWith(revisionOrder)
         .map { DueRevision(it, DAYS.between(it.due, today)) }
 
 fun activeLeaves(records: List<StudyRecord>): List<StudyRecord> {

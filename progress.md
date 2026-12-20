@@ -245,3 +245,22 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Simulated 80 rows with last row above controls and list extending below, snackbar clearance and repeat copy, edge-to-edge filter viewport with All fully visible and both palettes at 160%.
 - Not verified — X300 insets, physical scroll and tap behavior, instrumentation execution. Combined gate at P2-12.
 - Commit `P2-11: float list actions and extend task filters to the edge`.
+
+### P2-12 · 2026-12-20 · complete locally
+- RevisionPolicy, Dashboard, ReviseScreen, TaskPresentation, RevisionQueueTest, ShellTest, app/build.gradle.kts and docs/TASKS.md. Active leaves only, future dates ordered by due date then ID. First five open notes, full enrolment count retained.
+- Offline :app:testDebugUnitTest filtered to RevisionQueueTest, RevisionTest, DashboardTest, TaskPresentationTest, opensHome* and previouslyDone* passed 15/15. Covered empty, mixed, year boundary, ties, cap, rollover and tapping Upcoming.
+- `.\gradlew.bat --offline --max-workers=1 --continue --console=plain :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` passed once in 5m 31s. Both APKs built. XML totals 72/72 (43 plain JVM, 29 Robolectric), zero skips. Lint 0 errors, 1 existing warning.
+- `git diff --exit-code c21160c -- app/schemas instruction.md "study material"` clean. `apksigner.bat verify --verbose --print-certs` verified one v2 signer matching the pin at c21160c. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app 0.4.1 (8).
+- Not verified — Android instrumentation execution, real X300 Update and retained data, lifecycle timing, list gestures and upcoming navigation. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage.
+- Commit `P2-12: show the next revision and upcoming topics in 0.4.1`.
+
+### Phase 2 fixes handoff · owner gate open
+- Review at P2-10. Completed the reader (1164978), list controls (f121bc1) and Revise (P2-12) only. No Phase 3 work.
+- Signed debug APK `app/build/outputs/apk/debug/app-debug.apk`. `Get-FileHash -Algorithm SHA256` returned `846768D9A003434A4F002160E0B281E3DD9062429791AFAFD8CAA4610F2D3AFB`.
+- Open question — which of the [six X300 checks](docs/TASKS.md#phase-2-close-out-fixes--041-8--vivo-x300-checks-pending) pass on the phone? Prior device gates remain open.
+
+### Concepts used (teach-back)
+- Pausing cancels the reader delay. Returning starts a fresh visible interval.
+- A visit remembers a manual choice or automatic mark, so Undo cannot restart its timer.
+- A list can scroll behind floating controls and still leave room to reveal its last row.
+- The upcoming preview has five places. The enrolment total counts every active schedule.
