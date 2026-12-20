@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prepbuddy.app.R
 import com.prepbuddy.app.domain.NoteBlock
+import com.prepbuddy.app.domain.Revision
 import com.prepbuddy.app.domain.StudyEdit
 import com.prepbuddy.app.domain.StudyTree
 import com.prepbuddy.app.domain.Topic
@@ -42,6 +43,8 @@ internal fun TopicScreen(
     id: Long,
     load: suspend (String?) -> List<NoteBlock>,
     edit: (StudyEdit) -> Unit,
+    schedules: Map<Long, Revision>?,
+    enrol: (Long, Boolean) -> Unit,
     back: () -> Unit,
 ) {
     val topic = tree?.subjects?.firstNotNullOfOrNull { it.findTopic(id) }
@@ -68,7 +71,9 @@ internal fun TopicScreen(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.primaryContainer)
         if (topic != null) {
-            TopicBody(topic, load)
+            TopicBody(topic, load) {
+                if (topic.isLeaf) RevisionControl(schedules?.get(id), schedules != null) { enrol(id, it) }
+            }
             if (showStatus) {
                 StudyDialog(NodeDialog.Status(topic), edit) { showStatus = false }
             }
@@ -79,7 +84,7 @@ internal fun TopicScreen(
 }
 
 @Composable
-private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>) {
+private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, revision: @Composable () -> Unit) {
     val key = topic.node.seedKey
     var attempt by remember(key) { mutableIntStateOf(0) }
     val result by produceState<Result<List<NoteBlock>>?>(null, key, attempt) {
@@ -112,6 +117,7 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>) 
                 )
             }
             if (notes.isEmpty()) item { Text("No study notes") }
+            item { revision() }
             itemsIndexed(notes) { index, block ->
                 when (block) {
                     is NoteBlock.Paragraph -> NoteText(block.text)

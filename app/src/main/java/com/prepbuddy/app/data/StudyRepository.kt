@@ -2,6 +2,7 @@ package com.prepbuddy.app.data
 
 import androidx.room.withTransaction
 import com.prepbuddy.app.domain.LeafState
+import com.prepbuddy.app.domain.Enrolment
 import com.prepbuddy.app.domain.StudyEdit
 import com.prepbuddy.app.domain.StudyNode
 import com.prepbuddy.app.domain.StudyRecord
@@ -26,7 +27,11 @@ internal fun NodeWithState.toRecord() = StudyRecord(
     leaf?.let { LeafState(it.status, it.completedAt, it.firstDoneAt) },
 )
 
-internal class StudyRepository(private val db: PrepDatabase, private val clock: Clock) {
+internal class StudyRepository(
+    private val db: PrepDatabase,
+    private val clock: Clock,
+    private val revision: RevisionRepository = RevisionRepository(db, clock),
+) {
     private val dao = db.study()
 
     val records: Flow<List<StudyRecord>> = dao.observe().map { rows -> rows.map { it.toRecord() } }
@@ -35,16 +40,20 @@ internal class StudyRepository(private val db: PrepDatabase, private val clock: 
     class Undo internal constructor(
         internal val original: List<StudyRecord>,
         internal val expected: Map<Long, StudyRecord>,
+        internal val additions: List<Enrolment>,
     )
 
     suspend fun edit(edit: StudyEdit): Undo? = db.withTransaction {
         val before = dao.snapshot().map { it.toRecord() }
-        val after = editStudy(before, edit, clock.millis())
+        val now = clock.millis()
+        val after = editStudy(before, edit, now)
         dao.writeChanges(before, after)
+        if (edit is StudyEdit.Add && edit.parentId != null) db.revisions().remove(edit.parentId)
+        val additions = if (edit is StudyEdit.SetStatus) revision.onStatus(before, after, now) else emptyList()
         if (edit is StudyEdit.Delete || edit is StudyEdit.SetStatus && edit.bulk) {
             val current = after.associateBy { it.node.id }
             val changed = before.filter { current[it.node.id] != it }
-            Undo(changed, changed.associate { it.node.id to current.getValue(it.node.id) })
+            Undo(changed, changed.associate { it.node.id to current.getValue(it.node.id) }, additions)
         } else null
     }
 
@@ -52,5 +61,6 @@ internal class StudyRepository(private val db: PrepDatabase, private val clock: 
         val current = dao.snapshot().map { it.toRecord() }.associateBy { it.node.id }
         check(change.expected.all { (id, row) -> current[id] == row })
         dao.writeChanges(change.expected.values.toList(), change.original)
+        revision.undo(change.additions)
     }
 }

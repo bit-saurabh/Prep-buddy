@@ -58,7 +58,7 @@ P2-01 defines all 15 tables in v1. Only study data, seed state and the event log
 |---|---|---|
 | nodes | id I PK, parentId I?, title T, titleOverride T?, position I, seedKey T?, archived I, deletedAt I? | parentId → nodes, U(seedKey), IX(parentId,position) |
 | leaf_progress | nodeId I PK, status T, completedAt I?, firstDoneAt I? | nodeId → nodes cascade, IX(completedAt) |
-| seed_state | id I PK fixed 1, assetVersion T, importedAt I | none |
+| seed_state | id I PK (1 for assets, 2 for revision backfill), assetVersion T, importedAt I | none |
 | checklists | id I PK, name T, deletedAt I? | none |
 | checklist_items | id I PK, checklistId I, position I, title T, checked I | checklistId → checklists cascade, IX(checklistId,position) |
 | checklist_runs | id I PK, checklistId I, completedAt I | checklistId → checklists, IX(checklistId,completedAt) |
@@ -88,6 +88,14 @@ Home, Subjects, Tasks, Revise and Timer are top-level destinations. Start at Hom
 ### P2-05 · Task views
 
 Default new one-offs to today and allow clearing the date. Today keeps today's checked items available for unticking. Overdue contains unfinished one-offs only. Upcoming projects the next future match per rule. All includes undated tasks and ended rules. Done includes dated ticks. Show the last ten past matches in the editor, computed from the current rule. Editing a rule retains its dated ticks. Changing to recurrence clears the one-off status. Room relations read each task or checklist with its children in one transaction. Soft-delete tasks and lists to preserve references. Undo restores prior values. Reset writes a run and clears ticks together. A lifecycle-bound date receiver refreshes local days on resume, midnight and time or zone changes, with no background generation.
+
+### P2-06 · Revision enrolment and upgrade decision
+
+The B1 owner request overrides §4.3 for existing Done leaves only. Enrol those leaves at step zero **due today** on the first launch with this update. First-time Done transitions and manual enrolments start **due tomorrow**. The default-on constant, intervals and rating deltas live together in domain/RevisionPolicy.kt. Date calculations use the current device zone and an injected clock.
+
+Keep Room v1 unchanged. The seed_state table holds two independent imports. Asset sync continues to read and write only ID 1. ID 2 with version revision-done-v1 is the durable “has run” marker, saved in the same transaction as the backfill even for zero matches. This prevents a restart between writes and requires no new store or library. Include both IDs in future restore validation.
+
+Use revision_log.rating = ENROL with steps 0 → 0 to identify a new schedule. The generated log ID is unique even when timestamps coincide. Retain this event on un-enrol so manual removal before first Done is remembered. History and future revision totals count only actual ratings. Store real step indices from zero and display step numbers starting at one. The first Done transition checks both firstDoneAt and previous enrolments. Never reset existing schedules on bulk completion. A transaction writes the progress changes, new schedules and events. Undo owns the new enrolment IDs and their reviews up to the next enrolment of that same node. Preserve any later manual schedule and unrelated history. Only visible leaves appear in Due. Becoming a branch removes the schedule and preserves history.
 
 ## Time, failures and recovery
 

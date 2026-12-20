@@ -253,3 +253,32 @@ Did Update preserve the existing X300 counts and did the reading, status, scroll
 - Not verified: Android instrumentation execution, real installation, native date/time picker interactions, real force-stop, system date and zone rollover, font scaling and the X300 checklist remain open.
 - Commit: P2-05: build tasks, recurrence and reusable checklists
 - Decisions: No schema or dependency change. Upcoming shows the next future match per series. Today's completed tasks can be unticked. Ended rules remain in All. The editor projects ten recent dates from the current rule. Checklist copies retain a source ID and independent titles and state. The version bump belongs to the single B1 handoff in P2-06.
+
+### P2-06: Revision system and 0.3.0 handoff
+- Date: 2026-12-20
+- What changed (key files): RevisionPolicy.kt, RevisionDao, RevisionRepository, StudyRepository, SeedRepository, PrepDatabase, AppContainer, MainActivity, StudyViewModel, PrepBuddyShell, ReviseScreen and TopicScreen. Added RevisionTest, RevisionDatabaseTest and two ShellTest scenarios. Updated app/build.gradle.kts, PLAN, TASKS and PART-B1-CHECK. P2-05 is 4310a7c.
+- Decision overriding §4.3: Enrol existing visible Done leaves **due today** on the first B1 launch. New auto and manual enrolments are due tomorrow. Keep both the backfill and its permanent has-run marker (seed_state ID 2) in one Room transaction even on an empty database. Asset import uses only ID 1. The ENROL lifecycle row survives un-enrolment to remember opt-outs. Only actual ratings count as reviews. Bulk Undo uses generated enrolment IDs to remove just those schedules and associated log rows, preserving any later re-enrolment. No schema change, migration or new dependency.
+- First verification attempt: `.\gradlew.bat --offline --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` compiled both APKs and passed 44/45 JVM tests. ShellTest.previouslyDoneArraysOpensNotesAndMediumAdvancesThreeDays timed out at the first next-date assertion after tapping the whole card. Separated the notes target and rating buttons. The test now taps the title and scrolls to assert both dates in the reader. JDK jstat and jcmd Thread.print showed CPU time advancing in the same BidirectionalTextDetector source walk for several minutes with no new report. Stopped only that verified Gradle daemon. The wrapper reported “Gradle build daemon disappeared unexpectedly”. Retried with a fresh daemon and the same lint rules.
+- Verified on retry: `.\gradlew.bat --offline --max-workers=1 --continue :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug` succeeded in 4m 46s and built both APKs. Lint had zero errors and one existing AndroidX registry warning. UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage were skipped. XML reports showed 45/45 JVM tests passed with zero skips, 26 plain and 19 shared Robolectric cases.
+- New coverage: Five pure tests checked all 15 rating/step cases, both bounds, actual completion date, default Medium, overdue ordering, backfill eligibility and marker, opt-out and undo ranges. Three Room tests checked v1 data across close/reopen, an empty backfill, Re-sync, opt-out before and after completion, stale double taps, 25 new schedules in a mixed 28-leaf subject, exact log and progress restoration, later re-enrolment and branch exclusion. Two Compose simulations checked manual enrolment and opt-out, plus opening backfilled Arrays from Revise on 1 January, tapping Done, a Medium history entry and 4 January due in the reader.
+- Verified package: `apksigner.bat verify --verbose` found one valid v2 signer and the `--print-certs` digest matched the original pinned certificate. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app, 0.3.0 (5), min 26 and target 37, no network or storage permissions. Python zipfile found only the eight expected study assets, byte-identical. `git diff --exit-code f1a2e63 -- app/schemas instruction.md "study material"` passed. VersionCode and versionName are the only Gradle changes.
+- Not verified: Android instrumentation compiled only. No physical install, progress comparison, Vivo force-stop, clock rollover, touch, scrolling, font scale, rotation or OS process lifecycle checks. The simulated v1 reopen is not a phone update. No migration test applies at unchanged schema v1.
+- Commit: P2-06: enrol and schedule topic revisions with transactional bulk undo
+
+## Phase 2: Part B1  [status: awaiting owner device check]
+
+### Handoff
+- Signed debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- `Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256` returned `C58DB758106CF3EBDADC721686EB239FBA0AA570C62E67E790B8489F6E5D4654`.
+- Follow [the X300 checklist](docs/PART-B1-CHECK.md). Record existing counts first, copy only the app APK to Download, choose Update and compare the data. Never uninstall or clear storage. Check tasks, recurrence, checklists, backfilled Arrays, notes, ratings, opt-out, force-stop and Undo. **While the clock is moved forward, only LOOK at screens. Do not complete, rate or edit anything, because that saves future dates.** Restore Automatic date and time before any writes.
+- Part B1 stops at P2-06. P2-07 and later remain open. No dark mode, dashboard or Settings work.
+
+### Concepts used (teach-back)
+- A recurring task stores one rule. The date is part of each tick's key, so tomorrow starts fresh.
+- A local calendar date keeps “three days later” independent of clock-hour changes.
+- Room commits the backfill and its receipt together. Even zero matching rows count as a completed run.
+- Each enrolment has a unique log ID. Undo can distinguish the bulk operation from a later manual enrolment.
+- A Flow updates both the queue and the reader from the same persisted schedule.
+
+### Open questions
+Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Please report failures or skipped steps and any installer text or unexpected screens.

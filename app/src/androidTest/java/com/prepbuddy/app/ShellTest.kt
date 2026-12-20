@@ -1,5 +1,20 @@
 package com.prepbuddy.app
 
+import androidx.activity.compose.setContent
+import androidx.room.Room
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.prepbuddy.app.data.*
+import com.prepbuddy.app.domain.StudyStatus
+import com.prepbuddy.app.ui.*
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
+
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -53,7 +68,7 @@ class ShellTest {
     @Test
     fun opensHomeAndSwitchesAllFiveTabs() {
         compose.onNodeWithText("Prep Buddy").assertIsDisplayed()
-        compose.onNodeWithText("Version 0.2.1").assertIsDisplayed()
+        compose.onNodeWithText("Version 0.3.0").assertIsDisplayed()
         listOf("Home", "Subjects", "Tasks", "Revise", "Timer", "Home").forEachIndexed { i, name ->
             val tab = tab(name)
             if (i > 0) tab.performClick()
@@ -61,8 +76,75 @@ class ShellTest {
             compose.onNode(hasText(name) and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
             else if (name == "Tasks") awaitText("+ Task")
+            else if (name == "Revise") awaitText("History")
             else compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
         }
+    }
+
+    @Test fun previouslyDoneArraysOpensNotesAndMediumAdvancesThreeDays() {
+        val context = compose.activity.application
+        val db = Room.inMemoryDatabaseBuilder(context, PrepDatabase::class.java).build()
+        val clock = Clock.fixed(Instant.parse("2026-12-31T20:00:00Z"), ZoneId.of("Asia/Kolkata"))
+        val seed = SeedRepository(db, context.assets, clock)
+        val revision = RevisionRepository(db, clock)
+        val study = StudyRepository(db, clock, revision)
+        try {
+            runBlocking {
+                seed.sync()
+                val id = db.study().snapshot().single { it.node.seedKey == "dsa-patterns/arrays" }.node.id
+                db.study().saveLeaves(listOf(LeafRow(id, StudyStatus.DONE, 77, 66)))
+            }
+            // Use a separate database and fixed local day so this walkthrough never edits owner rows.
+            compose.runOnUiThread {
+                val activity = compose.activity
+                val provider = ViewModelProvider(activity, viewModelFactory {
+                    initializer { StudyViewModel(seed, study, flowOf(LocalDate.of(2027, 1, 1)), revision) }
+                    initializer { TaskViewModel(TaskRepository(db, clock)) }
+                })
+                val model = provider["fixture-study", StudyViewModel::class.java]
+                val tasks = provider["fixture-tasks", TaskViewModel::class.java]
+                activity.setContent { PrepBuddyTheme { PrepBuddyShell(model, tasks) } }
+            }
+            awaitText("1 / 133 done")
+            tab("Revise").performClick()
+            awaitText("Due today")
+            compose.onNodeWithText("DSA patterns › Arrays", useUnmergedTree = true)
+                .performScrollTo().performTouchInput { click() }
+            awaitText("Arrays")
+            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due 2027-01-01"))
+            compose.onNodeWithText("In revision · Next due 2027-01-01").assertIsDisplayed()
+            compose.onNodeWithText("Back").performClick()
+            compose.onNodeWithText("Done").performScrollTo().performClick()
+            awaitText("Nothing due today")
+            compose.onNodeWithText("History").performClick()
+            awaitText("2027-01-01 · Medium · Step 1 → 2")
+            tab("Subjects").performClick()
+            reveal("DSA patterns")
+            compose.onNodeWithText("DSA patterns").performClick()
+            read("Arrays")
+            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due 2027-01-04"))
+            compose.onNodeWithText("In revision · Next due 2027-01-04").assertIsDisplayed()
+        } finally {
+            compose.activityRule.scenario.close()
+            db.close()
+        }
+    }
+
+    @Test fun notesAllowManualEnrolmentAndOptOut() {
+        awaitText("8 subjects · 133 topics")
+        tab("Subjects").performClick()
+        reveal("DSA patterns")
+        compose.onNodeWithText("DSA patterns").performClick()
+        read("Arrays")
+        awaitText("Enrol")
+        compose.onNodeWithText("Enrol").performScrollTo().performClick()
+        awaitText("Un-enrol")
+        compose.onNodeWithText("In revision · Next due", substring = true).assertExists()
+        compose.onNodeWithText("Un-enrol").performScrollTo().performClick()
+        awaitText("Not in revision")
+        changeStatus("Done")
+        read("Arrays")
+        awaitText("Not in revision")
     }
 
     @Test fun tasksAndChecklistActionsUpdateToday() {

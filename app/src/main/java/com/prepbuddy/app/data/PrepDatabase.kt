@@ -27,5 +27,6 @@ import androidx.room.RoomDatabase
 internal abstract class PrepDatabase : RoomDatabase() {
     abstract fun study(): StudyDao
     abstract fun tasks(): TaskDao
+    abstract fun revisions(): RevisionDao
     abstract fun events(): EventDao
 }

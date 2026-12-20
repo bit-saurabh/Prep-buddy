@@ -33,6 +33,7 @@ private const val DetailRoute = "subject/{id}"
 @Composable
 internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
     val today by model.today.collectAsStateWithLifecycle()
+    val schedules by model.schedules.collectAsStateWithLifecycle()
     val taskNotice by tasks.notice.collectAsStateWithLifecycle()
     val sync by model.importState.collectAsStateWithLifecycle()
     val tree by model.tree.collectAsStateWithLifecycle()
@@ -73,7 +74,9 @@ internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
             val id = requireNotNull(destination.arguments?.getString("id")).toLong()
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
                 Box(Modifier.padding(insets)) {
-                    TopicScreen(tree, id, model::notesFor, model::edit) { nav.popBackStack() }
+                    TopicScreen(tree, id, model::notesFor, model::edit, schedules, model::enrol) {
+                        nav.popBackStack()
+                    }
                 }
             }
         }
@@ -88,6 +91,13 @@ internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
                         )
                     } else if (tab == Tab.Tasks) {
                         today?.let { TasksScreen(tasks, tree, it) }
+                    } else if (tab == Tab.Revise) {
+                        val history by model.history.collectAsStateWithLifecycle()
+                        today?.let {
+                            ReviseScreen(tree, schedules, history, it, model::review) { id ->
+                                nav.navigate("topic/$id") { launchSingleTop = true }
+                            }
+                        }
                     } else {
                         Placeholder(tab, tree, sync)
                     }

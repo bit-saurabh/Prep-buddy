@@ -4,6 +4,7 @@ import android.content.res.AssetManager
 import androidx.room.withTransaction
 import com.prepbuddy.app.domain.StudyRecord
 import com.prepbuddy.app.domain.mergeSeed
+import com.prepbuddy.app.domain.visibleRecords
 import com.prepbuddy.app.domain.NoteBlock
 import com.prepbuddy.app.domain.SeedSection
 import com.prepbuddy.app.domain.indexSections
@@ -44,7 +45,11 @@ internal class SeedRepository(
         db.withTransaction {
             if (firstLaunch && dao.seedState() != null) return@withTransaction
             val before = dao.snapshot().map { it.toRecord() }
-            dao.writeChanges(before, mergeSeed(before, entries))
+            val after = mergeSeed(before, entries)
+            dao.writeChanges(before, after)
+            visibleRecords(after).mapNotNull { it.node.parentId }.distinct().forEach {
+                db.revisions().remove(it)
+            }
             dao.setSeedState(SeedState(assetVersion = "1", importedAt = clock.millis()))
         }
     }

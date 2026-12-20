@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val container = (application as PrepBuddyApplication).container
-                StudyViewModel(container.seed, container.study, container.days)
+                StudyViewModel(container.seed, container.study, container.days, container.revision)
             }
         }
     }

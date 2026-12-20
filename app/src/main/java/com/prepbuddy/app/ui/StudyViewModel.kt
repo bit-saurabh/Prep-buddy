@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.Flow
 import androidx.lifecycle.viewModelScope
 import com.prepbuddy.app.data.SeedRepository
 import com.prepbuddy.app.data.StudyRepository
+import com.prepbuddy.app.data.RevisionRepository
+import com.prepbuddy.app.domain.Rating
+import com.prepbuddy.app.domain.Revision
 import com.prepbuddy.app.domain.StudyEdit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +25,10 @@ internal class StudyViewModel(
     private val seed: SeedRepository,
     private val study: StudyRepository,
     days: Flow<LocalDate>,
+    private val revision: RevisionRepository,
 ) : ViewModel() {
+    val schedules = revision.items.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val history = revision.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
     val today = days.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val _import = MutableStateFlow(ImportState.LOADING)
     val importState = _import.asStateFlow()
@@ -44,11 +50,32 @@ internal class StudyViewModel(
         viewModelScope.launch {
             try {
                 seed.sync(firstLaunch)
+                revision.backfill()
                 _import.value = if (firstLaunch) ImportState.READY else ImportState.SYNCED
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 _import.value = ImportState.FAILED
+            }
+        }
+    }
+
+    fun enrol(id: Long, enabled: Boolean) = revisionWrite {
+        revision.setEnrolled(id, enabled)
+    }
+
+    fun review(item: Revision, rating: Rating) = revisionWrite {
+        revision.review(item, rating)
+    }
+
+    private fun revisionWrite(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _notice.value = Notice("Couldn’t update revision. Please try again.")
             }
         }
     }

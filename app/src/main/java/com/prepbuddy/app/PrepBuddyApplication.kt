@@ -6,6 +6,7 @@ import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.data.PrepDatabase
 import com.prepbuddy.app.data.StudyRepository
 import com.prepbuddy.app.data.TaskRepository
+import com.prepbuddy.app.data.RevisionRepository
 import com.prepbuddy.app.platform.localDays
 import java.time.ZoneId
 import com.prepbuddy.app.data.SeedRepository
@@ -22,7 +23,8 @@ internal class AppContainer(application: Application) {
     ).build()
 
     val seed = SeedRepository(database, application.assets, clock)
-    val study = StudyRepository(database, clock)
+    val revision = RevisionRepository(database, clock, ZoneId::systemDefault)
+    val study = StudyRepository(database, clock, revision)
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
