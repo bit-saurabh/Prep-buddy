@@ -319,3 +319,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Shared Tasks pane controls and floating list geometry. Subject filtering uses the topic picker in subject-only mode. Load earlier widens the range by 30 local dates.
 - Not verified — phone scrolling, physical filter taps, instrumentation execution and the M3 editor and actions.
 - Commit `P3-B-M2: show paged session history and interval details`.
+
+### P3-B-M3 · 2026-12-21 · complete locally
+- SessionEdits, SessionEditor, SessionViewModel, SessionHistoryScreen, TaskEditor, SessionRepository, TimerRepository, Diagnostics, AppContainer, build.gradle.kts and tests. Version 0.5.1 (10).
+- Offline `.\gradlew.bat :app:testDebugUnitTest` filtered to SessionEditsTest, SessionDatabaseTest, TimerRepositoryTest, DiagnosticsTest and ShellTest history*, manualEditor*, hiddenTask* passed 24/24 in 3m 53s. Removed two redundant null assertions for the final build.
+- Tested future, length, DST, midnight edits, touching, clashes with drafts/live focus, pause gaps, stale edits, atomic group Undo, event privacy, Finished and Today. Simulated a named clash and snackbar restoration.
+- Multi-interval timers permit assignment and note changes only, for the whole group. Single timers retain their source. Undo rechecks for new overlaps.
+- An earlier end time crosses midnight. Moving an overnight start to 00:05 before a 00:10 end keeps the end date and gives five minutes.
+- Not verified — vivo date/time pickers, filter gestures, physical data retention and instrumentation execution.
+- Commit `P3-B-M3: validate manual sessions and edit or undo whole groups`.

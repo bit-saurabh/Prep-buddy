@@ -2,10 +2,13 @@ package com.prepbuddy.app.data
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Update
 import com.prepbuddy.app.domain.*
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -27,6 +30,15 @@ internal interface SessionDao {
 
     @Query("SELECT * FROM nodes")
     fun nodes(): Flow<List<NodeRow>>
+
+    @Query("SELECT * FROM sessions WHERE startAt < :end AND endAt > :start ORDER BY startAt, id")
+    suspend fun intersecting(start: Long, end: Long): List<SessionRow>
+
+    @Update
+    suspend fun update(rows: List<SessionRow>)
+
+    @Query("DELETE FROM sessions WHERE groupId = :id AND saved = 1")
+    suspend fun delete(id: String)
 }
 
 internal fun SessionRow.interval() = SessionInterval(
@@ -34,13 +46,18 @@ internal fun SessionRow.interval() = SessionInterval(
 )
 
 internal data class SessionHistory(val summary: SessionSummary, val hasEarlier: Boolean)
+internal class SessionRejected(val issue: SessionIssue) : IllegalArgumentException()
+internal class DeletedSession internal constructor(internal val rows: List<SessionRow>)
 
 internal class SessionRepository(
     private val db: PrepDatabase,
     private val clock: Clock,
     private val zone: () -> ZoneId = { clock.zone },
+    private val events: EventRepository = EventRepository(db.events(), clock),
+    private val timer: TimerRepository = TimerRepository(db, clock, events, zone),
 ) {
     private val dao = db.sessions()
+    fun now() = clock.millis()
 
     fun window(days: Int): SessionWindow {
         val zone = zone()
@@ -53,4 +70,86 @@ internal class SessionRepository(
             val summary = window.aggregate(rows.map { it.interval() }, nodes.map { it.toNode() }, filter)
             SessionHistory(summary, earliest != null && earliest < window.start)
         }.flowOn(Dispatchers.Default)
+
+    private suspend fun current(group: SessionGroup): List<SessionRow> {
+        val rows = db.timer().group(group.id)
+        if (rows.any { !it.saved } || rows.map { it.interval() } != group.intervals) {
+            throw SessionRejected(SessionIssue.Stale)
+        }
+        return rows
+    }
+
+    private suspend fun occupied(start: Long, end: Long, now: Long): List<SessionInterval> {
+        val stored = dao.intersecting(start, end).map { it.interval() }
+        val timer = db.timer().state()?.model() ?: return stored
+        if (timer.status != TimerStatus.RUNNING) return stored
+        // The current focus may not have a draft row yet, including at a missed boundary.
+        val change = reconcile(timer, now)
+        val open = change.closed + listOfNotNull(change.state.openFocus(now))
+        return stored + open.map {
+            SessionInterval(requireNotNull(timer.groupId), it.start, it.end, timer.setup.nodeId)
+        }
+    }
+
+    suspend fun save(draft: SessionDraft, original: SessionGroup? = null) {
+        timer.changeSessions { now ->
+            val rows = original?.let { current(it) }
+            val sameTimes = original != null && original.startAt == draft.startAt && original.endAt == draft.endAt
+            val conflicts = if (sameTimes) emptyList() else occupied(draft.startAt, draft.endAt, now)
+            validateSession(draft, now, conflicts, original)?.let { throw SessionRejected(it) }
+            if (rows == null) {
+                db.timer().insert(listOf(SessionRow(
+                    groupId = UUID.randomUUID().toString(), startAt = draft.startAt, endAt = draft.endAt,
+                    activeMs = draft.endAt - draft.startAt, mode = "MANUAL", source = SessionSource.MANUAL.name,
+                    nodeId = draft.nodeId, note = draft.note, saved = true,
+                )))
+            } else {
+                dao.update(rows.map { row ->
+                    val edited = row.copy(nodeId = draft.nodeId, note = draft.note)
+                    if (sameTimes) edited else edited.copy(startAt = draft.startAt, endAt = draft.endAt,
+                        activeMs = draft.endAt - draft.startAt)
+                })
+                val state = db.timer().state()
+                if (state != null && state.groupId == rows.first().groupId) {
+                    db.timer().put(state.copy(nodeId = draft.nodeId))
+                }
+            }
+        }
+        log(if (original == null) "SESSION_ADDED" else "SESSION_EDITED")
+    }
+
+    suspend fun delete(group: SessionGroup): DeletedSession {
+        val removed = timer.changeSessions {
+            val rows = current(group)
+            dao.delete(group.id)
+            val state = db.timer().state()?.model()
+            if (state != null && state.groupId == group.id) db.timer().put(state.reset().row())
+            DeletedSession(rows)
+        }
+        log("SESSION_DELETED")
+        return removed
+    }
+
+    suspend fun undo(deleted: DeletedSession) {
+        timer.changeSessions { now ->
+            for (row in deleted.rows) {
+                val busy = occupied(row.startAt, row.endAt, now)
+                overlappingSession(row.startAt, row.endAt, busy)?.let {
+                    throw SessionRejected(SessionIssue.Overlap(it))
+                }
+            }
+            db.timer().insert(deleted.rows)
+        }
+        log("SESSION_ADDED")
+    }
+
+    private suspend fun log(code: String) {
+        try {
+            events.record(code)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Never report a committed change as failed just because Diagnostics was unavailable.
+        }
+    }
 }

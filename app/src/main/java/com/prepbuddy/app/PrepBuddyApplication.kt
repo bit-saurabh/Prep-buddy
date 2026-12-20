@@ -37,10 +37,10 @@ internal class AppContainer(application: Application) {
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
-    val sessions = SessionRepository(database, clock, ZoneId::systemDefault)
     val timerPreferences = TimerPreferences(application.preferences)
     val timer = TimerRepository(database, clock, events, ZoneId::systemDefault) {
         timerPreferences.defaults.first().minimumMinutes
     }
+    val sessions = SessionRepository(database, clock, ZoneId::systemDefault, events, timer)
     val clockChanges = localDays(application, distinct = false, clock = clock)
 }

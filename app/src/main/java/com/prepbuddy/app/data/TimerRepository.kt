@@ -65,6 +65,18 @@ internal class TimerRepository(
         return TimerSnapshot(state, group.sumOf { it.activeMs }, group.any { it.saved }, today, day, zone)
     }
 
+    // A history change can affect Today and the unacknowledged Finished card. Publish both
+    // from the same transaction, serialized with start, stop and the foreground deadline.
+    internal suspend fun <T> changeSessions(write: suspend (Long) -> T): T = lock.withLock {
+        val (value, snapshot) = db.withTransaction {
+            val now = now()
+            val value = write(now)
+            value to read(dao.state()?.model() ?: TimerState(), now)
+        }
+        current.value = snapshot
+        value
+    }
+
     // Serialize publication as well as the Room transaction. A stale button must never act on a new group.
     suspend fun apply(
         command: TimerCommand, generation: Long? = null, setup: TimerSetup? = null,

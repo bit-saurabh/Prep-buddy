@@ -72,13 +72,24 @@ internal fun SessionHistoryScreen(model: SessionViewModel, tree: StudyTree?) {
         return
     }
     val snack = remember { SnackbarHostState() }
+    val busy by model.busy.collectAsStateWithLifecycle()
+    val form by model.form.collectAsStateWithLifecycle()
+    val notice by model.notice.collectAsStateWithLifecycle()
+    LaunchedEffect(notice) {
+        val event = notice ?: return@LaunchedEffect
+        val result = snack.showSnackbar(event.text, actionLabel = if (event.undo != null) "Undo" else null,
+            withDismissAction = true, duration = SnackbarDuration.Long)
+        model.dismiss(event, result == SnackbarResult.ActionPerformed)
+    }
     val summary = history.summary
     val filter = current.filter
     val subjects = tree?.subjects.orEmpty()
     var picking by rememberSaveable { mutableStateOf(false) }
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     key(filter) {
-        FloatingActionList("history-list", snack, Space.medium, actions = {}) {
+        FloatingActionList("history-list", snack, Space.medium, actions = {
+            Button(onClick = { model.edit(null) }, enabled = !busy) { Text("+ Session") }
+        }) {
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                     val label = when {
@@ -129,8 +140,12 @@ internal fun SessionHistoryScreen(model: SessionViewModel, tree: StudyTree?) {
         val group = summary.days.firstNotNullOfOrNull { day ->
             day.entries.find { it.group.id == id }?.group
         }
-        if (group != null) SessionDetails(group, summary.paths, current.window.zone) { details = null }
+        if (group != null) SessionDetails(group, summary.paths, current.window.zone, busy,
+            edit = { details = null; model.edit(group) },
+            delete = { details = null; model.delete(group) },
+            close = { details = null })
     }
+    form?.let { SessionEditor(it, tree, busy, model::cancel, model::save) }
 }
 
 @Composable
@@ -152,7 +167,8 @@ private fun SessionCard(item: SessionDayEntry, paths: Map<Long, String>, zone: Z
 
 @Composable
 private fun SessionDetails(
-    group: SessionGroup, paths: Map<Long, String>, zone: ZoneId, close: () -> Unit,
+    group: SessionGroup, paths: Map<Long, String>, zone: ZoneId, busy: Boolean,
+    edit: () -> Unit, delete: () -> Unit, close: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = close, title = { Text("Session details") },
@@ -167,6 +183,14 @@ private fun SessionDetails(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = close) { Text("Close") } },
+        confirmButton = { Button(onClick = edit, enabled = !busy) { Text("Edit") } },
+        dismissButton = {
+            FlowRow {
+                TextButton(onClick = delete, enabled = !busy) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+                TextButton(onClick = close) { Text("Close") }
+            }
+        },
     )
 }

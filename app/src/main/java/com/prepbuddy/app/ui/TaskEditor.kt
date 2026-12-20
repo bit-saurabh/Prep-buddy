@@ -21,7 +21,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 @Composable
-private fun pickerContext() = ContextThemeWrapper(
+internal fun pickerContext() = ContextThemeWrapper(
     LocalContext.current,
     if (MaterialTheme.colorScheme == darkPalette) R.style.PickerDark else R.style.PickerLight,
 )

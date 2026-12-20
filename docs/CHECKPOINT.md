@@ -10,20 +10,21 @@ No clean, no long logs/polling, filtered tests per change, keep existing tests a
 Overwrite checkpoint before and after each milestone, <50 lines. Commit once immediately after tests (WIP Mx if low). Record hash and next action. Log ~8 lines each in progress.md incl. Not verified. No rewrites.
 ## Milestones
 - M1 Aggregation and Timer Today — done · 2b382bd
-- M2 History tab and details — in progress · pending
-- M3 Manual sessions, edit, delete and Undo — not started · pending
+- M2 History tab and details — done · 4f9a47f
+- M3 Manual sessions, edit, delete and Undo — in progress · pending
 - M4 Handoff — not started · pending
 ## Now
-M2 · History tab and details
-- Wire history to the Timer tab.
-- Build daily pages, filters and details.
-- Run targeted UI and date tests.
+M3 · Manual sessions, edit, delete and Undo
+- Validate and write whole groups transactionally.
+- Add the editor, floating action, Undo and private events.
+- Test rules, persistence and UI.
 ## Uncommitted work
 Yes — checkpoint update only.
 ## Next action
-Build History using the shared pane switch and topic picker.
+Implement validation and transactional group writes, then connect the editor and Undo.
 ## Decisions
 - Explicit Part B authorization supersedes the old part cap. Part A phone results remain open.
 - History clips each day but retains the complete group for details and edits. Today also counts live and draft focus.
+- Timer groups with multiple intervals allow whole-group assignment and note edits only. Their interval times stay fixed.
 ## Not verified yet
-M2 onward, instrumentation execution and all phone checks.
+M3 onward, instrumentation execution and all phone checks.

@@ -151,6 +151,47 @@ class ShellTest {
         }
     }
 
+    private fun withManualHistory(check: () -> Unit) {
+        awaitText("8 subjects · 133 topics")
+        val db = Room.inMemoryDatabaseBuilder(compose.activity.application, PrepDatabase::class.java).build()
+        try {
+            val clock = Clock.fixed(Instant.parse("2026-12-20T12:00:00Z"), ZoneId.of("UTC"))
+            val repo = SessionRepository(db, clock)
+            runBlocking { repo.save(com.prepbuddy.app.domain.SessionDraft(clock.millis() - 600_000, clock.millis())) }
+            compose.runOnUiThread {
+                val activity = compose.activity
+                val provider = ViewModelProvider(activity, viewModelFactory {
+                    initializer { SessionViewModel(repo, flowOf(LocalDate.now(clock))) }
+                })
+                val sessions = provider["manual-sessions", SessionViewModel::class.java]
+                activity.setContent { PrepBuddyTheme {
+                    SessionHistoryScreen(sessions, com.prepbuddy.app.domain.StudyTree(emptyList()))
+                } }
+            }
+            awaitText("10 min · Manual")
+            check()
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun manualEditorRefusesAndIdentifiesTheClashingSession() = withManualHistory {
+        compose.onNodeWithText("+ Session").performClick()
+        awaitText("Add session")
+        compose.onNodeWithText("Save").performClick()
+        awaitText("Overlaps Manual · 20 Dec 2026, 11:50:00 – 20 Dec 2026, 12:00:00.")
+        compose.onNodeWithText("Cancel").performClick()
+    }
+
+    @Test fun historyDeleteSnackbarRestoresEntry() = withManualHistory {
+        compose.onNodeWithText("10 min · Manual").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        awaitText("Session deleted")
+        compose.onNodeWithText("Undo").performClick()
+        awaitText("Session restored")
+        compose.onNodeWithText("10 min · Manual").assertExists()
+    }
+
     @Test fun openStopwatchKeepsRedrawingAcrossMidnight() {
         awaitText("8 subjects · 133 topics")
         val app = compose.activity.application as PrepBuddyApplication
