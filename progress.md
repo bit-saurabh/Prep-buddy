@@ -300,3 +300,14 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - `git diff --exit-code dbd632a -- app/schemas instruction.md "study material" app/src/main/AndroidManifest.xml` clean. No alerts in this part.
 - Not verified — Android instrumentation execution, X300 update and data retention, physical clock, lock, clipboard, screen-on and notes shortcut. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Prior phone gates remain open.
 - Commit `P3-A-M4: verify the signed timer APK and record X300 checks`.
+
+### Review of Part A · 2026-12-20
+- Checkpoint complete through deb4574. Clean Git status. Offline `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest` succeeded in 21s (52 up-to-date). X300 results remain open.
+
+### P3-B-M1 · 2026-12-20 · complete locally
+- domain/Sessions.kt, data/SessionRepository.kt, PrepDatabase, TimerRepository, SessionAggregationTest and SessionDatabaseTest. Part A review above.
+- Offline `.\gradlew.bat :app:testDebugUnitTest` filtered to SessionAggregationTest, SessionDatabaseTest, TimerRepositoryTest, ShellTest.openStopwatch* and ShellTest.timerDisplays* passed 13/13 in 2m 43s.
+- Checked midnight, DST, clipped date ranges, pauses, subject descendants, Unassigned, empty days, 10,000 intervals, Room paging and Today. `git diff --exit-code 346f8d2 -- app/schemas` clean.
+- Reused splitByDay. Pages load whole saved groups, then clip per-day totals. Today also counts current draft intervals and live focus once.
+- Not verified — history UI, manual writes, instrumentation execution and real X300 totals.
+- Commit `P3-B-M1: aggregate focus intervals by day and subject`.

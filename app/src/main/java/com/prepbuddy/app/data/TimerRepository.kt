@@ -20,10 +20,11 @@ internal data class TimerSnapshot(
     val day: LocalDate,
     val zone: ZoneId,
 ) {
+    private val window = SessionWindow(day, day, zone)
+
     fun todayMs(now: Long): Long {
         val open = state.openFocus(now) ?: return closedTodayMs
-        val start = maxOf(open.start, day.atStartOfDay(zone).toInstant().toEpochMilli())
-        return closedTodayMs + (splitByDay(start, open.end, zone)[day] ?: 0L)
+        return closedTodayMs + window.activeMs(open.start, open.end)
     }
 }
 
@@ -57,12 +58,10 @@ internal class TimerRepository(
     private suspend fun read(state: TimerState, now: Long): TimerSnapshot {
         val zone = zone()
         val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
-        val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val window = SessionWindow(day, day, zone)
         val group = state.groupId?.let { dao.group(it) }.orEmpty()
-        val today = dao.overlapping(start, end, state.groupId).sumOf {
-            splitByDay(maxOf(it.startAt, start), minOf(it.endAt, end), zone)[day] ?: 0L
-        }
+        val rows = dao.overlapping(window.start, window.end, state.groupId)
+        val today = window.aggregate(rows.map { it.interval() }).totalMs
         return TimerSnapshot(state, group.sumOf { it.activeMs }, group.any { it.saved }, today, day, zone)
     }
 
