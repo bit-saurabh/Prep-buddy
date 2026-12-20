@@ -1,13 +1,24 @@
 # Prep Buddy working agreement
 
-Read instruction.md completely at the start of every phase. Section 15 supersedes conflicting earlier rules. Every session read AGENTS.md, docs/PLAN.md, docs/TASKS.md and the latest progress.md. See docs/SETUP.md for machine setup. Further edits to instruction.md need owner approval. Never edit the contents of `"study material/"`. Quote paths containing spaces.
+Read instruction.md completely at the start of every phase. Section 15 supersedes conflicting earlier rules. Read AGENTS.md and the latest section of progress.md first, then consult docs/PLAN.md and docs/TASKS.md as needed. Do not read docs/progress-archive.md unless needed. See docs/SETUP.md for machine setup. Further edits to instruction.md need owner approval. Never edit the contents of `"study material/"`. Quote paths containing spaces.
 
 ## Workflow and evidence
 
-- Stay in the requested phase. The owner authorized Phase 2 Part A+ for P2-04 only. The prior device result remains unrecorded. Never start the next phase early. Re-run previous local checks and review owner evidence at the start of Phases 2–4. Follow task order and commit once per task, e.g. `P2-06: revision scheduler + tests`. Never rewrite history.
+- Stay in the requested phase. The owner authorized Phase 2 through Part B2b only. The prior device result remains unrecorded. Never start the next phase early. Re-run previous local checks and review owner evidence at the start of Phases 2–4. Follow task order and commit once per task, e.g. `P2-06: revision scheduler + tests`. Never rewrite history.
 - Append a section 11 entry to progress.md for each task. Include status, ID, date, files, commands with actual outcomes, a specific list of checks that could not run, commit reference and decisions or blockers. Use a unique commit subject when the hash is pending. Close a phase with summary, previous review when applicable, known issues, 4–6 teach-back lines and open questions. Put unresolved decisions there. Report the exact command, error, attempts and options on a blocker. Stop on a widget blocker.
 - Local completion requires a successful build, relevant passing JVM tests, instrumentation compilation and an accurate log. Run local simulations where available. A compiled test, simulated UI and owner-confirmed phone result are distinct evidence. Never report an unavailable test as passed. Keep each device gate open until the owner supplies results.
 - Target **Prep Buddy** / `com.prepbuddy.app`, vivo X300, OriginOS 7, Android 17. No developer options, debugging bridge, connected test execution, device logs or emulator. Never request them. The only install method is APK file copy. Every handoff includes path, SHA-256 and an owner checklist with exact actions and expected results. Use [SETUP](docs/SETUP.md) for file transfer and [TASKS](docs/TASKS.md) for manual checks. Ask for screenshots, installer text and later copied Diagnostics when useful. Never recommend uninstalling or clearing data to fix a failed update.
+
+## Efficiency rules
+
+1. Do not run `clean`. Use incremental builds.
+2. While working on a task: compile and run only the tests for the code you touched (--tests filters). Do not re-run the whole suite after every edit.
+3. Once per run, before building the APK: run the full gate ONCE (assembleDebug, all unit tests, androidTest compile, lint). If something fails, fix it and re-run only what failed, then the gate once more at the end. If lint stalls for more than 5 minutes, stop it, say so in progress.md, and skip it.
+4. Keep every pure-logic and Room test. Keep Robolectric UI tests to a small smoke set per screen. No long multi-step UI walkthroughs.
+5. Never print long logs. Show only failures and the final summary. Do not poll long builds.
+6. Read only what you need: AGENTS.md and the latest section of progress.md first.
+7. progress.md entries: about 8 lines per task, no command transcripts, always including "Not verified".
+8. If the same test fails twice for the same reason, stop and report.
 
 ## Build and signing
 
@@ -16,6 +27,9 @@ Windows PowerShell from the checkout, wrapper, compatible JDK (tested 22), SDK 3
 ```powershell
 java -version
 .\gradlew.bat --version
+# Quick check — substitute the affected test class or method
+.\gradlew.bat :app:testDebugUnitTest --tests '*TaskPresentationTest'
+# Full check
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug
 Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256
 & ".\.local-tools\sdk\build-tools\37.0.0\apksigner.bat" verify --verbose .\app\build\outputs\apk\debug\app-debug.apk
