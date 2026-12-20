@@ -60,8 +60,50 @@ class ShellTest {
             tab.assertIsSelected()
             compose.onNode(hasText(name) and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
+            else if (name == "Tasks") awaitText("+ Task")
             else compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
         }
+    }
+
+    @Test fun tasksAndChecklistActionsUpdateToday() {
+        awaitText("8 subjects · 133 topics")
+        tab("Tasks").performClick()
+        compose.onNodeWithText("+ Task").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Read chapter")
+        compose.onNodeWithText("Save").performClick()
+        awaitText("Read chapter")
+        compose.onNodeWithContentDescription("Complete Read chapter").performClick()
+        compose.onNodeWithText("Done").performClick()
+        awaitText("Read chapter")
+        compose.onNodeWithContentDescription("Complete Read chapter").assertIsOn().performClick()
+        compose.onNodeWithText("Today").performClick()
+        compose.onNodeWithText("Checklists").performClick()
+        fun add(button: String, title: String) {
+            compose.onNodeWithText(button).performClick()
+            compose.onNode(hasSetTextAction()).performTextInput(title)
+            compose.onNodeWithText("Save").performClick()
+            awaitText(title)
+        }
+        add("+ Checklist", "Pack")
+        compose.onNodeWithText("Pack").performClick()
+        add("+ Item", "Notebook")
+        compose.onNodeWithContentDescription("Tick Notebook").performClick()
+        compose.waitUntil(30_000) {
+            compose.onAllNodes(isOn()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Reset").performClick()
+        awaitText("Run saved and ticks cleared")
+        compose.onNodeWithContentDescription("Tick Notebook").assertIsOff()
+        compose.mainClock.advanceTimeBy(12_000)
+        compose.onNodeWithText("Add to today").performClick()
+        awaitText("Added 1 to today")
+        compose.onNodeWithText("All checklists").performClick()
+        compose.onNodeWithText("Back to tasks").performClick()
+        compose.waitUntil(30_000) {
+            compose.onAllNodesWithText("2 shown", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasText("Notebook"))
+        compose.onNodeWithText("Notebook").performScrollTo().assertIsDisplayed()
     }
 
     private fun assertPansHorizontally(tag: String) {

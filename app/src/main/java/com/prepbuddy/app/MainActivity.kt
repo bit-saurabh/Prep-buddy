@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.prepbuddy.app.ui.StudyViewModel
+import com.prepbuddy.app.ui.TaskViewModel
 import com.prepbuddy.app.ui.PrepBuddyShell
 import com.prepbuddy.app.ui.PrepBuddyTheme
 
@@ -18,8 +19,14 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val container = (application as PrepBuddyApplication).container
-                StudyViewModel(container.seed, container.study)
+                StudyViewModel(container.seed, container.study, container.days)
             }
+        }
+    }
+
+    private val tasks by viewModels<TaskViewModel> {
+        viewModelFactory {
+            initializer { TaskViewModel((application as PrepBuddyApplication).container.tasks) }
         }
     }
 
@@ -28,7 +35,7 @@ class MainActivity : ComponentActivity() {
         val lightBar = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = lightBar, navigationBarStyle = lightBar)
         setContent {
-            PrepBuddyTheme { PrepBuddyShell(studyModel) }
+            PrepBuddyTheme { PrepBuddyShell(studyModel, tasks) }
         }
     }
 }

@@ -85,6 +85,10 @@ Home, Subjects, Tasks, Revise and Timer are top-level destinations. Start at Hom
 - Tasks → Today/Upcoming/Overdue/All/Done and priority filter → task editor or checklists → list/detail. Today combines today's one-offs, unfinished overdue one-offs (highlighted) and matches for today's recurrence. Order high priority first then earliest time, untimed last. Use NONE, DAILY, WEEKLY by weekday mask or EVERY_N_DAYS by date difference from start modulo N within inclusive bounds. Store one-off status on tasks and recurring ticks only in task_completions. Infer missed dates in history, never queue catch-up work. Checklist Reset logs a run and unticks atomically. Add to today copies ordered items into independent one-offs. Support edit/delete undo.
 - Revise → due list and history. Timer → mode, running or Pomodoro display, history by day and subject → manual editor. See algorithms below.
 
+### P2-05 · Task views
+
+Default new one-offs to today and allow clearing the date. Today keeps today's checked items available for unticking. Overdue contains unfinished one-offs only. Upcoming projects the next future match per rule. All includes undated tasks and ended rules. Done includes dated ticks. Show the last ten past matches in the editor, computed from the current rule. Editing a rule retains its dated ticks. Changing to recurrence clears the one-off status. Room relations read each task or checklist with its children in one transaction. Soft-delete tasks and lists to preserve references. Undo restores prior values. Reset writes a run and clears ticks together. A lifecycle-bound date receiver refreshes local days on resume, midnight and time or zone changes, with no background generation.
+
 ## Time, failures and recovery
 
 **Shared time rules.** Store UTC epoch ms. Use the device zone to project instants to local dates, and store calendar choices as yyyy-MM-dd. On time or zone change re-evaluate today, alarms, live totals and the next midnight. Leave historical instants and recorded local dates intact. Sum durations before converting to minutes. Weeks start Monday.

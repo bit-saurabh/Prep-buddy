@@ -236,3 +236,20 @@ Did the X300 update, reopen and retain both topic statuses after Re-sync? Please
 
 ### Open questions
 Did Update preserve the existing X300 counts and did the reading, status, scrolling and accessibility checks pass? Please report any differences with the topic name and step.
+
+## Phase 2: Part B1  [status: in progress]
+### Review of Part A+
+- Date: 2026-12-20
+- Reviewed f1a2e63, instruction.md through §15, AGENTS.md, PLAN, TASKS, SETUP and the entire progress log. The P2-01 through P2-09 rows are consecutive. Reader P2-04 precedes tasks P2-05 and revision P2-06. No renumbering or major issue. The new owner request authorizes only those two tasks.
+- Verified: `java -version` and `.\gradlew.bat --version` showed JDK 22.0.2 and Gradle 9.9.4. The sandbox wrapper failed creating its Gradle lock with AccessDeniedException. Using the existing owner cache, `.\gradlew.bat --offline clean :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` succeeded, 96 actions executed. XML reports show 28/28 JVM tests passed without skips, including 11 shared Robolectric tests. Lint had 0 errors and the existing registry warning. No schema diff.
+- Not verified: Android instrumentation compiled only. No previous X300 checklist result recorded. The owner reports real data, so compare the installed counts before and after Update. The phone gate remains open.
+- Commit: included with P2-05 to keep exactly two task commits.
+
+### P2-05: Tasks and checklists  [status: complete locally]
+- Date: 2026-12-20
+- What changed (key files): domain/Tasks.kt, TaskDao, TaskRepository, PrepDatabase, platform/LocalDays, TaskViewModel, TasksScreen, TaskEditor and ChecklistsScreen. Wired the container, Activity, shell and snackbar. Added TasksTest, TaskDatabaseTest and a ShellTest walkthrough. Updated PLAN, TASKS and PART-B1-CHECK.
+- Verified: `.\gradlew.bat --offline --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` built the debug and instrumentation APKs. Lint reported zero errors and the existing lifecycle registry warning. The first JVM run passed 34/35. ShellTest.tasksAndChecklistActionsUpdateToday timed out waiting for Notebook after returning to Today. Added a dismiss action, allowed the Reset snackbar to expire in simulated time, checked copy confirmation and count, then scrolled the lazy list to the copied row.
+- Verified on rerun: `.\gradlew.bat --offline --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest` succeeded. 35/35 JVM tests passed, zero skipped. Four new plain cases cover leap day, year changes, chosen weekdays, inclusive dates, anchored every-N, missed dates, priority/time ordering and views. Two new Room simulations cover fixed-clock dates, duplicate ticks, close/reopen, undo, run rows and independent copies. The new Compose simulation checks completion, unchecking, Reset and Add to today. Exported v1 JSON has no diff.
+- Not verified: Android instrumentation execution, real installation, native date/time picker interactions, real force-stop, system date and zone rollover, font scaling and the X300 checklist remain open.
+- Commit: P2-05: build tasks, recurrence and reusable checklists
+- Decisions: No schema or dependency change. Upcoming shows the next future match per series. Today's completed tasks can be unticked. Ended rules remain in All. The editor projects ten recent dates from the current rule. Checklist copies retain a source ID and independent titles and state. The version bump belongs to the single B1 handoff in P2-06.

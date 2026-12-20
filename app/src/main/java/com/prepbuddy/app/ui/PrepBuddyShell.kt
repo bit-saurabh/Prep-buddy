@@ -31,20 +31,24 @@ private const val TopicRoute = "topic/{id}"
 private const val DetailRoute = "subject/{id}"
 
 @Composable
-internal fun PrepBuddyShell(model: StudyViewModel) {
+internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
+    val today by model.today.collectAsStateWithLifecycle()
+    val taskNotice by tasks.notice.collectAsStateWithLifecycle()
     val sync by model.importState.collectAsStateWithLifecycle()
     val tree by model.tree.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(notice) {
-        val item = notice ?: return@LaunchedEffect
+    LaunchedEffect(notice, taskNotice) {
+        val item = taskNotice ?: notice ?: return@LaunchedEffect
         val result = snackbar.showSnackbar(
             message = item.message,
             actionLabel = if (item.undo != null) "Undo" else null,
+            withDismissAction = true,
             duration = SnackbarDuration.Long,
         )
-        model.dismiss(item, result == SnackbarResult.ActionPerformed)
+        if (item === taskNotice) tasks.dismiss(item, result == SnackbarResult.ActionPerformed)
+        else model.dismiss(item, result == SnackbarResult.ActionPerformed)
     }
 
     // Each destination owns its insets. Opening a full-screen reader must not resize
@@ -82,6 +86,8 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
                             { id -> nav.navigate("subject/$id") { launchSingleTop = true } },
                             {},
                         )
+                    } else if (tab == Tab.Tasks) {
+                        today?.let { TasksScreen(tasks, tree, it) }
                     } else {
                         Placeholder(tab, tree, sync)
                     }

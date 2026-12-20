@@ -5,6 +5,9 @@ import androidx.room.Room
 import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.data.PrepDatabase
 import com.prepbuddy.app.data.StudyRepository
+import com.prepbuddy.app.data.TaskRepository
+import com.prepbuddy.app.platform.localDays
+import java.time.ZoneId
 import com.prepbuddy.app.data.SeedRepository
 import java.time.Clock
 
@@ -20,5 +23,7 @@ internal class AppContainer(application: Application) {
 
     val seed = SeedRepository(database, application.assets, clock)
     val study = StudyRepository(database, clock)
+    val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
+    val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
 }
