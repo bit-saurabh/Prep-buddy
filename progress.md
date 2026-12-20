@@ -291,3 +291,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Notes select the next session if already active. Only a visible Timer can keep the screen awake. Defaults persist independently of active settings.
 - Not verified — real lock, screen-on behavior, physical keyboard/layout, instrumentation execution, final gate and APK signature.
 - Commit `P3-A-M3: connect Timer controls and topic study shortcut in 0.5.0`.
+
+### P3-A-M4 · 2026-12-20 · complete locally
+- docs/TASKS.md, docs/CHECKPOINT.md and progress.md. [Eight X300 checks](docs/TASKS.md#part-a--timer-engine--050-9--vivo-x300-checks-pending). Stopped after Part A.
+- `.\gradlew.bat --offline --max-workers=1 --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` passed once in 5m 29s. Both APKs built. XML 89/89 (52 plain JVM, 37 Robolectric), zero skips. Lint 0 errors, 1 existing warning.
+- `apksigner.bat verify --verbose --print-certs` verified one v2 signer matching the dbd632a pin. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app 0.5.0 (9).
+- `Get-FileHash -Algorithm SHA256` on `app/build/outputs/apk/debug/app-debug.apk` returned `FFC0B6455173D4A5E7C18B0E769282FD22DA89EA97172175B749EDBA782834FA`.
+- `git diff --exit-code dbd632a -- app/schemas instruction.md "study material" app/src/main/AndroidManifest.xml` clean. No alerts in this part.
+- Not verified — Android instrumentation execution, X300 update and data retention, physical clock, lock, clipboard, screen-on and notes shortcut. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Prior phone gates remain open.
+- Commit `P3-A-M4: verify the signed timer APK and record X300 checks`.

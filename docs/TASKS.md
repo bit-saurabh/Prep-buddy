@@ -53,6 +53,21 @@ Gate requires passed local tests and owner confirmation of the subject, task, re
 
 ## Phase 3 · Time and platform
 
+### Part A · Timer engine · 0.5.0 (9) · vivo X300 checks pending
+
+Use [file copy](SETUP.md#install-by-file-copy) and the hash in [progress.md](../progress.md). Run these checks on the same local day with the one-minute save minimum. This build has no timer alerts.
+
+1. Copy `app/build/outputs/apk/debug/app-debug.apk` to Download. Tap the file, choose **Update**, then **Open**. Check an existing task and topic. On an install conflict stop and report the exact installer text and installed version. Keep the app and its data.
+2. Open Timer, note **Today**, select Stopwatch and start alongside a reference clock. Lock for 10 minutes, unlock and compare. Expect about 10 minutes elapsed.
+3. Tap **Pause** for 30 seconds. Expect no change. Tap **Resume** and let it run for another minute. Expect about 11 minutes, excluding the pause.
+4. Tap **Stop**. Expect **Finished**, **Session saved** and an increase of about 11 min in Today. Tap **Done**. The total should stay put.
+5. Choose Countdown → Custom, enter 2 and tap Apply → Start. Lock for 3 minutes. Unlock and open Timer. Expect **Finished**, 02:00 saved and Today up exactly 2 min. Tap Done, leave and return. Expect no second finish or extra minutes.
+6. Open Pomodoro options. Set focus and short break to 1 min each, long break every 4 cycles, auto-start on and target blank. Apply, start and lock. Return just after 5 minutes, before minute 6. Expect short break, cycle 3. Tap Stop during that break. Expect 3 min saved and counted once. Tap Done.
+7. In Subjects → DSA patterns → Arrays, tap **Study this topic**. Expect Timer with Arrays selected and **Start** available. It should stay idle.
+8. Open Home → Settings → Diagnostics. Check for TIMER_STARTED, TIMER_PAUSED, TIMER_RESUMED, TIMER_STOPPED and RECONCILE results. Report any mismatch with the step, screenshot and copied Diagnostics.
+
+### Phase 3 tasks
+
 - [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.
 - [ ] **P3-02** Assignment, history, focus intervals and manual edits. **Local** — test exact midnight, multi-day spans, DST and pauses. **Owner, unrun** — add a manual DSA interval 23:50 yesterday to 00:10 today. Expect 10 minutes on each day. Edit to 00:05 and filter by DSA. Expect five minutes today. Remove the test entry. Stop a new stopwatch before one minute and expect a discard prompt.
 - [ ] **P3-03** Alarm scheduling, notification controls, reliability and event producers. **Local** — test API 26–30, 31–32 and 33+ access branches, conditional suppression, repeated rescheduling and denied notifications. **Owner, unrun** — enable a study alarm for today's weekday three minutes ahead. Allow notifications, lock and wait. Expect one alert and no exact-alarm prompt. Run a two-minute countdown and expect a single end alert. Check Diagnostics for kind, due time and firing. With study already recorded, set the zero-study reminder two minutes ahead. Expect no nudge and a suppression reason. Change a channel's sound or vibration, return to Diagnostics and compare the updated status. Disable test reminders.
