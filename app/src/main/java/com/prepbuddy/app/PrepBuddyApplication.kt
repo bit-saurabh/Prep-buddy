@@ -3,7 +3,7 @@ package com.prepbuddy.app
 import android.app.Application
 import androidx.room.Room
 import com.prepbuddy.app.data.EventRepository
-import com.prepbuddy.app.data.ThemeRepository
+import com.prepbuddy.app.data.SettingsRepository
 import com.prepbuddy.app.data.PrepDatabase
 import com.prepbuddy.app.data.StudyRepository
 import com.prepbuddy.app.data.TaskRepository
@@ -27,7 +27,7 @@ internal class AppContainer(application: Application) {
     val revision = RevisionRepository(database, clock, ZoneId::systemDefault)
     val study = StudyRepository(database, clock, revision)
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
-    val themes = ThemeRepository(application)
+    val settings = SettingsRepository(application)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
 }

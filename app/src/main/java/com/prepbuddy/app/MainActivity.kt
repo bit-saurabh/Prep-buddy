@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prepbuddy.app.data.ThemeChoice
-import com.prepbuddy.app.ui.ThemeViewModel
+import com.prepbuddy.app.ui.SettingsViewModel
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -35,9 +35,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val themes by viewModels<ThemeViewModel> {
+    private val settings by viewModels<SettingsViewModel> {
         viewModelFactory {
-            initializer { ThemeViewModel((application as PrepBuddyApplication).container.themes) }
+            initializer { SettingsViewModel((application as PrepBuddyApplication).container.settings) }
         }
     }
 
@@ -45,8 +45,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val choice by themes.choice.collectAsStateWithLifecycle()
-            val failed by themes.failed.collectAsStateWithLifecycle()
+            val choice by settings.choice.collectAsStateWithLifecycle()
             val dark = when (choice) {
                 ThemeChoice.SYSTEM -> isSystemInDarkTheme()
                 ThemeChoice.LIGHT -> false
@@ -59,7 +58,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             PrepBuddyTheme(dark) {
-                PrepBuddyShell(studyModel, tasks, choice, failed, themes::select)
+                PrepBuddyShell(studyModel, tasks, settings)
             }
         }
     }

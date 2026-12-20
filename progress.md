@@ -192,3 +192,11 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Checked first-chip bounds, two palettes at 160%, navigation and copy/return behavior.
 - Not verified — physical taps or X300 rendering, instrumentation execution. Combined build and lint follow in P2-09.
 - Commit `P2-07d: simplify the Tasks and Checklists header`.
+
+### P2-08 · 2026-12-20 · complete locally
+- Dashboard.kt, HomeScreen, PrepBuddyShell, TasksScreen, ReviseScreen, SettingsRepository/ViewModel, Activity, Application, gear drawable, ShellTest, DashboardTest, PLAN and TASKS.
+- Live leaf counts and due reviews, dated work by date then priority/time, one next open date per series. Undated items stay in All. Resolve DataStore topic ID against current names.
+- Offline :app:testDebugUnitTest filtered to DashboardTest and ShellTest dashboard*, opensHome*, previouslyDone*, topicControls* passed 6/8 initially. View all and the last topic were missing after returning Home.
+- Pop directly to Home, save on topic open and synchronize assertions with the visible card. Reran only dashboardShortcuts* and topicControls*, both passed. Covered editor updates, shortcuts, reader, progress and re-sync.
+- Not verified — real relaunch, device navigation, midnight changes, instrumentation execution. Combined gate follows in P2-09.
+- Commit `P2-08: build the live Home dashboard and resume the last topic`.

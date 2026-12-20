@@ -157,8 +157,14 @@ The Compose test rule uses Espresso for UI synchronization. Pin Espresso 3.7.0 f
 
 P2-07a defines both complete Material palettes, type scale, shapes and Space in ui/Theme.kt. Use surface for cards, background for pages, primary for actions, secondaryContainer for selection and inverseSurface for snackbars. Pair each fill with its on-colour. Use labelled priority ink and never rely on colour alone. Timer, stats, heatmap and rings should reuse these roles with readable values and accessible summaries. Allow wrapping and scrolling at system font scale and keep targets at least 48 dp.
 
-Preferences DataStore persists the single theme choice asynchronously through the application container and ThemeViewModel. System follows the phone and an explicit choice also sets system bar icon contrast. No Room preference table, schema change or separate theme library is needed.
+Preferences DataStore persists the theme choice asynchronously through the application container and ThemeViewModel. System follows the phone and an explicit choice also sets system bar icon contrast. No Room preference table, schema change or separate theme library is needed.
 
 ### B2a task presentation
 
 P2-07b supersedes the old All screen description. All groups open items by Overdue, Today, Upcoming and No date, retaining priority and time order. Done remains separate. The existing domain query still includes checked tasks and ended rules. Filtering is display-only. Tasks and Checklists share a selector. The topic picker uses current tree IDs, including subjects, with a searchable list under one subject. Checklist taps serialize in the ViewModel, checking for any existing non-deleted same-day copy by checklist ID before requesting a copy. Undo or removing all copies permits copying again. No additional stored flags are required.
+
+### P2-08 · Home dashboard
+
+Home combines the live study tree, task book, revision schedules and local day using a pure dashboard projection. It shares leaf filtering with Revise. Order dated open work by date, then priority and time. Each recurrence contributes its next unchecked date only. Undated items remain in All. Home shortcuts select Today or All explicitly and clear any stale checklist or priority filter. The editor is shared with Tasks.
+
+SettingsRepository reuses the existing settings DataStore. Save only the last opened topic ID and resolve its current path against the visible tree so renames appear immediately and missing topics lead to Subjects. No new library or Room change.

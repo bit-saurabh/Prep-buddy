@@ -104,11 +104,12 @@ private fun ViewChip(option: TaskView, selected: Boolean, choose: () -> Unit) {
 
 @Composable
 internal fun TasksScreen(
-    model: TaskViewModel, tree: StudyTree?, today: LocalDate, snack: SnackbarHostState, open: (Long) -> Unit,
+    model: TaskViewModel, tree: StudyTree?, today: LocalDate, snack: SnackbarHostState,
+    initialView: TaskView, open: (Long) -> Unit,
 ) {
     val book by model.book.collectAsStateWithLifecycle()
     var checklists by rememberSaveable { mutableStateOf(false) }
-    var view by rememberSaveable { mutableStateOf(TaskView.ALL) }
+    var view by rememberSaveable { mutableStateOf(initialView) }
     var priority by rememberSaveable { mutableStateOf<Priority?>(null) }
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val topics = remember(tree) { tree?.topicNames().orEmpty() }

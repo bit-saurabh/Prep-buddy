@@ -25,8 +25,7 @@ internal fun ReviseScreen(
     var past by rememberSaveable { mutableStateOf(false) }
     val names = remember(tree) { tree?.topicNames().orEmpty() }
     val due = remember(tree, itemsById, today) {
-        val leaves = tree?.subjects.orEmpty().flatMap { it.leaves() }.toSet()
-        dueRevisions(itemsById.orEmpty().values.filter { it.nodeId in leaves }, today)
+        tree?.due(itemsById.orEmpty().values, today).orEmpty()
     }
     key(past) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.page),

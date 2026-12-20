@@ -2,6 +2,7 @@ package com.prepbuddy.app.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,12 +14,19 @@ internal enum class ThemeChoice { SYSTEM, LIGHT, DARK }
 
 private val Context.preferences by preferencesDataStore(name = "settings")
 
-internal class ThemeRepository(context: Context) {
+internal class SettingsRepository(context: Context) {
     private val store = context.applicationContext.preferences
     private val key = stringPreferencesKey("theme")
-    val choice = store.data.catch {
+    private val topicKey = longPreferencesKey("last_topic_id")
+    private val preferences = store.data.catch {
         if (it is IOException) emit(emptyPreferences()) else throw it
-    }.map { prefs -> ThemeChoice.entries.find { it.name == prefs[key] } ?: ThemeChoice.SYSTEM }
+    }
+    val lastTopic = preferences.map { it[topicKey] }
+    suspend fun rememberTopic(id: Long) {
+        store.edit { it[topicKey] = id }
+    }
+
+    val choice = preferences.map { prefs -> ThemeChoice.entries.find { it.name == prefs[key] } ?: ThemeChoice.SYSTEM }
 
     suspend fun set(choice: ThemeChoice) {
         store.edit { it[key] = choice.name }

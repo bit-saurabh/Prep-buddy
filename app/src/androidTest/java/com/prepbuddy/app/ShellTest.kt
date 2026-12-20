@@ -69,17 +69,23 @@ class ShellTest {
     @Test
     fun opensHomeAndSwitchesAllFiveTabs() {
         compose.onNodeWithText("Prep Buddy").assertIsDisplayed()
-        compose.onNodeWithText("Version 0.3.1").assertIsDisplayed()
+        awaitText("Overall progress")
+        compose.onNodeWithText("Pick a topic to start").assertExists()
+        compose.onNodeWithText("You're all caught up").assertExists()
         listOf("Home", "Subjects", "Tasks", "Revise", "Timer", "Home").forEachIndexed { i, name ->
             val tab = tab(name)
             if (i > 0) tab.performClick()
             tab.assertIsSelected()
-            val heading = if (name == "Tasks") hasText("Tasks · ", substring = true) else hasText(name)
+            val heading = when (name) {
+                "Home" -> hasText("Prep Buddy")
+                "Tasks" -> hasText("Tasks · ", substring = true)
+                else -> hasText(name)
+            }
             compose.onNode(heading and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
             else if (name == "Tasks") awaitText("+ Task")
             else if (name == "Revise") awaitText("History")
-            else compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
+            else if (name == "Timer") compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
         }
     }
 
@@ -105,10 +111,10 @@ class ShellTest {
                 })
                 val model = provider["fixture-study", StudyViewModel::class.java]
                 val tasks = provider["fixture-tasks", TaskViewModel::class.java]
-                activity.setContent { PrepBuddyTheme { PrepBuddyShell(model, tasks) } }
+                activity.setContent { PrepBuddyTheme { PrepBuddyShell(model, tasks, provider[SettingsViewModel::class.java]) } }
             }
             awaitText("1 / 133 done")
-            tab("Revise").performClick()
+            compose.onNodeWithText("Revisions due").performScrollTo().performClick()
             awaitText("Due today")
             compose.onNodeWithText("DSA patterns › Arrays", useUnmergedTree = true)
                 .performScrollTo().performTouchInput { click() }
@@ -147,6 +153,28 @@ class ShellTest {
         changeStatus("Done")
         read("Arrays")
         awaitText("Not in revision")
+    }
+
+    @Test fun dashboardShortcutsOverrideRestoredTaskPane() {
+        awaitText("Tasks today")
+        compose.onNodeWithText("Tasks today").performScrollTo().performClick()
+        compose.onNodeWithTag("filter-Today").assertIsSelected()
+        compose.onNodeWithTag("pane-Checklists").performClick()
+        tab("Home").performClick()
+        awaitText("View all")
+        compose.onNodeWithText("View all").performScrollTo().performClick()
+        compose.onNodeWithTag("filter-All").assertIsSelected()
+    }
+
+    @Test fun dashboardOpensTaskEditorAndRefreshes() {
+        awaitText("+ Add task")
+        compose.onNodeWithText("+ Add task").performScrollTo().performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Practice")
+        compose.onNodeWithText("Save").performClick()
+        awaitText("Practice")
+        compose.onNode(hasText("Tasks today") and hasText("1")).assertExists()
+        compose.onNodeWithText("Practice").performScrollTo().performClick()
+        awaitText("Edit task")
     }
 
     @Test fun tasksAndChecklistActionsUpdateToday() {
@@ -261,7 +289,7 @@ class ShellTest {
     @Test
     fun topicControlsUpdateAllLevelsAndSurviveResync() {
         assertSummary(0, 133)
-        tab("Subjects").performClick()
+        compose.onNodeWithText("Overall progress").performClick()
         reveal("DSA patterns")
         compose.onNodeWithText("DSA patterns").performClick()
         assertSummary(0, 28)
@@ -283,7 +311,10 @@ class ShellTest {
         compose.onNodeWithText("In progress  ·  1 / 28 done").assertExists()
         tab("Home").performClick()
         assertSummary(1, 133)
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithText("Continue studying").performScrollTo()
+        compose.onNodeWithText("DSA patterns › Strings").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Settings").performScrollTo()
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Re-sync study material").performScrollTo().performClick()
         awaitText("Study material is up to date.")
         compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
@@ -298,8 +329,8 @@ class ShellTest {
 
     @Test fun themeSelectionSurvivesRecreation() {
         awaitText("8 subjects · 133 topics")
-        compose.onNodeWithText("Settings").performClick()
-        val repository = ThemeRepository(compose.activity.application)
+        compose.onNodeWithContentDescription("Settings").performClick()
+        val repository = SettingsRepository(compose.activity.application)
         val original = runBlocking { repository.choice.first() }
         try {
             for (choice in listOf(ThemeChoice.DARK, ThemeChoice.LIGHT, ThemeChoice.SYSTEM)) {
@@ -358,7 +389,7 @@ class ShellTest {
                     androidx.compose.ui.platform.LocalDensity provides
                         androidx.compose.ui.unit.Density(density.density, 1.6f),
                 ) {
-                    PrepBuddyTheme(dark.value) { PrepBuddyShell(study, tasks) }
+                    PrepBuddyTheme(dark.value) { PrepBuddyShell(study, tasks, provider[SettingsViewModel::class.java]) }
                 }
             }
         }
@@ -388,7 +419,7 @@ class ShellTest {
         for (mode in listOf(false, true)) {
             compose.runOnIdle { dark.value = mode }
             checkText("Prep Buddy")
-            compose.onNodeWithText("Settings").performClick()
+            compose.onNodeWithContentDescription("Settings").performClick()
             checkText("Theme")
             compose.onNodeWithContentDescription("Back").performClick()
             tab("Subjects").performClick()
