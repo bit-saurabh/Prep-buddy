@@ -12,14 +12,14 @@ Overwrite checkpoint before and after each milestone. Commit once immediately af
 - M1 Pure timer and day splits — done · 034a32e
 - M2 Room, defaults, events and ViewModel — done · 3a143af
 - M3 Timer tab and notes shortcut — done · f5efd5b
-- M4 Gate, signature and handoff — done · HEAD (P3-A-M4)
+- M4 Gate, signature and handoff — done · deb4574
 ## Now
 Complete · stopped after M4
 - Combined gate passed. All 89 local tests passed, Android tests built, lint 0 errors with 1 existing warning.
 - Verified original signer and 0.5.0 (9). APK and SHA-256 in progress.md.
 - X300 checks recorded in docs/TASKS.md. Part B has not started.
 ## Uncommitted work
-Yes — M4 handoff documentation and checkpoint awaiting the milestone commit.
+Yes — only this post-commit checkpoint with the new hash.
 ## Next action
 Stop here and await the owner’s X300 results.
 ## Decisions
