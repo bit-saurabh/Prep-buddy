@@ -177,6 +177,27 @@ class ShellTest {
         awaitText("Edit task")
     }
 
+    @Test fun lastRowScrollsAboveFloatingActions() {
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                PrepBuddyTheme {
+                    val snack = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+                    FloatingActionList("rows", snack, actions = {
+                        androidx.compose.material3.Button(onClick = {}) { androidx.compose.material3.Text("+ Task") }
+                    }) {
+                        items(80) { androidx.compose.material3.Text("Item $it") }
+                    }
+                }
+            }
+        }
+        val list = compose.onNodeWithTag("rows")
+        list.performScrollToIndex(79)
+        val end = compose.onNodeWithText("Item 79").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val button = compose.onNodeWithText("+ Task").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(end.bottom < button.top)
+        org.junit.Assert.assertTrue(list.fetchSemanticsNode().boundsInRoot.bottom > button.bottom)
+    }
+
     @Test fun tasksAndChecklistActionsUpdateToday() {
         awaitText("8 subjects · 133 topics")
         tab("Tasks").performClick()
@@ -209,6 +230,9 @@ class ShellTest {
         compose.mainClock.advanceTimeBy(12_000)
         compose.onNodeWithText("Add to today").performClick()
         awaitText("Added 1 to today")
+        val message = compose.onNodeWithText("Added 1 to today").fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithText("Add to today").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue(message.bottom <= action.top)
         compose.onNodeWithText("Add to today").performClick()
         awaitText("Added 0 to today · Already copied")
         compose.onNodeWithContentDescription("Back").performClick()
@@ -383,7 +407,8 @@ class ShellTest {
         compose.onNodeWithContentDescription("Filter priority").assertIsDisplayed()
         val first = compose.onNodeWithTag("filter-All").assertIsSelected().fetchSemanticsNode()
         val viewport = compose.onNodeWithTag("task-filters").fetchSemanticsNode().boundsInRoot
-        org.junit.Assert.assertTrue(first.boundsInRoot.left >= viewport.left && first.boundsInRoot.width == first.size.width.toFloat())
+        org.junit.Assert.assertTrue(first.boundsInRoot.left > viewport.left && first.boundsInRoot.width == first.size.width.toFloat())
+        org.junit.Assert.assertEquals(compose.onRoot().fetchSemanticsNode().boundsInRoot.right, viewport.right, 1f)
         compose.onNodeWithTag("filter-Upcoming").performScrollTo().performClick()
         compose.onNodeWithText("+ Task").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("Drill")

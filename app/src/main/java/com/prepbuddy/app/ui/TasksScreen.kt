@@ -1,7 +1,6 @@
 package com.prepbuddy.app.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -135,19 +134,23 @@ internal fun TasksScreen(
         book?.let { visibleTasks(it.tasks, it.ticks, today, view, priority) }.orEmpty()
     }
     val count = entries.count { !it.done }
-    Column(Modifier.fillMaxSize().padding(horizontal = Space.page)) {
+    Column(Modifier.fillMaxSize()) {
         val summary = if (view == TaskView.DONE) "${entries.size} done" else "$count open"
-        ScreenBar("Tasks · $summary") { PriorityMenu(priority) { priority = it } }
-        TaskPanes(false) { checklists = it }
-        Row(Modifier.padding(vertical = Space.small).horizontalScroll(scroll).testTag("task-filters"),
+        Column(Modifier.padding(horizontal = Space.page)) {
+            ScreenBar("Tasks · $summary") { PriorityMenu(priority) { priority = it } }
+            TaskPanes(false) { checklists = it }
+        }
+        Row(Modifier.fillMaxWidth().padding(vertical = Space.small).testTag("task-filters")
+            .horizontalScroll(scroll).padding(horizontal = Space.page),
             horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             views.forEach { option ->
                 ViewChip(option, view == option) { view = option }
             }
         }
         key(view, priority) {
-            LazyColumn(Modifier.weight(1f).testTag("tasks-list"),
-                verticalArrangement = Arrangement.spacedBy(Space.medium)) {
+            FloatingActionList("tasks-list", snack, actions = {
+                Button(onClick = { editing = 0 }) { Text("+ Task") }
+            }) {
                 if (count == 0 && view == TaskView.TODAY && priority == null && book != null) {
                     item { EmptyAction("You're all caught up", "View upcoming") { view = TaskView.UPCOMING } }
                 } else if (entries.isEmpty()) item {
@@ -176,10 +179,6 @@ internal fun TasksScreen(
                     }
                 }
             }
-        }
-        SnackbarHost(snack)
-        Button(onClick = { editing = 0 }, modifier = Modifier.align(Alignment.End).padding(vertical = Space.small)) {
-            Text("+ Task")
         }
     }
     editing?.let { id ->

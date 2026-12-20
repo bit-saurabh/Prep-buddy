@@ -153,7 +153,7 @@ private fun TabPage(
     // At large font scales use accessible icon labels rather than splitting words across tabs.
     val large = LocalDensity.current.fontScale > 1.3f
     Scaffold(
-        // Tasks owns a host above its pinned buttons so a notice never intercepts a second tap.
+        // Tasks owns a host above its floating buttons so a notice never intercepts a second tap.
         snackbarHost = { if (route != Tab.Tasks.route) SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = colors.surface) {

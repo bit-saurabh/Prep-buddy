@@ -237,3 +237,11 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Used one lifecycle-bound coroutine delay. TopicVisitTest and readingMarks* rerun passed 5/5. Covered threshold, interruption, leaf status, manual suppression, Undo, custom leaf, exact row restoration and no revision writes.
 - Not verified — physical elapsed time, X300 background transitions, instrumentation execution. Combined gate at P2-12.
 - Commit `P2-10: mark visible unstarted leaves in progress with Undo`.
+
+### P2-11 · 2026-12-20 · complete locally
+- FloatingActionList, TasksScreen, ChecklistsScreen, PrepBuddyShell and ShellTest. Tasks, checklist overview and checklist detail now scroll behind bottom-right controls. Measured action height sets the end padding. Snackbars sit above controls.
+- Moved filter side padding inside the scroll area. Checked other screens. Home’s Add task scrolls with content, and no other list had a fixed bottom action band.
+- Offline :app:testDebugUnitTest filtered to ShellTest lastRow*, tasksAnd*, hiddenTask* and bothPalettes* passed 4/4.
+- Simulated 80 rows with last row above controls and list extending below, snackbar clearance and repeat copy, edge-to-edge filter viewport with All fully visible and both palettes at 160%.
+- Not verified — X300 insets, physical scroll and tap behavior, instrumentation execution. Combined gate at P2-12.
+- Commit `P2-11: float list actions and extend task filters to the edge`.

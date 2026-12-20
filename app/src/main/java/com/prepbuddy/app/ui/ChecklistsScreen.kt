@@ -2,7 +2,6 @@ package com.prepbuddy.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,14 +23,24 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
     val list = lists.find { it.id == selected }
     fun leave() { if (selected == null) back() else selected = null }
     BackHandler { leave() }
-    Column(Modifier.fillMaxSize().padding(horizontal = Space.page)) {
-        if (list == null) {
-            ScreenBar("Checklists")
-            TaskPanes(true) { if (!it) back() }
-            Spacer(Modifier.height(Space.small))
-        } else ScreenBar(list.name, back = ::leave)
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = Space.medium),
-            verticalArrangement = Arrangement.spacedBy(Space.medium)) {
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.padding(horizontal = Space.page)) {
+            if (list == null) {
+                ScreenBar("Checklists")
+                TaskPanes(true) { if (!it) back() }
+                Spacer(Modifier.height(Space.small))
+            } else ScreenBar(list.name, back = ::leave)
+        }
+        FloatingActionList("checklists-list", snack, top = Space.medium, actions = {
+            if (list == null) {
+                Button(onClick = { editing = Edit.CREATE }) { Text("+ Checklist") }
+            } else {
+                FilledTonalButton(onClick = { editing = Edit.ADD }) { Text("+ Item") }
+                Button(onClick = { model.copyToToday(list.id) }, enabled = list.items.isNotEmpty()) {
+                    Text("Add to today")
+                }
+            }
+        }) {
             if (list == null) {
                 if (lists.isEmpty()) item { EmptyAction("No checklists yet", "Create checklist") { editing = Edit.CREATE } }
                 items(lists, key = { it.id }) { row ->
@@ -65,18 +74,6 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
                     Text("Reset records a completed run and clears the ticks.",
                         Modifier.padding(vertical = Space.small), style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = { model.reset(list.id) }) { Text("Reset") }
-                }
-            }
-        }
-        SnackbarHost(snack)
-        FlowRow(Modifier.fillMaxWidth().padding(vertical = Space.small),
-            horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.End)) {
-            if (list == null) {
-                Button(onClick = { editing = Edit.CREATE }) { Text("+ Checklist") }
-            } else {
-                OutlinedButton(onClick = { editing = Edit.ADD }) { Text("+ Item") }
-                Button(onClick = { model.copyToToday(list.id) }, enabled = list.items.isNotEmpty()) {
-                    Text("Add to today")
                 }
             }
         }
