@@ -44,8 +44,8 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
             } else {
                 item {
                     FlowRow {
-                        TextButton(onClick = { editing = Edit.RENAME }) { Text("Rename") }
-                        TextButton(onClick = { model.editList(list.id, null); selected = null }) {
+                        OutlinedButton(onClick = { editing = Edit.RENAME }) { Text("Rename") }
+                        OutlinedButton(onClick = { model.editList(list.id, null); selected = null }) {
                             Text("Delete checklist", color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -56,7 +56,7 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
                         Checkbox(row.checked, { model.tickItem(list.id, row.id, it) },
                             Modifier.semantics { contentDescription = "Tick ${row.title}" })
                         Text(row.title, Modifier.weight(1f))
-                        TextButton(onClick = { itemId = row.id; editing = Edit.ITEM }) { Text("Edit") }
+                        OutlinedButton(onClick = { itemId = row.id; editing = Edit.ITEM }) { Text("Edit") }
                     }
                 }
                 if (list.items.isNotEmpty()) item {
@@ -99,7 +99,7 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
         }, text = {
             Column {
                 OutlinedTextField(title, { title = it }, singleLine = true, label = { Text("Name") })
-                if (mode == Edit.ITEM && list != null) TextButton(onClick = {
+                if (mode == Edit.ITEM && list != null) OutlinedButton(onClick = {
                     model.editItem(list.id, itemId, null)
                     editing = null
                 }) { Text("Delete item", color = MaterialTheme.colorScheme.error) }
@@ -114,6 +114,6 @@ internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, ba
                 }
                 editing = null
             }, enabled = title.isNotBlank()) { Text("Save") }
-        }, dismissButton = { TextButton(onClick = { editing = null }) { Text("Cancel") } })
+        }, dismissButton = { OutlinedButton(onClick = { editing = null }) { Text("Cancel") } })
     }
 }

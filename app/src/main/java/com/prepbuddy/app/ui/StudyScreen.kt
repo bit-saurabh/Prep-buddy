@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,8 +13,6 @@ import androidx.compose.ui.Modifier
 import com.prepbuddy.app.domain.Priority
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.prepbuddy.app.R
@@ -37,13 +34,13 @@ internal val StudyStatus.label: String
 @Composable
 internal fun ProgressSummary(title: String, progress: Progress, caption: String) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(24.dp), color = colors.primary, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.primary, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Space.large), verticalArrangement = Arrangement.spacedBy(Space.medium)) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(caption, color = colors.onPrimary, style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(
                 progress = { progress.fraction },
-                modifier = Modifier.fillMaxWidth().height(8.dp).testTag("summary-progress"),
+                modifier = Modifier.fillMaxWidth().height(Space.small).testTag("summary-progress"),
                 color = colors.onPrimary,
                 trackColor = colors.onPrimary.copy(alpha = 0.2f),
                 drawStopIndicator = {},
@@ -69,13 +66,13 @@ internal fun StudyScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("study-list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = Space.page, end = Space.page, bottom = Space.bottom),
+        verticalArrangement = Arrangement.spacedBy(Space.medium),
     ) {
         item {
             ScreenBar(if (subjectId == null) "Subjects" else "Topics", if (subjectId == null) null else back) {
                 if (tree != null && sync != ImportState.LOADING && (subjectId == null || subject != null)) {
-                    TextButton(onClick = { show(NodeDialog.Add(subject)) }) {
+                    OutlinedButton(onClick = { show(NodeDialog.Add(subject)) }) {
                         Text(if (subjectId == null) "+ Subject" else "+ Topic")
                     }
                 }
@@ -106,7 +103,7 @@ internal fun StudyScreen(
                     )
                 }
                 item {
-                    TextButton(onClick = { show(NodeDialog.Status(subject)) }) {
+                    OutlinedButton(onClick = { show(NodeDialog.Status(subject)) }) {
                         Text(if (subject.isLeaf) "Change status" else "Mark subject done")
                     }
                 }
@@ -157,15 +154,15 @@ private fun TopicRow(
     }
     var expanded by remember { mutableStateOf(false) }
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = MaterialTheme.shapes.large,
         color = colors.surface,
-        modifier = Modifier.fillMaxWidth().padding(start = (depth - 1).coerceIn(0, 3).times(14).dp),
+        modifier = Modifier.fillMaxWidth().padding(start = Space.medium * (depth - 1).coerceIn(0, 3)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clickable(onClickLabel = if (depth == 0) "Open subject" else "Open topic", onClick = onClick).padding(start = 14.dp, top = 15.dp, bottom = 15.dp),
+                Modifier.weight(1f).clickable(onClickLabel = if (depth == 0) "Open subject" else "Open topic", onClick = onClick).padding(start = Space.page, top = Space.page, bottom = Space.page),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.medium),
             ) {
                 if (depth == 0) {
                     Box(
@@ -176,7 +173,7 @@ private fun TopicRow(
                         Text((index + 1).toString().padStart(2, '0'), color = colors.primary, fontWeight = FontWeight.Bold)
                     }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.small)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
                         "${status.label}  ·  ${progress.done} / ${progress.total} done",
@@ -184,7 +181,7 @@ private fun TopicRow(
                     )
                     LinearProgressIndicator(
                         progress = { progress.fraction },
-                        modifier = Modifier.fillMaxWidth().height(5.dp).testTag("progress-${topic.node.id}"),
+                        modifier = Modifier.fillMaxWidth().height(Space.tiny).testTag("progress-${topic.node.id}"),
                         color = colors.primary, trackColor = colors.primaryContainer,
                         drawStopIndicator = {},
                     )

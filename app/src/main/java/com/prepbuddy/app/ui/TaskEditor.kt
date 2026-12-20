@@ -36,7 +36,7 @@ private fun DateButton(label: String, value: LocalDate?, today: LocalDate, chang
                 change(LocalDate.of(year, month + 1, day))
             }, date.year, date.monthValue - 1, date.dayOfMonth).show()
         }) { Text("$label · ${value?.friendly(today) ?: "None"}") }
-        if (label != "Start date" && value != null) TextButton(onClick = { change(null) }) { Text("Clear") }
+        if (label != "Start date" && value != null) OutlinedButton(onClick = { change(null) }) { Text("Clear") }
     }
 }
 
@@ -99,7 +99,7 @@ internal fun TaskEditor(
                         TimePickerDialog(context, { _, h, m -> time = LocalTime.of(h, m) },
                             time?.hour ?: 9, time?.minute ?: 0, DateFormat.is24HourFormat(context)).show()
                     }) { Text("Due time · ${time?.display() ?: "None"}") }
-                    if (time != null) TextButton(onClick = { time = null }) { Text("Clear time") }
+                    if (time != null) OutlinedButton(onClick = { time = null }) { Text("Clear time") }
                 }
                 OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(topics[node] ?: if (node == null) "Link a topic" else "Unavailable topic")
@@ -111,7 +111,7 @@ internal fun TaskEditor(
                     if (dates.isEmpty()) Text("No past dates")
                     dates.forEach { Text("${it.friendly(today)} · " + if (it in ticks) "Done" else "Missed") }
                 }
-                if (old != null) TextButton(onClick = { save(old, true) }) {
+                if (old != null) OutlinedButton(onClick = { save(old, true) }) {
                     Text("Delete task", color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -126,7 +126,7 @@ internal fun TaskEditor(
                     time, node, old?.checklistId, repeat, old?.completedAt.takeIf { repeat == null }), false)
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = close) { Text("Cancel") } },
     )
     if (picking) TopicPicker(subjects, node, close = { picking = false }) {
         node = it

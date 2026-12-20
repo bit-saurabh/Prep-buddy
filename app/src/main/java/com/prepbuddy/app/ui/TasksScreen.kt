@@ -117,7 +117,7 @@ internal fun TasksScreen(
             horizontalArrangement = Arrangement.spacedBy(Space.small)) {
             views.forEach { option ->
                 FilterChip(view == option, { view = option }, label = { Text(option.caption) },
-                    modifier = Modifier.testTag("filter-${option.caption}"))
+                    modifier = Modifier.sizeIn(minWidth = Space.touch, minHeight = Space.touch).testTag("filter-${option.caption}"))
             }
         }
         key(view, priority) {

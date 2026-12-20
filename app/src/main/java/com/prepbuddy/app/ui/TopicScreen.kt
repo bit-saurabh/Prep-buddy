@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,14 +49,14 @@ internal fun TopicScreen(
     var showStatus by rememberSaveable(id) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Space.medium, vertical = Space.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = back) {
-                Icon(painterResource(R.drawable.ic_next), null, Modifier.rotate(180f))
-                Text("Back")
+            IconButton(onClick = back) {
+                Icon(painterResource(R.drawable.ic_next), "Back", Modifier.rotate(180f))
             }
-            Spacer(Modifier.weight(1f))
+            Text("Topic", Modifier.weight(1f).padding(horizontal = Space.small),
+                style = MaterialTheme.typography.titleMedium)
             if (topic != null) {
                 FilledTonalButton(
                     onClick = { showStatus = true },
@@ -77,7 +76,7 @@ internal fun TopicScreen(
                 StudyDialog(NodeDialog.Status(topic), edit) { showStatus = false }
             }
         } else {
-            Text(if (tree == null) "Loading…" else "Topic unavailable", Modifier.padding(20.dp))
+            Text(if (tree == null) "Loading…" else "Topic unavailable", Modifier.padding(Space.large))
         }
     }
 }
@@ -100,14 +99,14 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, 
     val notes = result?.getOrNull()
     when {
         result == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-        notes == null -> Column(Modifier.padding(20.dp)) {
+        notes == null -> Column(Modifier.padding(Space.large)) {
             Text("Couldn’t read the bundled notes.")
-            TextButton(onClick = { attempt++ }) { Text("Retry") }
+            OutlinedButton(onClick = { attempt++ }) { Text("Retry") }
         }
         else -> LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("topic-notes"),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            contentPadding = PaddingValues(start = Space.large, end = Space.large, top = Space.large, bottom = Space.bottom),
+            verticalArrangement = Arrangement.spacedBy(Space.large),
         ) {
             item {
                 Text(
@@ -126,15 +125,15 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, 
                     )
                     is NoteBlock.Code -> CodeBlock(block, index)
                     is NoteBlock.Table -> NotesTable(block, index)
-                    is NoteBlock.ListItem -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    is NoteBlock.ListItem -> Row(horizontalArrangement = Arrangement.spacedBy(Space.medium)) {
                         Text(if (block.marker.first().isDigit()) block.marker else "•")
                         NoteText(block.text)
                     }
                     is NoteBlock.Quote -> Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
-                        Box(Modifier.padding(16.dp)) { NoteText(block.text) }
+                        Box(Modifier.padding(Space.page)) { NoteText(block.text) }
                     }
                 }
             }
@@ -156,7 +155,7 @@ private fun NoteText(source: String, compact: Boolean = false) {
                 val style = if (bold) {
                     SpanStyle(color = colors.primary, fontWeight = FontWeight.Bold)
                 } else {
-                    SpanStyle(fontFamily = FontFamily.Monospace, background = colors.primaryContainer)
+                    SpanStyle(fontFamily = FontFamily.Monospace, color = colors.onPrimaryContainer, background = colors.primaryContainer)
                 }
                 withStyle(style) { append(token.groupValues[if (bold) 1 else 2]) }
                 offset = token.range.last + 1
@@ -174,13 +173,13 @@ private fun NoteText(source: String, compact: Boolean = false) {
 @Composable
 private fun CodeBlock(block: NoteBlock.Code, index: Int) {
     Surface(
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column {
             if (block.language.isNotEmpty()) {
                 Text(
-                    block.language.uppercase(), Modifier.padding(start = 16.dp, top = 14.dp),
+                    block.language.uppercase(), Modifier.padding(start = Space.page, top = Space.page),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
@@ -188,7 +187,7 @@ private fun CodeBlock(block: NoteBlock.Code, index: Int) {
             Text(
                 block.text,
                 Modifier.fillMaxWidth().testTag("code-$index")
-                    .horizontalScroll(rememberScrollState()).padding(16.dp),
+                    .horizontalScroll(rememberScrollState()).padding(Space.page),
                 style = codeStyle,
                 softWrap = false,
             )
@@ -201,14 +200,14 @@ private fun NotesTable(table: NoteBlock.Table, index: Int) {
     val colors = MaterialTheme.colorScheme
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     val columns = table.headers.size
-    Surface(shape = RoundedCornerShape(16.dp), color = colors.surface) {
+    Surface(shape = MaterialTheme.shapes.medium, color = colors.surface) {
         Column(Modifier.testTag("table-$index").horizontalScroll(rememberScrollState())) {
             // One scroll container keeps each column aligned across the header and all rows.
             @Composable
             fun TableRow(cells: List<String>, row: Int) {
                 val background = when {
                     row == 0 -> colors.primaryContainer
-                    row % 2 == 0 -> colors.primaryContainer.copy(alpha = 0.25f)
+                    row % 2 == 0 -> colors.surfaceContainer
                     else -> colors.surface
                 }
                 Row(Modifier.background(background)) {
@@ -218,7 +217,7 @@ private fun NotesTable(table: NoteBlock.Table, index: Int) {
                             column == 0 -> 176
                             else -> 112
                         }
-                        Box(Modifier.width((width * scale).dp).padding(12.dp)) {
+                        Box(Modifier.width((width * scale).dp).padding(Space.medium)) {
                             val text = cells.getOrElse(column) { "" }
                             if (row == 0) {
                                 Text(

@@ -3,7 +3,6 @@ package com.prepbuddy.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -13,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -103,11 +103,11 @@ internal fun PrepBuddyShell(
                         val history by model.history.collectAsStateWithLifecycle()
                         today?.let {
                             ReviseScreen(tree, schedules, history, it, model::review, subjects = {
-                            nav.navigate(Tab.Subjects.route) {
-                                popUpTo(Tab.Home.route) { saveState = true }
-                                restoreState = true
-                            }
-                        }) { id ->
+                                nav.navigate(Tab.Subjects.route) {
+                                    popUpTo(Tab.Home.route) { saveState = true }
+                                    restoreState = true
+                                }
+                            }) { id ->
                                 nav.navigate("topic/$id") { launchSingleTop = true }
                             }
                         }
@@ -128,6 +128,8 @@ private fun TabPage(
     content: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    // At large font scales use accessible icon labels rather than splitting words across tabs.
+    val large = LocalDensity.current.fontScale > 1.3f
     Scaffold(
         // Tasks owns a host above its pinned buttons so a notice never intercepts a second tap.
         snackbarHost = { if (route != Tab.Tasks.route) SnackbarHost(snackbar) },
@@ -148,8 +150,8 @@ private fun TabPage(
                                 }
                             }
                         },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
+                        icon = { Icon(painterResource(tab.icon), if (large) stringResource(tab.label) else null) },
+                        label = if (large) null else ({ Text(stringResource(tab.label)) }),
                     )
                 }
             }
@@ -157,15 +159,15 @@ private fun TabPage(
     ) { padding ->
         Column(Modifier.padding(padding)) {
             if (route == Tab.Home.route) Row(
-                Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.padding(horizontal = Space.large, vertical = Space.small),
+                horizontalArrangement = Arrangement.spacedBy(Space.medium),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     painterResource(R.drawable.ic_subjects),
                     contentDescription = null,
-                    modifier = Modifier.background(colors.primary, RoundedCornerShape(10.dp))
-                        .padding(7.dp).size(22.dp),
+                    modifier = Modifier.background(colors.primary, MaterialTheme.shapes.small)
+                        .padding(Space.small).size(22.dp),
                     tint = colors.onPrimary,
                 )
                 Text(
@@ -189,16 +191,16 @@ private fun Placeholder(tab: Tab, tree: StudyTree?, sync: ImportState) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+            Modifier.verticalScroll(rememberScrollState()).padding(Space.section),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.medium),
         ) {
             Icon(
                 painterResource(tab.icon),
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier.background(colors.primaryContainer, RoundedCornerShape(28.dp))
-                    .padding(22.dp).size(44.dp),
+                modifier = Modifier.background(colors.primaryContainer, MaterialTheme.shapes.extraLarge)
+                    .padding(Space.large).size(44.dp),
             )
             if (tab == Tab.Home) Text(
                 stringResource(tab.label),
@@ -217,7 +219,7 @@ private fun Placeholder(tab: Tab, tree: StudyTree?, sync: ImportState) {
                     sync == ImportState.FAILED -> Text("Import failed. Open Settings to retry.")
                     sync == ImportState.LOADING || tree == null -> Text("Loading study material…")
                     else -> {
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(Space.small))
                         ProgressSummary("Overall progress", tree.overall, tree.countLabel())
                     }
                 }

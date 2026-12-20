@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -22,7 +23,9 @@ internal fun ScreenBar(
         if (back != null) IconButton(onClick = back) {
             Icon(painterResource(R.drawable.ic_next), "Back", Modifier.rotate(180f))
         }
-        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+        Text(title, Modifier.weight(1f).semantics { heading() },
+            style = if (LocalDensity.current.fontScale > 1.3f) MaterialTheme.typography.titleMedium
+                else MaterialTheme.typography.titleLarge)
         action()
     }
 }

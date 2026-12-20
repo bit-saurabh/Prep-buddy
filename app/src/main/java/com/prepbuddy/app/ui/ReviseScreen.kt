@@ -9,7 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.prepbuddy.app.domain.*
 import java.time.LocalDate
 
@@ -30,11 +29,11 @@ internal fun ReviseScreen(
         dueRevisions(itemsById.orEmpty().values.filter { it.nodeId in leaves }, today)
     }
     key(past) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(Space.page),
+            verticalArrangement = Arrangement.spacedBy(Space.medium)) {
             item {
                 ScreenBar("Revise")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                     FilterChip(!past, { past = false }, label = { Text("Due · ${due.size}") })
                     FilterChip(past, { past = true }, label = { Text("History") })
                 }
@@ -61,7 +60,7 @@ internal fun ReviseScreen(
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                             Column(Modifier.fillMaxWidth().clickable(onClickLabel = "Open notes") {
                                 open(item.nodeId)
-                            }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            }.padding(Space.page), verticalArrangement = Arrangement.spacedBy(Space.small)) {
                                 Text(names.getValue(item.nodeId), style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold)
                                 Text(when (days) {
@@ -71,8 +70,8 @@ internal fun ReviseScreen(
                                 }, color = if (days > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                 Text("Last rating · ${item.lastRating?.caption ?: "None"}")
                             }
-                            FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FlowRow(Modifier.padding(start = Space.page, end = Space.page, bottom = Space.medium),
+                                horizontalArrangement = Arrangement.spacedBy(Space.small)) {
                                 Button(onClick = { review(item, Rating.MEDIUM) }) { Text("Done") }
                                 OutlinedButton(onClick = { review(item, Rating.EASY) }) { Text("Easy") }
                                 OutlinedButton(onClick = { review(item, Rating.HARD) }) { Text("Hard") }
@@ -88,7 +87,7 @@ internal fun ReviseScreen(
 @Composable
 internal fun RevisionControl(today: LocalDate, item: Revision?, enabled: Boolean, change: (Boolean) -> Unit) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(Space.medium)) {
             when {
                 !enabled -> Text("Loading revision…")
                 item == null -> Text("Not in revision")
@@ -97,7 +96,7 @@ internal fun RevisionControl(today: LocalDate, item: Revision?, enabled: Boolean
                     item.lastRating?.let { Text("Last rating · ${it.caption}") }
                 }
             }
-            if (enabled) TextButton(onClick = { change(item == null) }) {
+            if (enabled) OutlinedButton(onClick = { change(item == null) }) {
                 Text(if (item == null) "Enrol" else "Un-enrol")
             }
         }

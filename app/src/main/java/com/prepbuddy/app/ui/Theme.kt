@@ -18,6 +18,7 @@ internal object Space {
     val page = 16.dp
     val large = 20.dp
     val section = 24.dp
+    val bottom = 32.dp
     val touch = 48.dp
 }
 
@@ -102,8 +103,10 @@ internal fun ColorScheme.priorityInk(priority: Priority) = when (priority) {
 
 @Composable
 fun PrepBuddyTheme(dark: Boolean = false, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (dark) darkPalette else lightPalette,
-        typography = typeScale, shapes = shapes, content = content,
-    )
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Space.touch) {
+        MaterialTheme(
+            colorScheme = if (dark) darkPalette else lightPalette,
+            typography = typeScale, shapes = shapes, content = content,
+        )
+    }
 }

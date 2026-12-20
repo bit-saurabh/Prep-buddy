@@ -24,7 +24,7 @@ internal fun SeedSettings(state: ImportState, onSync: () -> Unit, onBack: () -> 
         verticalArrangement = Arrangement.spacedBy(Space.page),
     ) {
         ScreenBar("Settings", back = onBack)
-        Text("Theme", style = MaterialTheme.typography.titleLarge)
+        Text("Theme", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
         Column(Modifier.selectableGroup()) {
             ThemeChoice.entries.forEach { option ->
                 val selected = option == choice
@@ -40,7 +40,7 @@ internal fun SeedSettings(state: ImportState, onSync: () -> Unit, onBack: () -> 
             }
         }
         if (failed) Text("Couldn’t save theme. Try again.", color = MaterialTheme.colorScheme.error)
-        Text("Study material", style = MaterialTheme.typography.titleLarge)
+        Text("Study material", modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
         Text("Refresh the eight study files bundled with this version. Your edits and progress on matching topics are kept.")
         Text("Renamed or moved headings with a new key start fresh. The previous topics are archived.")
         val busy = state == ImportState.LOADING || state == ImportState.SYNCING

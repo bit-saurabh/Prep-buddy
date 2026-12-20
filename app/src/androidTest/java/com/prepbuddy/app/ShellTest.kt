@@ -46,7 +46,7 @@ class ShellTest {
         compose.waitUntil(timeoutMillis = 30_000) {
             compose.onAllNodes(hasTestTag("topic-status") and hasText(label)).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
     }
 
     private fun assertSummary(done: Int, total: Int) {
@@ -69,7 +69,7 @@ class ShellTest {
     @Test
     fun opensHomeAndSwitchesAllFiveTabs() {
         compose.onNodeWithText("Prep Buddy").assertIsDisplayed()
-        compose.onNodeWithText("Version 0.3.0").assertIsDisplayed()
+        compose.onNodeWithText("Version 0.3.1").assertIsDisplayed()
         listOf("Home", "Subjects", "Tasks", "Revise", "Timer", "Home").forEachIndexed { i, name ->
             val tab = tab(name)
             if (i > 0) tab.performClick()
@@ -114,7 +114,7 @@ class ShellTest {
             awaitText("Arrays")
             compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due Today"))
             compose.onNodeWithText("In revision · Next due Today").assertIsDisplayed()
-            compose.onNodeWithText("Back").performClick()
+            compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Done").performScrollTo().performClick()
             awaitText("Nothing due today")
             compose.onNodeWithText("History").performClick()
@@ -252,7 +252,7 @@ class ShellTest {
             compose.onAllNodesWithTag("topic-notes").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("Swim in Rising Water"))
-        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         val after = compose.onNodeWithText("Union-find").assertIsDisplayed().fetchSemanticsNode()
         org.junit.Assert.assertEquals(top, after.boundsInRoot.top, 1f)
     }
@@ -335,8 +335,83 @@ class ShellTest {
         compose.onNodeWithTag("filter-Today").assertIsSelected()
         compose.onNodeWithText("DSA patterns › Prefix sums").performScrollTo().performClick()
         awaitText("Prefix sums")
-        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         awaitText("Drill")
         compose.onNodeWithTag("filter-Today").assertIsSelected()
+    }
+
+    @Test fun bothPalettesAtLargeFontKeepMainActionsReachable() {
+        awaitText("8 subjects · 133 topics")
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        compose.runOnUiThread {
+            val activity = compose.activity
+            val provider = ViewModelProvider(activity)
+            val study = provider[StudyViewModel::class.java]
+            val tasks = provider[TaskViewModel::class.java]
+            activity.setContent {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit.Density(density.density, 1.6f),
+                ) {
+                    PrepBuddyTheme(dark.value) { PrepBuddyShell(study, tasks) }
+                }
+            }
+        }
+        val overflows = mutableListOf<String>()
+        fun checkText(label: String) {
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            compose.onNodeWithText(label, useUnmergedTree = true).assertIsDisplayed()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) {
+                    it(layouts)
+                }
+            if (layouts.isEmpty()) overflows += "$label had no text layout"
+            for (layout in layouts) {
+                // Semantics can measure the paragraph at the full available width even for
+                // a wrap-content button. Check the drawn lines against the actual label box.
+                val clipped = (0 until layout.lineCount).any { line ->
+                    layout.isLineEllipsized(line) || layout.getLineLeft(line) < 0f ||
+                        layout.getLineRight(line) > layout.size.width ||
+                        layout.getLineBottom(line) > layout.size.height
+                }
+                if (clipped || layout.didOverflowHeight ||
+                    layout.getLineEnd(layout.lineCount - 1) != label.length
+                ) overflows += "$label dark=${dark.value} ${layout.size} " +
+                    "right=${layout.getLineRight(0)} bottom=${layout.getLineBottom(layout.lineCount - 1)}"
+            }
+        }
+        awaitText("8 subjects · 133 topics")
+        for (mode in listOf(false, true)) {
+            compose.runOnIdle { dark.value = mode }
+            checkText("Prep Buddy")
+            compose.onNodeWithText("Settings").performClick()
+            checkText("Theme")
+            compose.onNodeWithContentDescription("Back").performClick()
+            tab("Subjects").performClick()
+            reveal("DSA patterns")
+            checkText("DSA patterns")
+            tab("Tasks").performClick()
+            awaitText("+ Task")
+            checkText("+ Task")
+            checkText("Checklists")
+            val left = compose.onNodeWithTag("pane-Tasks").fetchSemanticsNode().boundsInRoot
+            val right = compose.onNodeWithTag("pane-Checklists").fetchSemanticsNode().boundsInRoot
+            org.junit.Assert.assertTrue("Segment labels overlap", left.right <= right.left + compose.density.density * 2)
+            val min = compose.density.density * 48 - 1
+            for (tag in listOf("tab-Tasks", "pane-Tasks", "pane-Checklists", "filter-All")) {
+                val box = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                org.junit.Assert.assertTrue("$tag $box", box.width >= min && box.height >= min)
+            }
+            compose.onNodeWithTag("pane-Checklists").performClick()
+            checkText("+ Checklist")
+            compose.onNodeWithTag("pane-Tasks").performClick()
+            tab("Revise").performClick()
+            awaitText("History")
+            checkText("History")
+            tab("Timer").performClick()
+            checkText("Timer")
+            tab("Home").performClick()
+        }
+        org.junit.Assert.assertTrue(overflows.joinToString(), overflows.isEmpty())
     }
 }
