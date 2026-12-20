@@ -10,20 +10,21 @@ No clean, no long logs/polling, filtered tests per change, keep existing tests, 
 Overwrite checkpoint before and after each milestone. Commit once immediately after targeted tests, WIP Mx if low. Log ~8 lines each in progress.md incl. Not verified. Never rewrite history.
 ## Milestones
 - M1 Pure timer and day splits — done · 034a32e
-- M2 Room, defaults, events and ViewModel — in progress · pending
-- M3 Timer tab and notes shortcut — not started · pending
+- M2 Room, defaults, events and ViewModel — done · 3a143af
+- M3 Timer tab and notes shortcut — in progress · pending
 - M4 Gate, signature and handoff — not started · pending
 ## Now
-M2 · Room, defaults, events and ViewModel
-- Map existing Room rows and preferences.
-- Serialize transitions and reconcile lifecycle.
-- Test persistence, totals and event privacy.
+M3 · Timer tab and notes shortcut
+- Connect tab and topic shortcut.
+- Implement accessible controls and timestamp display.
+- Run targeted screen and navigation checks.
 ## Uncommitted work
 Yes — checkpoint update only.
 ## Next action
-Wire timer persistence, defaults, diagnostics and lifecycle reconciliation.
+Connect Timer and Study this topic, then exercise focused screen and navigation tests.
 ## Decisions
 - Explicit Phase 3 Part A scope supersedes the older phase cap. Previous phone results remain open.
 - Manual Pomodoro waits at the next phase. A target ends at the final focus boundary.
+- Apply the save minimum to combined group focus. Short stops keep drafts for confirmation. Finished stays until acknowledged.
 ## Not verified yet
-M2 onward, instrumentation execution and all phone checks.
+M3 onward, instrumentation execution and all phone checks.

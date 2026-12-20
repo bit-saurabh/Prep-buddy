@@ -282,3 +282,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Apply the minimum to total focus across the group. Room retains short drafts until discard. Log separately after commit to protect session writes.
 - Not verified — physical process death, real clipboard and time changes, instrumentation execution and Timer tab.
 - Commit `P3-A-M2: persist timer groups and reconcile on resume`.
+
+### P3-A-M3 · 2026-12-20 · complete locally
+- TimerScreen, TimerOptions, MainActivity, PrepBuddyShell, TopicScreen, TopicPicker, strings, ShellTest, TimerPresentationTest and app/build.gradle.kts. Version 0.5.0 (9).
+- Offline `.\gradlew.bat :app:testDebugUnitTest` filtered to TimerPresentationTest and ShellTest opensHome*, bothPalettes*, studyThisTopic*, timerDisplays*, notesAllow*, hiddenTask* passed 7/7.
+- Simulated tab, linked notes without starting, Finished length, Today, Done, both palettes at 160% and task picker navigation. Verified formatting around second and hour boundaries.
+- Kept the display clock stable across a day change. Filtered ShellTest openStopwatch*, timerDisplays* and bothPalettes* passed 3/3 including 02:05 elapsed and 1 min today.
+- Notes select the next session if already active. Only a visible Timer can keep the screen awake. Defaults persist independently of active settings.
+- Not verified — real lock, screen-on behavior, physical keyboard/layout, instrumentation execution, final gate and APK signature.
+- Commit `P3-A-M3: connect Timer controls and topic study shortcut in 0.5.0`.

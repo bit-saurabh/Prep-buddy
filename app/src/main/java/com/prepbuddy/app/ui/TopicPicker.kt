@@ -14,7 +14,10 @@ private fun Topic.descendants(): List<Topic> = children.flatMap { listOf(it) + i
 // The dropdown expands inline so the search remains usable above the keyboard.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TopicPicker(subjects: List<Topic>, current: Long?, close: () -> Unit, choose: (Long?) -> Unit) {
+internal fun TopicPicker(
+    subjects: List<Topic>, current: Long?, close: () -> Unit,
+    recent: Map<Long, String>? = null, choose: (Long?) -> Unit,
+) {
     var subjectId by rememberSaveable {
         mutableStateOf(subjects.find { root ->
             root.node.id == current || root.descendants().any { it.node.id == current }
@@ -34,7 +37,11 @@ internal fun TopicPicker(subjects: List<Topic>, current: Long?, close: () -> Uni
             verticalArrangement = Arrangement.spacedBy(Space.small),
         ) {
             ScreenBar("Link a topic", back = close)
-            if (current != null) OutlinedButton(onClick = { choose(null) }) { Text("Remove link") }
+            if (recent != null) {
+                PickerRow("Unassigned", current == null) { choose(null) }
+                if (recent.isNotEmpty()) Text("Recent", style = MaterialTheme.typography.labelLarge)
+                recent.forEach { (id, title) -> PickerRow(title, current == id) { choose(id) } }
+            } else if (current != null) OutlinedButton(onClick = { choose(null) }) { Text("Remove link") }
             Text("Subject", style = MaterialTheme.typography.labelLarge)
             OutlinedButton(onClick = { showSubjects = !showSubjects; showTopics = false },
                 modifier = Modifier.fillMaxWidth()) {

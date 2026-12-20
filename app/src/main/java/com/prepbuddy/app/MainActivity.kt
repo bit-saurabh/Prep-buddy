@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             PrepBuddyTheme(dark) {
-                PrepBuddyShell(studyModel, tasks, settings)
+                PrepBuddyShell(studyModel, tasks, settings, timer)
             }
         }
     }

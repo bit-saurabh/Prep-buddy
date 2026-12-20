@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.prepbuddy.app.data.*
 import com.prepbuddy.app.domain.StudyStatus
+import com.prepbuddy.app.domain.TimerMode
+import com.prepbuddy.app.domain.TimerSetup
 import com.prepbuddy.app.ui.*
 import java.time.Clock
 import java.time.Instant
@@ -89,7 +91,94 @@ class ShellTest {
                 awaitText("Nothing due today")
                 compose.onNodeWithText("Browse subjects").assertExists()
             }
-            else if (name == "Timer") compose.onNodeWithText("This screen is a placeholder.").assertIsDisplayed()
+            else if (name == "Timer") {
+                awaitText("Start")
+                compose.onNodeWithText("Stopwatch").assertIsSelected()
+                compose.onNodeWithText("Unassigned").assertExists()
+            }
+        }
+    }
+
+    @Test fun studyThisTopicPreselectsWithoutStarting() {
+        awaitText("8 subjects · 133 topics")
+        tab("Subjects").performClick()
+        reveal("DSA patterns")
+        compose.onNodeWithText("DSA patterns").performClick()
+        read("Arrays")
+        compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("Study this topic"))
+        compose.onNodeWithText("Study this topic").performClick()
+        awaitText("Start")
+        tab("Timer").assertIsSelected()
+        compose.onNodeWithText("DSA patterns › Arrays").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Pause").assertDoesNotExist()
+    }
+
+    @Test fun openStopwatchKeepsRedrawingAcrossMidnight() {
+        awaitText("8 subjects · 133 topics")
+        val app = compose.activity.application as PrepBuddyApplication
+        val db = Room.inMemoryDatabaseBuilder(app, PrepDatabase::class.java).build()
+        val start = Instant.parse("2026-12-20T23:59:00Z")
+        val seconds = java.util.concurrent.atomic.AtomicLong()
+        val clock = object : Clock() {
+            override fun instant(): Instant = start.plusSeconds(seconds.get())
+            override fun getZone(): ZoneId = ZoneId.of("UTC")
+            override fun withZone(zone: ZoneId): Clock = fixed(instant(), zone)
+        }
+        try {
+            val repo = TimerRepository(db, clock, EventRepository(db.events(), clock))
+            runBlocking { repo.apply(TimerCommand.START, 0, TimerSetup()) }
+            compose.runOnUiThread {
+                val activity = compose.activity
+                val provider = ViewModelProvider(activity, viewModelFactory {
+                    initializer { TimerViewModel(repo, app.container.timerPreferences, flowOf(LocalDate.now(clock))) }
+                })
+                val timer = provider["midnight-timer", TimerViewModel::class.java]
+                activity.setContent { PrepBuddyTheme { TimerScreen(timer, null) } }
+            }
+            awaitText("Pause")
+            seconds.set(60)
+            runBlocking { repo.apply(TimerCommand.RECONCILE) }
+            compose.mainClock.advanceTimeBy(500)
+            awaitText("01:00")
+            seconds.set(125)
+            compose.mainClock.advanceTimeBy(500)
+            awaitText("02:05")
+            compose.onNodeWithText("Today: 1 min").assertExists()
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test fun timerDisplaysFinishedGroupUntilAcknowledged() {
+        awaitText("8 subjects · 133 topics")
+        val app = compose.activity.application as PrepBuddyApplication
+        val db = Room.inMemoryDatabaseBuilder(app, PrepDatabase::class.java).build()
+        try {
+            val start = Clock.fixed(Instant.parse("2026-12-20T10:00:00Z"), ZoneId.of("UTC"))
+            val late = Clock.offset(start, java.time.Duration.ofMinutes(10))
+            val repo = TimerRepository(db, late, EventRepository(db.events(), late))
+            runBlocking {
+                TimerRepository(db, start, EventRepository(db.events(), start))
+                    .apply(TimerCommand.START, 0, TimerSetup(TimerMode.COUNTDOWN, 2))
+                repo.apply(TimerCommand.RECONCILE)
+            }
+            compose.runOnUiThread {
+                val activity = compose.activity
+                val provider = ViewModelProvider(activity, viewModelFactory {
+                    initializer { TimerViewModel(repo, app.container.timerPreferences, flowOf(LocalDate.now(late))) }
+                })
+                val timer = provider["fixture-timer", TimerViewModel::class.java]
+                activity.setContent { PrepBuddyTheme { TimerScreen(timer, null) } }
+            }
+            awaitText("Finished")
+            compose.onNodeWithText("02:00").assertExists()
+            compose.onNodeWithText("Session saved · 2 min of focus").assertExists()
+            compose.onNodeWithText("Today: 2 min").assertExists()
+            compose.onNodeWithText("Done").performScrollTo().performClick()
+            awaitText("Start")
+            compose.onNodeWithText("Finished").assertDoesNotExist()
+        } finally {
+            db.close()
         }
     }
 
@@ -115,7 +204,9 @@ class ShellTest {
                 })
                 val model = provider["fixture-study", StudyViewModel::class.java]
                 val tasks = provider["fixture-tasks", TaskViewModel::class.java]
-                activity.setContent { PrepBuddyTheme { PrepBuddyShell(model, tasks, provider[SettingsViewModel::class.java]) } }
+                activity.setContent { PrepBuddyTheme {
+                    PrepBuddyShell(model, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java])
+                } }
             }
             awaitText("1 / 133 done")
             compose.onNodeWithText("Revisions due").performScrollTo().performClick()
@@ -454,7 +545,9 @@ class ShellTest {
                     androidx.compose.ui.platform.LocalDensity provides
                         androidx.compose.ui.unit.Density(density.density, 1.6f),
                 ) {
-                    PrepBuddyTheme(dark.value) { PrepBuddyShell(study, tasks, provider[SettingsViewModel::class.java]) }
+                    PrepBuddyTheme(dark.value) {
+                        PrepBuddyShell(study, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java])
+                    }
                 }
             }
         }
@@ -510,6 +603,11 @@ class ShellTest {
             checkText("History")
             tab("Timer").performClick()
             checkText("Timer")
+            awaitText("Start")
+            compose.onNodeWithText("Start").performScrollTo()
+            checkText("Start")
+            compose.onNodeWithText("00:00").performScrollTo()
+            checkText("00:00")
             tab("Home").performClick()
         }
         org.junit.Assert.assertTrue(overflows.joinToString(), overflows.isEmpty())

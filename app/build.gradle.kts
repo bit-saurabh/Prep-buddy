@@ -62,8 +62,8 @@ android {
         applicationId = "com.prepbuddy.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.4.1"
+        versionCode = 9
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

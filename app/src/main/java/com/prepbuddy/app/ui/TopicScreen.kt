@@ -48,6 +48,7 @@ internal fun TopicScreen(
     markReading: (Long) -> Unit,
     schedules: Map<Long, Revision>?,
     enrol: (Long, Boolean) -> Unit,
+    study: () -> Unit,
     back: () -> Unit,
 ) {
     val topic = tree?.subjects?.firstNotNullOfOrNull { it.findTopic(id) }
@@ -92,6 +93,7 @@ internal fun TopicScreen(
         if (topic != null) {
             TopicBody(topic, load) {
                 if (topic.isLeaf) RevisionControl(today, schedules?.get(id), schedules != null) { enrol(id, it) }
+                FilledTonalButton(onClick = study) { Text("Study this topic") }
             }
             if (showStatus) {
                 StudyDialog(NodeDialog.Status(topic), { change ->
@@ -139,7 +141,7 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, 
                 )
             }
             if (notes.isEmpty()) item { Text("No study notes") }
-            item { revision() }
+            item { Column(verticalArrangement = Arrangement.spacedBy(Space.small)) { revision() } }
             itemsIndexed(notes) { index, block ->
                 when (block) {
                     is NoteBlock.Paragraph -> NoteText(block.text)

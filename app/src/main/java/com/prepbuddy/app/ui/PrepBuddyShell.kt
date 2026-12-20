@@ -1,27 +1,21 @@
 package com.prepbuddy.app.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.prepbuddy.app.R
 import com.prepbuddy.app.domain.TaskView
 
 private const val TopicRoute = "topic/{id}"
@@ -31,6 +25,7 @@ private const val DetailRoute = "subject/{id}"
 internal fun PrepBuddyShell(
     model: StudyViewModel, tasks: TaskViewModel,
     settings: SettingsViewModel,
+    timer: TimerViewModel,
 ) {
     val today by model.today.collectAsStateWithLifecycle()
     val schedules by model.schedules.collectAsStateWithLifecycle()
@@ -87,9 +82,19 @@ internal fun PrepBuddyShell(
             val id = requireNotNull(destination.arguments?.getString("id")).toLong()
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
                 Box(Modifier.padding(insets)) {
-                    today?.let { date -> TopicScreen(tree, id, date, model::notesFor, model::edit, model::markReading, schedules, model::enrol) {
-                        nav.popBackStack()
-                    } }
+                    today?.let { date ->
+                        TopicScreen(tree, id, date, model::notesFor, model::edit, model::markReading,
+                            schedules, model::enrol, study = {
+                                timer.assign(id)
+                                nav.popBackStack()
+                                if (nav.currentDestination?.route == DetailRoute) nav.popBackStack()
+                                nav.navigate(Tab.Timer.route) {
+                                    popUpTo(Tab.Home.route) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }, back = { nav.popBackStack() })
+                    }
                 }
             }
         }
@@ -134,7 +139,7 @@ internal fun PrepBuddyShell(
                                 }, open = openTopic)
                             }
                         }
-                        Tab.Timer -> TimerPlaceholder()
+                        Tab.Timer -> TimerScreen(timer, tree)
                     }
                 }
             }
@@ -184,31 +189,6 @@ private fun TabPage(
         Column(Modifier.padding(padding)) {
             if (route == Tab.Timer.route) Box(Modifier.padding(horizontal = Space.page)) { ScreenBar("Timer") }
             content()
-        }
-    }
-}
-
-@Composable
-private fun TimerPlaceholder() {
-    val colors = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(Space.section),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Space.medium),
-        ) {
-            Icon(
-                painterResource(Tab.Timer.icon),
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.background(colors.primaryContainer, MaterialTheme.shapes.extraLarge)
-                    .padding(Space.large).size(44.dp),
-            )
-            Text(
-                stringResource(R.string.placeholder),
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurfaceVariant,
-            )
         }
     }
 }
