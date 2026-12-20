@@ -36,7 +36,10 @@ internal data class SystemStatus(
 
 // Only known codes may cross the clipboard boundary. Never forward arbitrary database strings.
 private val eventCodes = setOf("ALARM_SCHEDULED", "ALARM_FIRED", "ALARM_SUPPRESSED", "TIMER_STARTED",
-    "TIMER_PAUSED", "TIMER_RESUMED", "TIMER_STOPPED", "RECONCILE", "WIDGET_REFRESH")
+    "TIMER_PAUSED", "TIMER_RESUMED", "TIMER_STOPPED", "TIMER_DISCARDED", "RECONCILE", "WIDGET_REFRESH")
+private val timerResult = Regex(
+    "(UNCHANGED|CORRECTED) (IDLE|RUNNING|PAUSED|FINISHED|WAITING_FOR_NEXT)( (FOCUS|SHORT_BREAK|LONG_BREAK) [1-9][0-9]{0,9})?",
+)
 private val kinds = setOf("STUDY", "TIMER", "REVISION", "NUDGE", "STREAK")
 private val reasons = setOf("DISABLED", "NO_DUE_ITEMS", "ALREADY_STUDIED", "PERMISSION_DENIED", "CHANNEL_BLOCKED")
 
@@ -51,7 +54,9 @@ internal fun diagnosticReport(version: String, build: Int, status: SystemStatus,
             append(event.type.takeIf { it in eventCodes } ?: "EVENT")
             event.kind?.takeIf { it in kinds }?.let { append(" · $it") }
             event.dueAt?.let { append(" · due ${Instant.ofEpochMilli(it)}") }
-            event.reason?.takeIf { it in reasons }?.let { append(" · $it") }
+            event.reason?.takeIf {
+                it in reasons || (event.type == "RECONCILE" && event.kind == "TIMER" && timerResult.matches(it))
+            }?.let { append(" · $it") }
             appendLine()
         }
     }.trimEnd()

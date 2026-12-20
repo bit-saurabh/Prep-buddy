@@ -17,10 +17,30 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.prepbuddy.app.ui.StudyViewModel
 import com.prepbuddy.app.ui.TaskViewModel
+import com.prepbuddy.app.ui.TimerViewModel
 import com.prepbuddy.app.ui.PrepBuddyShell
 import com.prepbuddy.app.ui.PrepBuddyTheme
 
 class MainActivity : ComponentActivity() {
+    private val timer by viewModels<TimerViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = (application as PrepBuddyApplication).container
+                TimerViewModel(app.timer, app.timerPreferences, app.clockChanges)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        timer.foreground()
+    }
+
+    override fun onPause() {
+        timer.background()
+        super.onPause()
+    }
+
     private val studyModel by viewModels<StudyViewModel> {
         viewModelFactory {
             initializer {

@@ -9,20 +9,21 @@ M4 one full gate, verify original signature, APK path and SHA-256. X300 update, 
 No clean, no long logs/polling, filtered tests per change, keep existing tests, stop on second same failure. End gate assembleDebug, testDebugUnitTest, assembleDebugAndroidTest, lintDebug (stop + record 5 min stall). No device tooling.
 Overwrite checkpoint before and after each milestone. Commit once immediately after targeted tests, WIP Mx if low. Log ~8 lines each in progress.md incl. Not verified. Never rewrite history.
 ## Milestones
-- M1 Pure timer and day splits — in progress · pending
-- M2 Room, defaults, events and ViewModel — not started · pending
+- M1 Pure timer and day splits — done · 034a32e
+- M2 Room, defaults, events and ViewModel — in progress · pending
 - M3 Timer tab and notes shortcut — not started · pending
 - M4 Gate, signature and handoff — not started · pending
 ## Now
-M1 · Pure timer and day splits
-- Implement pure transitions and interval output.
-- Split at local day boundaries.
-- Run fake-clock and day tests.
+M2 · Room, defaults, events and ViewModel
+- Map existing Room rows and preferences.
+- Serialize transitions and reconcile lifecycle.
+- Test persistence, totals and event privacy.
 ## Uncommitted work
-Yes — AGENTS.md and checkpoint.
+Yes — checkpoint update only.
 ## Next action
-Build and test the pure timer and local-day logic.
+Wire timer persistence, defaults, diagnostics and lifecycle reconciliation.
 ## Decisions
 - Explicit Phase 3 Part A scope supersedes the older phase cap. Previous phone results remain open.
+- Manual Pomodoro waits at the next phase. A target ends at the final focus boundary.
 ## Not verified yet
-M1 onward, instrumentation execution and all phone checks.
+M2 onward, instrumentation execution and all phone checks.

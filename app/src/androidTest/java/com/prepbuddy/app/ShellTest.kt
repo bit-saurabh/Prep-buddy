@@ -378,17 +378,17 @@ class ShellTest {
         compose.onNodeWithText("In progress  ·  0 / 1 done").assertExists()
     }
 
-    @Test fun diagnosticsCopiesEmptyReport() {
+    @Test fun diagnosticsCopiesStartupReconciliation() {
         awaitText("Overall progress")
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Diagnostics").performScrollTo().performClick()
-        awaitText("No events yet")
+        awaitText("UNCHANGED IDLE")
         compose.onNodeWithText("Copy").performClick()
         awaitText("Diagnostics copied")
         val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
         val copied = clipboard?.primaryClip?.getItemAt(0)?.text.toString()
         org.junit.Assert.assertTrue(copied.contains("Notification permission"))
-        org.junit.Assert.assertTrue(copied.endsWith("No events yet"))
+        org.junit.Assert.assertTrue(copied.contains("RECONCILE · TIMER · UNCHANGED IDLE"))
     }
 
     @Test fun themeSelectionSurvivesRecreation() {

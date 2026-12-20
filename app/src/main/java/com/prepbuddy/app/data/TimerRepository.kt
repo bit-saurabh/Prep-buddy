@@ -1,0 +1,147 @@
+package com.prepbuddy.app.data
+
+import androidx.room.withTransaction
+import com.prepbuddy.app.domain.*
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+internal data class TimerSnapshot(
+    val state: TimerState,
+    val groupMs: Long,
+    val saved: Boolean,
+    val closedTodayMs: Long,
+    val day: LocalDate,
+    val zone: ZoneId,
+) {
+    fun todayMs(now: Long): Long {
+        val open = state.openFocus(now) ?: return closedTodayMs
+        val start = maxOf(open.start, day.atStartOfDay(zone).toInstant().toEpochMilli())
+        return closedTodayMs + (splitByDay(start, open.end, zone)[day] ?: 0L)
+    }
+}
+
+internal enum class TimerCommand { START, PAUSE, RESUME, STOP, DISCARD, ACKNOWLEDGE, RECONCILE }
+
+internal class TimerRepository(
+    private val db: PrepDatabase,
+    private val clock: Clock,
+    private val events: EventRepository,
+    private val zone: () -> ZoneId = { clock.zone },
+    private val minimumMinutes: suspend () -> Int = { 1 },
+) {
+    private val dao = db.timer()
+    private val lock = Mutex()
+    private val current = MutableStateFlow<TimerSnapshot?>(null)
+    val snapshot = current.asStateFlow()
+    fun now() = clock.millis()
+
+    private suspend fun closeIntervals(change: TimerChange) {
+        if (change.closed.isEmpty()) return
+        val state = change.state
+        dao.insert(change.closed.map { span ->
+            SessionRow(
+                groupId = requireNotNull(state.groupId), startAt = span.start, endAt = span.end,
+                activeMs = span.end - span.start, mode = state.setup.mode.name, nodeId = state.setup.nodeId,
+                source = "TIMER", phase = span.phase?.name, cycle = span.cycle, saved = false,
+            )
+        })
+    }
+
+    private suspend fun read(state: TimerState, now: Long): TimerSnapshot {
+        val zone = zone()
+        val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val group = state.groupId?.let { dao.group(it) }.orEmpty()
+        val today = dao.overlapping(start, end, state.groupId).sumOf {
+            splitByDay(maxOf(it.startAt, start), minOf(it.endAt, end), zone)[day] ?: 0L
+        }
+        return TimerSnapshot(state, group.sumOf { it.activeMs }, group.any { it.saved }, today, day, zone)
+    }
+
+    // Serialize publication as well as the Room transaction. A stale button must never act on a new group.
+    suspend fun apply(
+        command: TimerCommand, generation: Long? = null, setup: TimerSetup? = null,
+    ): TimerSnapshot = lock.withLock {
+        val minimum = minimumMinutes() * MINUTE_MS
+        val log = mutableListOf<Pair<String, String?>>()
+        val result = db.withTransaction {
+            val now = now()
+            val row = dao.state()
+            val initial = row?.model() ?: TimerState()
+            val change = reconcile(initial, now)
+            closeIntervals(change)
+            var state = change.state
+            if (command == TimerCommand.RECONCILE || state != initial) {
+                val kind = if (state == initial) "UNCHANGED" else "CORRECTED"
+                val phase = state.phase?.let { " ${it.name} ${state.cycle}" }.orEmpty()
+                log += "RECONCILE" to "$kind ${state.status.name}$phase"
+            }
+            if (state.status == TimerStatus.FINISHED && initial.status != TimerStatus.FINISHED) {
+                val id = requireNotNull(state.groupId)
+                if (dao.group(id).sumOf { it.activeMs } >= minimum) dao.save(id)
+                log += "TIMER_STOPPED" to null
+            }
+            val status = state.status
+            val id = state.groupId
+            if (generation == state.generation) when (command) {
+                TimerCommand.START -> if (status == TimerStatus.IDLE) {
+                    state = state.start(requireNotNull(setup), UUID.randomUUID().toString(), now)
+                    log += "TIMER_STARTED" to null
+                }
+                TimerCommand.PAUSE -> if (status == TimerStatus.RUNNING) {
+                    val paused = state.pause(now)
+                    closeIntervals(paused)
+                    state = paused.state
+                    log += "TIMER_PAUSED" to null
+                }
+                TimerCommand.RESUME -> if (status == TimerStatus.PAUSED || status == TimerStatus.WAITING_FOR_NEXT) {
+                    state = state.resume(now)
+                    log += "TIMER_RESUMED" to null
+                }
+                TimerCommand.STOP -> if (id != null && status != TimerStatus.FINISHED) {
+                    // Freeze a short session at the tap. The owner can resume it or confirm discard.
+                    if (status == TimerStatus.RUNNING) {
+                        val paused = state.pause(now)
+                        closeIntervals(paused)
+                        state = paused.state
+                    }
+                    if (dao.group(id).sumOf { it.activeMs } >= minimum) {
+                        dao.save(id)
+                        state = state.finish(now).state
+                        log += "TIMER_STOPPED" to null
+                    } else if (status == TimerStatus.RUNNING) log += "TIMER_PAUSED" to null
+                }
+                TimerCommand.DISCARD -> if (id != null && dao.group(id).none { it.saved }) {
+                    dao.discard(id)
+                    state = state.reset()
+                    log += "TIMER_DISCARDED" to null
+                }
+                TimerCommand.ACKNOWLEDGE -> if (id != null && status == TimerStatus.FINISHED &&
+                    dao.group(id).any { it.saved }) state = state.reset()
+                TimerCommand.RECONCILE -> Unit
+            }
+            if (row == null || state != initial) dao.put(state.row())
+            read(state, now)
+        }
+        current.value = result
+        // Diagnostics must never roll back a committed session or keep the timer from starting.
+        for ((type, reason) in log) {
+            try {
+                events.record(type, alarmKind = "TIMER", reason = reason)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Best-effort, no private text in the fallback path.
+            }
+        }
+        result
+    }
+}

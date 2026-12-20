@@ -3,6 +3,16 @@ package com.prepbuddy.app.domain
 import kotlin.test.*
 
 class DiagnosticsTest {
+    @Test fun onlyStructuredTimerResultsReachClipboard() {
+        val report = diagnosticReport("0.5.0", 9, SystemStatus(), listOf(
+            DiagnosticEvent(1, 0, "RECONCILE", "TIMER", reason = "CORRECTED RUNNING SHORT_BREAK 3"),
+            DiagnosticEvent(2, 0, "RECONCILE", "TIMER", reason = "UNCHANGED IDLE private name"),
+            DiagnosticEvent(3, 0, "TIMER_DISCARDED", "TIMER"),
+        ))
+        assertTrue("CORRECTED RUNNING SHORT_BREAK 3" in report)
+        assertFalse("private" in report)
+        assertTrue("TIMER_DISCARDED" in report)
+    }
     @Test fun orderAndCapSurviveEqualTimesAndClockRollback() {
         val rows = (1L..202L).map { DiagnosticEvent(it, if (it == 202L) 0 else 1, "ALARM_FIRED") }
         val recent = recentEvents(rows)

@@ -273,3 +273,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Waiting represents the next unstarted phase. The target ends on focus. Only continuous focus intervals are emitted.
 - Not verified — persistence, UI, instrumentation execution and phone timing.
 - Commit `P3-A-M1: derive timer transitions and local day splits`.
+
+### P3-A-M2 · 2026-12-20 · complete locally
+- TimerDao, TimerRepository, TimerPreferences, TimerViewModel, PrepDatabase, AppContainer, MainActivity, LocalDays and Diagnostics. Room v1 unchanged.
+- Added TimerRepositoryTest and updated SettingsPersistenceTest, DiagnosticsTest and ShellTest for the new opening event.
+- Offline `.\gradlew.bat :app:testDebugUnitTest` filtered to TimerRepositoryTest, SettingsPersistenceTest, DiagnosticsTest and ShellTest.diagnosticsCopiesStartupReconciliation passed 12/12 in 3m 10s.
+- Simulated midnight, resume, cutoff, discard, late and repeated finishes, stale actions, focus-only Pomodoro and safe copied results. `git diff --exit-code dbd632a -- app/schemas` clean.
+- Apply the minimum to total focus across the group. Room retains short drafts until discard. Log separately after commit to protect session writes.
+- Not verified — physical process death, real clipboard and time changes, instrumentation execution and Timer tab.
+- Commit `P3-A-M2: persist timer groups and reconcile on resume`.
