@@ -80,7 +80,23 @@ internal class StudyViewModel(
         }
     }
 
+    private var pendingReading: kotlinx.coroutines.Job? = null
+
+    fun markReading(id: Long) {
+        pendingReading = viewModelScope.launch {
+            try {
+                val undo = study.markReading(id) ?: return@launch
+                _notice.value = Notice("Marked In progress") { study.undo(undo) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _notice.value = Notice("Couldn’t update progress. Please try again.")
+            }
+        }
+    }
+
     fun edit(change: StudyEdit) {
+        pendingReading?.cancel()
         _notice.value = null
         viewModelScope.launch {
             try {

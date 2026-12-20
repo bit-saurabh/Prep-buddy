@@ -227,3 +227,13 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - A saved topic ID follows a rename. Home resolves it against the current tree.
 - Turning auto-enrol off keeps existing reviews and manual enrolment available.
 - Event IDs keep insertion order when the clock changes. The clipboard report excludes free-form details.
+
+## Phase 2 · Close-out fixes
+
+### P2-10 · 2026-12-20 · complete locally
+- Step 0 at c21160c · git status clean. Incremental offline :app:assembleDebug :app:testDebugUnitTest succeeded, 62/62 and no skips. No new owner evidence.
+- TopicVisit, TopicScreen, PrepBuddyShell, StudyViewModel, StudyRepository, TopicVisitTest, DatabaseTest and ShellTest. One RESUMED interval of 10 seconds, reset on pause. A manual choice or automatic mark consumes the visit, including after Undo.
+- Offline :app:testDebugUnitTest filtered to TopicVisitTest, automaticReading*, readingMarks* and customTopic* passed 6/7 initially. Reading snackbar timed out with Compose time and Android uptime advancing independently.
+- Used one lifecycle-bound coroutine delay. TopicVisitTest and readingMarks* rerun passed 5/5. Covered threshold, interruption, leaf status, manual suppression, Undo, custom leaf, exact row restoration and no revision writes.
+- Not verified — physical elapsed time, X300 background transitions, instrumentation execution. Combined gate at P2-12.
+- Commit `P2-10: mark visible unstarted leaves in progress with Undo`.

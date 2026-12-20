@@ -250,6 +250,23 @@ class ShellTest {
         compose.onNodeWithTag("topic-status").assertIsDisplayed()
     }
 
+    @Test fun readingMarksOnceAndUndoKeepsTheTopicUnstarted() {
+        awaitText("Overall progress")
+        tab("Subjects").performClick()
+        reveal("DSA patterns")
+        compose.onNodeWithText("DSA patterns").performClick()
+        read("Arrays")
+        compose.mainClock.advanceTimeBy(10_100)
+        awaitText("Marked In progress")
+        awaitText("In progress")
+        compose.onNodeWithTag("topic-status").assertTextEquals("In progress")
+        compose.onNodeWithText("Undo").performClick()
+        awaitText("Not started")
+        compose.mainClock.advanceTimeBy(11_000)
+        compose.onNodeWithTag("topic-status").assertTextEquals("Not started")
+        compose.onNodeWithText("Marked In progress").assertDoesNotExist()
+    }
+
     @Test
     fun customTopicWithoutNotesCanStillBeCompleted() {
         awaitText("8 subjects · 133 topics")

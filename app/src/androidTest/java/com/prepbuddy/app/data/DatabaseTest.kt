@@ -50,6 +50,23 @@ class DatabaseTest {
         assertEquals(2, dao.snapshot().size)
     }
 
+    @Test fun automaticReadingIsGuardedAndUndoLeavesNoRevision() = runBlocking {
+        val repo = StudyRepository(db, clock)
+        val parent = db.study().insert(NodeRow(title = "Subject", position = 0))
+        val child = db.study().insert(NodeRow(parentId = parent, title = "Custom", position = 0))
+        val before = db.study().snapshot()
+        assertNull(repo.markReading(parent))
+        val undo = requireNotNull(repo.markReading(child))
+        assertEquals(StudyStatus.IN_PROGRESS, repo.tree.first().overall.status)
+        assertNull(repo.markReading(child))
+        assertNull(db.revisions().get(child))
+        repo.undo(undo)
+        assertEquals(before, db.study().snapshot())
+        db.study().saveLeaves(listOf(LeafRow(child, StudyStatus.DONE, 2, 1)))
+        assertNull(repo.markReading(child))
+        assertTrue(db.revisions().logs().isEmpty())
+    }
+
     @Test fun failureRollsBackMarkerAndRows() = runBlocking {
         val dao = db.study()
         val result = runCatching {

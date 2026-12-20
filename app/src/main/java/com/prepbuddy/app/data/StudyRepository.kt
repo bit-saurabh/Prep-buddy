@@ -4,6 +4,8 @@ import androidx.room.withTransaction
 import com.prepbuddy.app.domain.LeafState
 import com.prepbuddy.app.domain.Enrolment
 import com.prepbuddy.app.domain.StudyEdit
+import com.prepbuddy.app.domain.StudyStatus
+import com.prepbuddy.app.domain.activeLeaves
 import com.prepbuddy.app.domain.StudyNode
 import com.prepbuddy.app.domain.StudyRecord
 import com.prepbuddy.app.domain.StudyTree
@@ -42,6 +44,17 @@ internal class StudyRepository(
         internal val expected: Map<Long, StudyRecord>,
         internal val additions: List<Enrolment>,
     )
+
+    // Recheck inside the write transaction in case another edit won the race with the timer.
+    suspend fun markReading(id: Long): Undo? = db.withTransaction {
+        val rows = dao.snapshot().map { it.toRecord() }
+        val leaf = activeLeaves(rows).find { it.node.id == id } ?: return@withTransaction null
+        val state = leaf.state ?: LeafState()
+        if (state.status != StudyStatus.NOT_STARTED) return@withTransaction null
+        val marked = leaf.copy(state = state.copy(status = StudyStatus.IN_PROGRESS))
+        dao.writeChanges(listOf(leaf), listOf(marked))
+        Undo(listOf(leaf), mapOf(id to marked), emptyList())
+    }
 
     suspend fun edit(edit: StudyEdit): Undo? = db.withTransaction {
         val before = dao.snapshot().map { it.toRecord() }

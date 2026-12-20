@@ -87,7 +87,7 @@ internal fun PrepBuddyShell(
             val id = requireNotNull(destination.arguments?.getString("id")).toLong()
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
                 Box(Modifier.padding(insets)) {
-                    today?.let { date -> TopicScreen(tree, id, date, model::notesFor, model::edit, schedules, model::enrol) {
+                    today?.let { date -> TopicScreen(tree, id, date, model::notesFor, model::edit, model::markReading, schedules, model::enrol) {
                         nav.popBackStack()
                     } }
                 }

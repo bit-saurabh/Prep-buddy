@@ -24,6 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.prepbuddy.app.R
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.launch
+import com.prepbuddy.app.domain.TopicVisit
+import kotlinx.coroutines.delay
 import com.prepbuddy.app.domain.NoteBlock
 import com.prepbuddy.app.domain.Revision
 import com.prepbuddy.app.domain.StudyEdit
@@ -41,12 +45,29 @@ internal fun TopicScreen(
     today: java.time.LocalDate,
     load: suspend (String?) -> List<NoteBlock>,
     edit: (StudyEdit) -> Unit,
+    markReading: (Long) -> Unit,
     schedules: Map<Long, Revision>?,
     enrol: (Long, Boolean) -> Unit,
     back: () -> Unit,
 ) {
     val topic = tree?.subjects?.firstNotNullOfOrNull { it.findTopic(id) }
     var showStatus by rememberSaveable(id) { mutableStateOf(false) }
+    var visit by rememberSaveable(id) { mutableStateOf(TopicVisit.WAITING) }
+    val scope = rememberCoroutineScope()
+    val wait = topic?.let { visit.remainingMillis(it.isLeaf, it.progress.status) }
+    if (wait != null) {
+        // Cancel even during the exit animation, before Navigation disposes this entry.
+        LifecycleResumeEffect(id, wait) {
+            val timer = scope.launch {
+                delay(wait)
+                if (visit == TopicVisit.WAITING) {
+                    visit = TopicVisit.AUTO_MARKED
+                    markReading(id)
+                }
+            }
+            onPauseOrDispose { timer.cancel() }
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Space.medium, vertical = Space.small),
@@ -73,7 +94,10 @@ internal fun TopicScreen(
                 if (topic.isLeaf) RevisionControl(today, schedules?.get(id), schedules != null) { enrol(id, it) }
             }
             if (showStatus) {
-                StudyDialog(NodeDialog.Status(topic), edit) { showStatus = false }
+                StudyDialog(NodeDialog.Status(topic), { change ->
+                    visit = TopicVisit.MANUAL
+                    edit(change)
+                }) { showStatus = false }
             }
         } else {
             Text(if (tree == null) "Loading…" else "Topic unavailable", Modifier.padding(Space.large))
