@@ -13,6 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -289,5 +290,25 @@ class ShellTest {
         assertSummary(1, 28)
         reveal("Strings")
         compose.onNodeWithText("In progress  ·  0 / 1 done").assertExists()
+    }
+
+    @Test fun themeSelectionSurvivesRecreation() {
+        awaitText("8 subjects · 133 topics")
+        compose.onNodeWithText("Settings").performClick()
+        val repository = ThemeRepository(compose.activity.application)
+        val original = runBlocking { repository.choice.first() }
+        try {
+            for (choice in listOf(ThemeChoice.DARK, ThemeChoice.LIGHT, ThemeChoice.SYSTEM)) {
+                compose.onNodeWithText(choice.caption).performScrollTo().performClick()
+                compose.waitUntil(30_000) {
+                    compose.onAllNodes(hasText(choice.caption) and isSelected()).fetchSemanticsNodes().isNotEmpty()
+                }
+                org.junit.Assert.assertEquals(choice, runBlocking { repository.choice.first() })
+                compose.activityRule.scenario.recreate()
+                compose.onNodeWithText(choice.caption).performScrollTo().assertIsSelected()
+            }
+        } finally {
+            runBlocking { repository.set(original) }
+        }
     }
 }

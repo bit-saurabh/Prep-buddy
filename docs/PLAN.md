@@ -152,3 +152,9 @@ The X300 has no developer options. This PC lacks an emulator hypervisor. Use onl
 The shell uses one light color scheme and an adaptive book icon. Theme selection stays in P2-07. The manifest disables automatic backup and excludes app data from system transfer to keep owner-controlled SAF exports as the planned transfer path.
 
 The Compose test rule uses Espresso for UI synchronization. Pin Espresso 3.7.0 for tests because transitive 3.5.0 failed on InputManager during the JVM launch check. P2-01 makes Robolectric a test-only dependency and includes the AndroidJUnit4 sources in JVM tests. This exercises Room, Android assets and the shell without maintaining duplicate test logic. The same sources compile into the Android test APK for later hardware use. The JVM suite uses Robolectric native graphics so scrolling tests measure actual text widths and line heights. The Room plugin exports schemas and KSP generates database implementations. Lifecycle Compose provides lifecycle-aware state collection and the ViewModel host.
+
+## UI system
+
+P2-07a defines both complete Material palettes, type scale, shapes and Space in ui/Theme.kt. Use surface for cards, background for pages, primary for actions, secondaryContainer for selection and inverseSurface for snackbars. Pair each fill with its on-colour. Use labelled priority ink and never rely on colour alone. Timer, stats, heatmap and rings should reuse these roles with readable values and accessible summaries. Allow wrapping and scrolling at system font scale and keep targets at least 48 dp.
+
+Preferences DataStore persists the single theme choice asynchronously through the application container and ThemeViewModel. System follows the phone and an explicit choice also sets system bar icon contrast. No Room preference table, schema change or separate theme library is needed.

@@ -13,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -25,7 +24,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.prepbuddy.app.R
 import com.prepbuddy.app.domain.NoteBlock
 import com.prepbuddy.app.domain.Revision
@@ -168,7 +166,7 @@ private fun NoteText(source: String, compact: Boolean = false) {
     Text(
         content,
         style = if (compact) MaterialTheme.typography.bodyMedium
-        else MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp),
+        else readingStyle,
     )
 }
 
@@ -176,21 +174,21 @@ private fun NoteText(source: String, compact: Boolean = false) {
 private fun CodeBlock(block: NoteBlock.Code, index: Int) {
     Surface(
         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF142F29), contentColor = Color(0xFFF4FBF8),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column {
             if (block.language.isNotEmpty()) {
                 Text(
                     block.language.uppercase(), Modifier.padding(start = 16.dp, top = 14.dp),
-                    style = MaterialTheme.typography.labelMedium, color = Color(0xFFABE5CC),
-                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
                 )
             }
             Text(
                 block.text,
                 Modifier.fillMaxWidth().testTag("code-$index")
                     .horizontalScroll(rememberScrollState()).padding(16.dp),
-                fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 21.sp,
+                style = codeStyle,
                 softWrap = false,
             )
         }

@@ -1,9 +1,14 @@
 package com.prepbuddy.app
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.prepbuddy.app.data.ThemeChoice
+import com.prepbuddy.app.ui.ThemeViewModel
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -30,12 +35,32 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val themes by viewModels<ThemeViewModel> {
+        viewModelFactory {
+            initializer { ThemeViewModel((application as PrepBuddyApplication).container.themes) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val lightBar = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = lightBar, navigationBarStyle = lightBar)
+        enableEdgeToEdge()
         setContent {
-            PrepBuddyTheme { PrepBuddyShell(studyModel, tasks) }
+            val choice by themes.choice.collectAsStateWithLifecycle()
+            val failed by themes.failed.collectAsStateWithLifecycle()
+            val dark = when (choice) {
+                ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+                ThemeChoice.LIGHT -> false
+                ThemeChoice.DARK -> true
+            }
+            LaunchedEffect(dark) {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+            PrepBuddyTheme(dark) {
+                PrepBuddyShell(studyModel, tasks, choice, failed, themes::select)
+            }
         }
     }
 }

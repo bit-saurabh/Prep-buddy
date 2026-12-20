@@ -282,3 +282,20 @@ Did Update preserve the existing X300 counts and did the reading, status, scroll
 
 ### Open questions
 Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Please report failures or skipped steps and any installer text or unexpected screens.
+
+## Phase 2: Part B2a  [status: in progress]
+### Review of Part B1
+- Date: 2026-12-20. Reviewed ac36c87, instruction.md through §15, AGENTS.md, PLAN, TASKS, SETUP and progress.md. The owner requests exactly three UI commits. Use P2-07a/b/c to keep Home and Diagnostics at P2-08/09.
+- Owner evidence: Five X300 screenshots show 0.3.0, 8 subjects, 3/134 completed, the linked upcoming daily task, filters, picker and checklists. Owner reports functionality working and requests polish. The current count can include custom topics. No evidence of a major fault. No blanket pass for the B1 installation, rollover, force-stop, bulk undo or revision checklist.
+- Verified: `java -version` 22.0.2 and `.\gradlew.bat --version` 9.9.4. `.\gradlew.bat --offline --max-workers=2 --continue clean :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` built both APKs and produced 45/45 passing JVM results in XML (19 simulated, 26 plain, zero skipped). Lint result recorded below. Android instrumentation execution unavailable.
+- Commit: included with P2-07a.
+
+- B1 lint follow-up: the combined command exited 1 after the APKs and tests finished. Repeated `jcmd 19036 Thread.print` samples showed BidirectionalTextDetector walking the unit sources without a report. Stopped only that verified stalled daemon with `Stop-Process -Id 19036`. Gradle reported “Gradle build daemon disappeared unexpectedly”. Retry the unchanged checks in the final pass.
+
+### P2-07a: Theme and design system [status: complete locally]
+- Date: 2026-12-20
+- Files: Theme.kt, ThemeRepository, ThemeViewModel, MainActivity, PrepBuddyApplication, PrepBuddyShell, SeedSettings, StudyScreen, TopicScreen, Gradle catalog and app build, ThemeTest, ShellTest, PLAN and TASKS.
+- Verified: `.\gradlew.bat --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest` succeeded with both APKs. XML reports 47/47 JVM passes, zero skips, including 20 Robolectric tests. Contrast checks cover foregrounds, dark and light surfaces, priorities, selection and snackbars at 4.5:1. The Settings simulation selected Dark, Light and System, checked DataStore after each and recreated the Activity. `git diff --exit-code -- app/schemas` clean.
+- Decisions: DataStore Preferences 1.2.1 saves only the theme. System is the default. Included explicit fixed roles and status bar contrast. No study data or rule change. Version bump reserved for the single 0.3.1 delivery.
+- Unverified: Android instrumentation execution, X300 system bars, cold relaunch, OS switching, physical contrast and rotation. Lint rerun pending.
+- Commit: P2-07a: define accessible light and dark themes and persist the selection

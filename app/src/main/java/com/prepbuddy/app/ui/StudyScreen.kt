@@ -11,7 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import com.prepbuddy.app.domain.Priority
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
@@ -40,11 +40,11 @@ internal fun ProgressSummary(title: String, progress: Progress, caption: String)
     Surface(shape = RoundedCornerShape(24.dp), color = colors.primary, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(caption, color = colors.primaryContainer, style = MaterialTheme.typography.bodyMedium)
+            Text(caption, color = colors.onPrimary, style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(
                 progress = { progress.fraction },
                 modifier = Modifier.fillMaxWidth().height(8.dp).testTag("summary-progress"),
-                color = colors.secondaryContainer,
+                color = colors.onPrimary,
                 trackColor = colors.onPrimary.copy(alpha = 0.2f),
                 drawStopIndicator = {},
             )
@@ -162,7 +162,7 @@ private fun TopicRow(
     val status = progress.status
     val tint = when (status) {
         StudyStatus.DONE -> colors.primary
-        StudyStatus.IN_PROGRESS -> Color(0xFF865108)
+        StudyStatus.IN_PROGRESS -> colors.priorityInk(Priority.MEDIUM)
         StudyStatus.NOT_STARTED -> colors.onSurfaceVariant
     }
     var expanded by remember { mutableStateOf(false) }

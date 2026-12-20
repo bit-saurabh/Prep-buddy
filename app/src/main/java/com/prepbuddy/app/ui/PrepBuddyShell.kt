@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.prepbuddy.app.BuildConfig
+import com.prepbuddy.app.data.ThemeChoice
 import com.prepbuddy.app.R
 import com.prepbuddy.app.domain.StudyTree
 
@@ -31,7 +32,11 @@ private const val TopicRoute = "topic/{id}"
 private const val DetailRoute = "subject/{id}"
 
 @Composable
-internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
+internal fun PrepBuddyShell(
+    model: StudyViewModel, tasks: TaskViewModel,
+    choice: ThemeChoice = ThemeChoice.SYSTEM, failed: Boolean = false,
+    select: (ThemeChoice) -> Unit = {},
+) {
     val today by model.today.collectAsStateWithLifecycle()
     val schedules by model.schedules.collectAsStateWithLifecycle()
     val taskNotice by tasks.notice.collectAsStateWithLifecycle()
@@ -57,7 +62,7 @@ internal fun PrepBuddyShell(model: StudyViewModel, tasks: TaskViewModel) {
     NavHost(navController = nav, startDestination = Tab.Home.route) {
         composable("settings") {
             TabPage(nav, "settings", snackbar) {
-                SeedSettings(sync, { model.sync() }, { nav.popBackStack() })
+                SeedSettings(sync, { model.sync() }, { nav.popBackStack() }, choice, failed, select)
             }
         }
         composable(DetailRoute) { destination ->

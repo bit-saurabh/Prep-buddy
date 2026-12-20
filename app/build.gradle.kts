@@ -103,6 +103,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation(libs.room.runtime)
+    implementation(libs.datastore)
     ksp(libs.room.compiler)
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
