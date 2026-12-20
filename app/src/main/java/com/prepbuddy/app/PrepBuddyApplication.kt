@@ -6,6 +6,7 @@ import androidx.room.Room
 import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.data.TimerPreferences
 import com.prepbuddy.app.data.TimerRepository
+import com.prepbuddy.app.data.SessionRepository
 import com.prepbuddy.app.data.SettingsRepository
 import com.prepbuddy.app.data.PrepDatabase
 import com.prepbuddy.app.data.StudyRepository
@@ -36,6 +37,7 @@ internal class AppContainer(application: Application) {
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
+    val sessions = SessionRepository(database, clock, ZoneId::systemDefault)
     val timerPreferences = TimerPreferences(application.preferences)
     val timer = TimerRepository(database, clock, events, ZoneId::systemDefault) {
         timerPreferences.defaults.first().minimumMinutes

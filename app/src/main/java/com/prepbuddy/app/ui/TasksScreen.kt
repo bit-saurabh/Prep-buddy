@@ -71,11 +71,16 @@ private fun PriorityMenu(priority: Priority?, choose: (Priority?) -> Unit) {
 
 @Composable
 internal fun TaskPanes(checklists: Boolean, choose: (Boolean) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = if (checklists) 1 else 0,
+    PaneSwitch("Tasks", "Checklists", checklists, choose)
+}
+
+@Composable
+internal fun PaneSwitch(first: String, second: String, showSecond: Boolean, choose: (Boolean) -> Unit) {
+    PrimaryTabRow(selectedTabIndex = if (showSecond) 1 else 0,
         containerColor = MaterialTheme.colorScheme.background) {
-        listOf("Tasks", "Checklists").forEachIndexed { index, title ->
+        listOf(first, second).forEachIndexed { index, title ->
             androidx.compose.material3.Tab(
-                selected = checklists == (index == 1), onClick = { choose(index == 1) },
+                selected = showSecond == (index == 1), onClick = { choose(index == 1) },
                 modifier = Modifier.heightIn(min = Space.touch).testTag("pane-$title"),
             ) {
                 Text(title, Modifier.padding(vertical = Space.small), style = MaterialTheme.typography.titleSmall)

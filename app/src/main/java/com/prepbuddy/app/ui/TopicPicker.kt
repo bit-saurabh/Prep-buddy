@@ -16,7 +16,8 @@ private fun Topic.descendants(): List<Topic> = children.flatMap { listOf(it) + i
 @Composable
 internal fun TopicPicker(
     subjects: List<Topic>, current: Long?, close: () -> Unit,
-    recent: Map<Long, String>? = null, choose: (Long?) -> Unit,
+    recent: Map<Long, String>? = null, subjectsOnly: Boolean = false,
+    unassignedSelected: Boolean = false, choose: (Long?) -> Unit,
 ) {
     var subjectId by rememberSaveable {
         mutableStateOf(subjects.find { root ->
@@ -36,6 +37,14 @@ internal fun TopicPicker(
                 .padding(horizontal = Space.large, vertical = Space.medium),
             verticalArrangement = Arrangement.spacedBy(Space.small),
         ) {
+            if (subjectsOnly) {
+                ScreenBar("Filter by subject", back = close)
+                PickerRow("Unassigned", unassignedSelected) { choose(null) }
+                subjects.forEach { root ->
+                    PickerRow(root.node.displayTitle, root.node.id == current) { choose(root.node.id) }
+                }
+                return@Column
+            }
             ScreenBar("Link a topic", back = close)
             if (recent != null) {
                 PickerRow("Unassigned", current == null) { choose(null) }

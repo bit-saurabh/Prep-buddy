@@ -18,10 +18,20 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.prepbuddy.app.ui.StudyViewModel
 import com.prepbuddy.app.ui.TaskViewModel
 import com.prepbuddy.app.ui.TimerViewModel
+import com.prepbuddy.app.ui.SessionViewModel
 import com.prepbuddy.app.ui.PrepBuddyShell
 import com.prepbuddy.app.ui.PrepBuddyTheme
 
 class MainActivity : ComponentActivity() {
+    private val sessions by viewModels<SessionViewModel> {
+        viewModelFactory {
+            initializer {
+                val app = (application as PrepBuddyApplication).container
+                SessionViewModel(app.sessions, app.clockChanges)
+            }
+        }
+    }
+
     private val timer by viewModels<TimerViewModel> {
         viewModelFactory {
             initializer {
@@ -82,7 +92,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             PrepBuddyTheme(dark) {
-                PrepBuddyShell(studyModel, tasks, settings, timer)
+                PrepBuddyShell(studyModel, tasks, settings, timer, sessions)
             }
         }
     }

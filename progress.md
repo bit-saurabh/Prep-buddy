@@ -311,3 +311,11 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Reused splitByDay. Pages load whole saved groups, then clip per-day totals. Today also counts current draft intervals and live focus once.
 - Not verified — history UI, manual writes, instrumentation execution and real X300 totals.
 - Commit `P3-B-M1: aggregate focus intervals by day and subject`.
+
+### P3-B-M2 · 2026-12-21 · complete locally
+- MainActivity, AppContainer, PrepBuddyShell, TasksScreen, TopicPicker, SessionViewModel, SessionHistoryScreen, ShellTest and SessionPresentationTest.
+- Offline `.\gradlew.bat :app:testDebugUnitTest` filtered to SessionPresentationTest and ShellTest historyShows*, opensHome*, bothPalettes*, studyThisTopic*, hiddenTask* and tasksAnd* passed 7/7 in 2m 14s.
+- Simulated one 10 min entry across a 15 min paused group, interval details, empty history, notes shortcut back to Timer and both palettes at 160%. Checked midnight and day labels.
+- Shared Tasks pane controls and floating list geometry. Subject filtering uses the topic picker in subject-only mode. Load earlier widens the range by 30 local dates.
+- Not verified — phone scrolling, physical filter taps, instrumentation execution and the M3 editor and actions.
+- Commit `P3-B-M2: show paged session history and interval details`.

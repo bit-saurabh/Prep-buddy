@@ -26,6 +26,7 @@ internal fun PrepBuddyShell(
     model: StudyViewModel, tasks: TaskViewModel,
     settings: SettingsViewModel,
     timer: TimerViewModel,
+    sessions: SessionViewModel,
 ) {
     val today by model.today.collectAsStateWithLifecycle()
     val schedules by model.schedules.collectAsStateWithLifecycle()
@@ -86,6 +87,7 @@ internal fun PrepBuddyShell(
                         TopicScreen(tree, id, date, model::notesFor, model::edit, model::markReading,
                             schedules, model::enrol, study = {
                                 timer.assign(id)
+                                sessions.showHistory(false)
                                 nav.popBackStack()
                                 if (nav.currentDestination?.route == DetailRoute) nav.popBackStack()
                                 nav.navigate(Tab.Timer.route) {
@@ -139,7 +141,7 @@ internal fun PrepBuddyShell(
                                 }, open = openTopic)
                             }
                         }
-                        Tab.Timer -> TimerScreen(timer, tree)
+                        Tab.Timer -> TimerTab(timer, sessions, tree)
                     }
                 }
             }
@@ -187,7 +189,6 @@ private fun TabPage(
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            if (route == Tab.Timer.route) Box(Modifier.padding(horizontal = Space.page)) { ScreenBar("Timer") }
             content()
         }
     }

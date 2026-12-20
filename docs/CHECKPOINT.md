@@ -9,20 +9,21 @@ Handoff single full gate, verify signed debug APK path and SHA-256. X300 Update,
 No clean, no long logs/polling, filtered tests per change, keep existing tests and update labels, small UI smoke tests, stop on second same failure. Gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop + record 5 min lint stall. Retry only failures then gate once more. APK file copy only. No device tooling.
 Overwrite checkpoint before and after each milestone, <50 lines. Commit once immediately after tests (WIP Mx if low). Record hash and next action. Log ~8 lines each in progress.md incl. Not verified. No rewrites.
 ## Milestones
-- M1 Aggregation and Timer Today — in progress · pending
-- M2 History tab and details — not started · pending
+- M1 Aggregation and Timer Today — done · 2b382bd
+- M2 History tab and details — in progress · pending
 - M3 Manual sessions, edit, delete and Undo — not started · pending
 - M4 Handoff — not started · pending
 ## Now
-M1 · Aggregation and Timer Today
-- Extend existing day splits and group intervals.
-- Add Room reads and share totals with Timer.
-- Test boundaries, filtering and volume.
+M2 · History tab and details
+- Wire history to the Timer tab.
+- Build daily pages, filters and details.
+- Run targeted UI and date tests.
 ## Uncommitted work
-Yes — Part A review and checkpoint.
+Yes — checkpoint update only.
 ## Next action
-Implement shared session summaries and use them in Today.
+Build History using the shared pane switch and topic picker.
 ## Decisions
 - Explicit Part B authorization supersedes the old part cap. Part A phone results remain open.
+- History clips each day but retains the complete group for details and edits. Today also counts live and draft focus.
 ## Not verified yet
-M1 onward, instrumentation execution and all phone checks.
+M2 onward, instrumentation execution and all phone checks.

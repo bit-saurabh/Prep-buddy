@@ -83,7 +83,8 @@ class ShellTest {
                 "Tasks" -> hasText("Tasks · ", substring = true)
                 else -> hasText(name)
             }
-            compose.onNode(heading and !hasClickAction()).assertIsDisplayed()
+            if (name == "Timer") compose.onNodeWithTag("pane-Timer").assertIsSelected().assertIsDisplayed()
+            else compose.onNode(heading and !hasClickAction()).assertIsDisplayed()
             if (name == "Subjects") awaitText("8 subjects · 133 topics")
             else if (name == "Tasks") awaitText("+ Task")
             else if (name == "Revise") {
@@ -101,6 +102,9 @@ class ShellTest {
 
     @Test fun studyThisTopicPreselectsWithoutStarting() {
         awaitText("8 subjects · 133 topics")
+        tab("Timer").performClick()
+        compose.onNodeWithTag("pane-History").performClick()
+        awaitText("No sessions yet")
         tab("Subjects").performClick()
         reveal("DSA patterns")
         compose.onNodeWithText("DSA patterns").performClick()
@@ -109,8 +113,42 @@ class ShellTest {
         compose.onNodeWithText("Study this topic").performClick()
         awaitText("Start")
         tab("Timer").assertIsSelected()
+        compose.onNodeWithTag("pane-Timer").assertIsSelected()
         compose.onNodeWithText("DSA patterns › Arrays").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Pause").assertDoesNotExist()
+    }
+
+    @Test fun historyShowsPausedGroupAsOneEntryAndOpensAllIntervals() {
+        awaitText("8 subjects · 133 topics")
+        val app = compose.activity.application
+        val db = Room.inMemoryDatabaseBuilder(app, PrepDatabase::class.java).build()
+        try {
+            val clock = Clock.fixed(Instant.parse("2026-12-20T12:00:00Z"), ZoneId.of("UTC"))
+            val repo = SessionRepository(db, clock)
+            val start = clock.millis() - 20 * 60_000
+            val row = SessionRow(groupId = "paused", startAt = start, endAt = start + 300_000,
+                activeMs = 300_000, mode = "STOPWATCH", source = "TIMER", saved = true)
+            runBlocking {
+                db.timer().insert(listOf(row, row.copy(startAt = start + 600_000, endAt = start + 900_000)))
+            }
+            compose.runOnUiThread {
+                val activity = compose.activity
+                val provider = ViewModelProvider(activity, viewModelFactory {
+                    initializer { SessionViewModel(repo, flowOf(LocalDate.now(clock))) }
+                })
+                val sessions = provider["fixture-sessions", SessionViewModel::class.java]
+                activity.setContent { PrepBuddyTheme { SessionHistoryScreen(sessions, null) } }
+            }
+            awaitText("Today · 10 min")
+            compose.onNodeWithText("11:40 – 11:55").assertExists()
+            compose.onNodeWithText("10 min · Timer").performClick()
+            awaitText("Session details")
+            compose.onNodeWithText("Timer · 10 min active").assertExists()
+            compose.onNodeWithText("Focus intervals").assertExists()
+            compose.onNodeWithText("Close").performClick()
+        } finally {
+            db.close()
+        }
     }
 
     @Test fun openStopwatchKeepsRedrawingAcrossMidnight() {
@@ -205,7 +243,8 @@ class ShellTest {
                 val model = provider["fixture-study", StudyViewModel::class.java]
                 val tasks = provider["fixture-tasks", TaskViewModel::class.java]
                 activity.setContent { PrepBuddyTheme {
-                    PrepBuddyShell(model, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java])
+                    PrepBuddyShell(model, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java],
+                        provider[SessionViewModel::class.java])
                 } }
             }
             awaitText("1 / 133 done")
@@ -546,7 +585,8 @@ class ShellTest {
                         androidx.compose.ui.unit.Density(density.density, 1.6f),
                 ) {
                     PrepBuddyTheme(dark.value) {
-                        PrepBuddyShell(study, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java])
+                        PrepBuddyShell(study, tasks, provider[SettingsViewModel::class.java], provider[TimerViewModel::class.java],
+                            provider[SessionViewModel::class.java])
                     }
                 }
             }
