@@ -207,3 +207,32 @@ The Phase 1 review (2388b4c), Room (2f90a96), seed import (c9664d9) and P2-03 ar
 
 ### Open questions
 Did the X300 update, reopen and retain both topic statuses after Re-sync? Please record any skipped steps or unexpected counts. No further work has started.
+
+## Phase 2: Part A+  [status: awaiting owner device check]
+### P2-04: Study content reader
+- Date: 2026-12-20
+- Review of Part A: Read instruction.md including the amendments, AGENTS.md, docs/PLAN.md, docs/TASKS.md and the previous log. Before changing the app, `.\gradlew.bat --offline clean :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest` passed 87 build tasks and 20/20 JVM tests on 0.2.0. No prior physical phone result was assumed.
+- Material audit: Before choosing a renderer, read all of 01–08 in `"study material/"` as UTF-8 and scanned lines outside fences. Found 8 H1s and 133 H2s, no deeper headings, bold labels, inline code, hard line breaks, 133 interview tables, 28 practice tables, 121 Python fences, 7 JavaScript fences and 5 blockquotes. Links occur in file preambles only. No Markdown lists, italics or images in these modules. React hooks is longest by normalized character count and Union-find by lines.
+- What changed (key files): Owner-approved reader scope recorded in instruction.md sections 6, 13 and 15.4, AGENTS.md, PLAN and TASKS. Moved later Phase 2 task IDs forward by one. SeedParser now shares one fence-aware section scan and key generator between import and reading. SeedRepository indexes the packaged notes in memory off the UI thread. domain/Notes.kt handles paragraphs, tables, code, quotations, deeper headings and simple list markers. TopicScreen.kt uses a Compose lazy column, horizontally scrollable tables and unwrapped monospace code. The existing status dialog and progress writes are reused. Keyless topics show “No study notes”. No new dependency, network access, database fields or migrations.
+- Verified (command and result): `.\gradlew.bat --offline :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug --continue` succeeded. All 28 JVM tests passed with zero skips. The Android instrumentation APK compiled. Lint reported 0 errors and one existing AndroidX lifecycle registry warning, skipping UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage.
+- Verified (domain): 17 plain JVM tests passed. TopicNotesTest (4) checked same and higher boundaries, nested content, fenced hash lines, empty/duplicate sections, line breaks, lists, quotes and tables. SeedTest (6), ProgressTest (6) and TabTest (1) passed again.
+- Verified (simulation): 11 shared AndroidJUnit4 cases passed under Robolectric. DatabaseTest (3) and SeedDatabaseTest (3) covered constraints, rollback, pruning, bulk undo, persistence, all 133 distinct note bodies, actual code/table/quote counts, missing keys, title overrides and a read-only database comparison. ShellTest (5) exercised navigation, Arrays and Strings status changes through the reader, Re-sync, a custom topic with no notes, exact Union-find return position, scrolling React hooks code and table horizontally and retaining the reading area through Activity recreation.
+- Verified (package): `apksigner.bat verify --print-certs` matched the 0.2.0 and 0.2.1 signing certificates. `aapt2.exe dump badging` confirmed com.prepbuddy.app version 0.2.1, code 4 and unchanged permissions. Git and SHA-256 comparisons confirmed the same exported Room v1 schema. A Python zipfile comparison found only the eight approved study assets, each byte-identical to its input. app/build.gradle.kts changed only the two version values.
+- Not verified / needs device test: No Android instrumentation run, real X300 update, actual user progress comparison, physical rotation, system font changes or device frame-rate measurement. JVM recreation and scroll assertions do not establish smoothness or visual fit on OriginOS.
+- Commit: P2-04: read bundled topic notes and update progress in place
+- Decisions, surprises, blockers: The first UI run returned Union-find offscreen. Each destination now owns its app bars and insets so the outgoing tree keeps its viewport. Legacy JVM graphics still measured a different return offset and no overflow for a long JavaScript line. Using Robolectric native graphics for real font metrics passed the original position tolerance and horizontal movement assertions. No reader test was skipped or weakened.
+
+### Part A+ handoff
+- Debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- SHA-256: `F6E90628F53CE47DFBB762A4142D16FB32868BFE54A7E9D0AC2568F15A9C2444`
+- Follow docs/PART-A-PLUS-CHECK.md. Record the existing counts, copy the APK into Download, choose Update and compare counts before marking anything. Never uninstall or clear storage. Check full Arrays notes, Union-find return position, React hooks horizontal and vertical scrolling, custom topics, marking Done, rotation and larger fonts.
+- Stopped after P2-04. No tasks, checklists, revision, theme, dashboard or new Settings work.
+
+### Concepts used (teach-back)
+- A section contains its nested headings and ends just before a sibling or ancestor.
+- The seedKey pairs the displayed topic with its original notes even after a local rename.
+- Compose creates visible reading blocks lazily and saves list position with the screen.
+- Room stores progress. The APK supplies the lesson text, so this update needs no migration.
+
+### Open questions
+Did Update preserve the existing X300 counts and did the reading, status, scrolling and accessibility checks pass? Please report any differences with the topic name and step.

@@ -15,6 +15,24 @@ class ShellTest {
 
     private fun tab(name: String) = compose.onNode(hasText(name) and hasClickAction())
 
+    private fun read(title: String) {
+        reveal(title)
+        compose.onNodeWithText(title).performScrollTo().performClick()
+        compose.waitUntil(timeoutMillis = 30_000) {
+            compose.onAllNodesWithTag("topic-notes").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(title).assertExists()
+    }
+
+    private fun changeStatus(label: String) {
+        compose.onNodeWithTag("topic-status").performClick()
+        compose.onNodeWithText(label).performClick()
+        compose.waitUntil(timeoutMillis = 30_000) {
+            compose.onAllNodes(hasTestTag("topic-status") and hasText(label)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Back").performClick()
+    }
+
     private fun assertSummary(done: Int, total: Int) {
         awaitText("$done / $total done")
         val range = compose.onNodeWithTag("summary-progress", useUnmergedTree = true)
@@ -35,7 +53,7 @@ class ShellTest {
     @Test
     fun opensHomeAndSwitchesAllFiveTabs() {
         compose.onNodeWithText("Prep Buddy").assertIsDisplayed()
-        compose.onNodeWithText("Version 0.2.0").assertIsDisplayed()
+        compose.onNodeWithText("Version 0.2.1").assertIsDisplayed()
         listOf("Home", "Subjects", "Tasks", "Revise", "Timer", "Home").forEachIndexed { i, name ->
             val tab = tab(name)
             if (i > 0) tab.performClick()
@@ -46,6 +64,71 @@ class ShellTest {
         }
     }
 
+    private fun assertPansHorizontally(tag: String) {
+        val block = compose.onNodeWithTag(tag)
+        val range = block.fetchSemanticsNode().config[SemanticsProperties.HorizontalScrollAxisRange]
+        org.junit.Assert.assertTrue("Expected wide content: $tag " + block.fetchSemanticsNode().boundsInRoot, range.maxValue() > 0f)
+        block.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) {
+            it(140f, 0f)
+        }
+        compose.waitForIdle()
+        org.junit.Assert.assertTrue("Expected horizontal movement: $tag", range.value() > 0f)
+    }
+
+    @Test
+    fun reactHooksHasScrollableCodeAndTable() {
+        awaitText("8 subjects · 133 topics")
+        tab("Subjects").performClick()
+        reveal("Web development")
+        compose.onNodeWithText("Web development").performScrollTo().performClick()
+        read("React hooks")
+        val notes = compose.onNodeWithTag("topic-notes")
+        notes.performScrollToNode(hasText("function useOrder", substring = true))
+        assertPansHorizontally("code-2")
+        notes.performScrollToNode(hasText("Avoid an effect when?"))
+        assertPansHorizontally("table-4")
+        compose.activityRule.scenario.recreate()
+        awaitText("Avoid an effect when?")
+        compose.onNodeWithTag("table-4").assertIsDisplayed()
+        compose.onNodeWithTag("topic-status").assertIsDisplayed()
+    }
+
+    @Test
+    fun customTopicWithoutNotesCanStillBeCompleted() {
+        awaitText("8 subjects · 133 topics")
+        tab("Subjects").performClick()
+        reveal("DSA patterns")
+        compose.onNodeWithText("DSA patterns").performClick()
+        compose.onNodeWithText("+ Topic").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("My own topic")
+        compose.onNodeWithText("Save").performClick()
+        assertSummary(0, 29)
+        read("My own topic")
+        compose.onNodeWithText("No study notes").assertExists()
+        changeStatus("Done")
+        compose.onNodeWithTag("study-list").performScrollToIndex(0)
+        assertSummary(1, 29)
+    }
+
+    @Test
+    fun deepTopicReturnsToSameTreePosition() {
+        awaitText("8 subjects · 133 topics")
+        tab("Subjects").performClick()
+        reveal("DSA patterns")
+        compose.onNodeWithText("DSA patterns").performClick()
+        reveal("Union-find")
+        compose.onNodeWithText("Union-find").performScrollTo()
+        val top = compose.onNodeWithText("Union-find").fetchSemanticsNode().boundsInRoot.top
+        compose.onNodeWithText("Union-find").performClick()
+        compose.waitUntil(timeoutMillis = 30_000) {
+            compose.onAllNodesWithTag("topic-notes").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("Swim in Rising Water"))
+        compose.onNodeWithText("Back").performClick()
+        val after = compose.onNodeWithText("Union-find").assertIsDisplayed().fetchSemanticsNode()
+        org.junit.Assert.assertEquals(top, after.boundsInRoot.top, 1f)
+    }
+
     @Test
     fun topicControlsUpdateAllLevelsAndSurviveResync() {
         assertSummary(0, 133)
@@ -53,13 +136,15 @@ class ShellTest {
         reveal("DSA patterns")
         compose.onNodeWithText("DSA patterns").performClick()
         assertSummary(0, 28)
-        reveal("Arrays")
-        compose.onNodeWithText("Arrays").performScrollTo().performClick()
-        compose.onNodeWithText("Done").performClick()
+        read("Arrays")
+        val notes = compose.onNodeWithTag("topic-notes")
+        notes.performScrollToNode(hasText("def best_sum", substring = true))
+        notes.performScrollToNode(hasText("First Missing Positive"))
+        compose.onNodeWithText("Use valid values as home indices.").assertExists()
+        changeStatus("Done")
         awaitText("Done  ·  1 / 1 done")
-        reveal("Strings")
-        compose.onNodeWithText("Strings").performScrollTo().performClick()
-        compose.onNodeWithText("In progress").performClick()
+        read("Strings")
+        changeStatus("In progress")
         awaitText("In progress  ·  0 / 1 done")
         compose.onNodeWithTag("study-list").performScrollToIndex(0)
         assertSummary(1, 28)

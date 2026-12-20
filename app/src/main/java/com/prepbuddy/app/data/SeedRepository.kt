@@ -4,7 +4,10 @@ import android.content.res.AssetManager
 import androidx.room.withTransaction
 import com.prepbuddy.app.domain.StudyRecord
 import com.prepbuddy.app.domain.mergeSeed
-import com.prepbuddy.app.domain.parseSeed
+import com.prepbuddy.app.domain.NoteBlock
+import com.prepbuddy.app.domain.SeedSection
+import com.prepbuddy.app.domain.indexSections
+import com.prepbuddy.app.domain.parseNotes
 import java.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,16 +17,30 @@ internal class SeedRepository(
     private val assets: AssetManager,
     private val clock: Clock,
 ) {
-    suspend fun sync(firstLaunch: Boolean = false) = withContext(Dispatchers.IO) {
-        val dao = db.study()
-        if (firstLaunch && dao.seedState() != null) return@withContext
+    private var bundled: Map<String, SeedSection>? = null
+
+    // The APK's assets are immutable for this process. Explicit Re-sync still rereads them.
+    @Synchronized
+    private fun sections(refresh: Boolean = false): Map<String, SeedSection> {
+        if (!refresh) bundled?.let { return it }
         val names = assets.list("study").orEmpty().sorted()
         require(names.map { it.substringBefore('-') } == (1..8).map { "0$it" }) {
             "Missing or unexpected study files"
         }
-        val entries = parseSeed(names.map { name ->
+        return indexSections(names.map { name ->
             assets.open("study/$name").bufferedReader().use { it.readText() }
-        })
+        }).associateBy { it.entry.key }.also { bundled = it }
+    }
+
+    suspend fun notesFor(seedKey: String?): List<NoteBlock> = withContext(Dispatchers.IO) {
+        val body = seedKey?.let { sections()[it]?.body }.orEmpty()
+        parseNotes(body)
+    }
+
+    suspend fun sync(firstLaunch: Boolean = false) = withContext(Dispatchers.IO) {
+        val dao = db.study()
+        if (firstLaunch && dao.seedState() != null) return@withContext
+        val entries = sections(refresh = !firstLaunch).values.map { it.entry }
         db.withTransaction {
             if (firstLaunch && dao.seedState() != null) return@withTransaction
             val before = dao.snapshot().map { it.toRecord() }

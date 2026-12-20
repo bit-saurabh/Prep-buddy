@@ -32,6 +32,8 @@ internal class StudyViewModel(
         sync(firstLaunch = true)
     }
 
+    suspend fun notesFor(seedKey: String?) = seed.notesFor(seedKey)
+
     fun sync(firstLaunch: Boolean = false) {
         if (_import.value == ImportState.SYNCING) return
         _import.value = if (firstLaunch) ImportState.LOADING else ImportState.SYNCING

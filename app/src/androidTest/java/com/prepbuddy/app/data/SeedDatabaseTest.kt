@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.prepbuddy.app.domain.StudyStatus
 import com.prepbuddy.app.domain.StudyEdit
+import com.prepbuddy.app.domain.NoteBlock
+import org.junit.Assert.assertTrue
 import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.util.UUID
@@ -17,6 +19,37 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SeedDatabaseTest {
+    @Test fun everyShippedTopicHasItsOwnNotesWithoutWritingToRoom() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val db = Room.inMemoryDatabaseBuilder(context, PrepDatabase::class.java).build()
+        try {
+            val seed = SeedRepository(db, context.assets, Clock.systemUTC())
+            seed.sync(firstLaunch = true)
+            val before = db.study().snapshot()
+            val keys = before.map { it.node }.filter { it.parentId != null }.map { it.seedKey }
+            val notes = keys.map { seed.notesFor(it) }
+            assertEquals(133, notes.size)
+            assertEquals(133, notes.distinct().size)
+            assertTrue(notes.all { it.first() is NoteBlock.Paragraph })
+            val tables = notes.flatten().filterIsInstance<NoteBlock.Table>()
+            assertEquals(133, tables.count { it.headers.size == 2 })
+            assertEquals(28, tables.count { it.headers.size == 3 })
+            assertTrue(tables.all { t -> t.rows.size == 5 && t.rows.all { it.size == t.headers.size } })
+            val snippets = notes.flatten().filterIsInstance<NoteBlock.Code>()
+            assertEquals(121, snippets.count { it.language == "python" })
+            assertEquals(7, snippets.count { it.language == "javascript" })
+            assertEquals(5, notes.flatten().filterIsInstance<NoteBlock.Quote>().size)
+            val arrays = seed.notesFor("dsa-patterns/arrays")
+            assertTrue(arrays.filterIsInstance<NoteBlock.Code>().single().text.startsWith("def best_sum(a):"))
+            assertEquals("First Missing Positive", (arrays.last() as NoteBlock.Table).rows.last().first())
+            assertTrue(seed.notesFor(null).isEmpty())
+            assertTrue(seed.notesFor("removed/key").isEmpty())
+            assertEquals(before, db.study().snapshot())
+        } finally {
+            db.close()
+        }
+    }
+
     @Test fun editsAndBulkUndoRestoreExactRows() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, PrepDatabase::class.java).build()
@@ -83,6 +116,8 @@ class SeedDatabaseTest {
                 assertEquals(1, rows.count { it.node.title == "Mine" })
                 val arrays = rows.single { it.node.titleOverride == "Edited" }
                 assertEquals(99, arrays.node.position)
+                val notes = importer(db).notesFor(arrays.node.seedKey)
+                assertEquals("First Missing Positive", (notes.last() as NoteBlock.Table).rows.last().first())
                 assertEquals(LeafRow(arrays.node.id, StudyStatus.DONE, 88, 77), arrays.leaf)
             }
         } finally {

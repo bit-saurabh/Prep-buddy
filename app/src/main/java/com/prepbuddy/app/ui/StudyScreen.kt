@@ -140,10 +140,7 @@ private fun LazyListScope.topicRows(
         item(key = topic.node.id) {
             TopicRow(
                 topic, depth, index, siblings.lastIndex, show,
-                onClick = {
-                    if (depth == 0) open(topic.node.id)
-                    else show(NodeDialog.Status(topic))
-                },
+                onClick = { open(topic.node.id) },
             )
         }
         if (depth > 0) topicRows(topic.children, depth + 1, show, open)
@@ -176,11 +173,7 @@ private fun TopicRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.weight(1f).clickable(onClickLabel = when {
-                    depth == 0 -> "Open subject"
-                    topic.isLeaf -> "Change status"
-                    else -> "Mark group done"
-                }, onClick = onClick).padding(start = 14.dp, top = 15.dp, bottom = 15.dp),
+                Modifier.weight(1f).clickable(onClickLabel = if (depth == 0) "Open subject" else "Open topic", onClick = onClick).padding(start = 14.dp, top = 15.dp, bottom = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -206,7 +199,7 @@ private fun TopicRow(
                         drawStopIndicator = {},
                     )
                 }
-                if (depth == 0) Icon(painterResource(R.drawable.ic_next), null, tint = colors.primary)
+                Icon(painterResource(R.drawable.ic_next), null, tint = colors.primary)
             }
             Box {
                 IconButton(onClick = { expanded = true }) {

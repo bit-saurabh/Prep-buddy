@@ -21,29 +21,56 @@ fun cleanTitle(raw: String): String = raw
 fun seedSlug(title: String): String =
     title.lowercase().replace(separator, "-").trim('-').ifEmpty { "section" }
 
-/** Files arrive in module order. Collisions are local to the full parent path. */
-fun parseSeed(files: List<String>): List<SeedEntry> {
-    val result = mutableListOf<SeedEntry>()
+data class MarkdownSection(val level: Int, val title: String, val body: String)
+
+internal fun fenceMarker(line: String): String? = fenceStart.find(line)?.groupValues?.get(1)
+
+internal fun closesFence(line: String, opening: String): Boolean {
+    val marker = fenceMarker(line) ?: return false
+    return marker.startsWith(opening) && line.trim() == marker
+}
+
+/** Body includes nested headings, but stops before the next sibling or ancestor. */
+fun sliceSections(markdown: String): List<MarkdownSection> {
+    data class Heading(val line: Int, val level: Int, val title: String)
+
+    val lines = markdown.removePrefix("\uFEFF").lines()
+    val headings = mutableListOf<Heading>()
+    var fence: String? = null
+    for ((index, line) in lines.withIndex()) {
+        val opening = fence
+        if (opening != null) {
+            if (closesFence(line, opening)) fence = null
+            continue
+        }
+        fence = fenceMarker(line)
+        if (fence != null) continue
+        val match = heading.matchEntire(line) ?: continue
+        headings += Heading(index, match.groupValues[1].length, match.groupValues[2])
+    }
+    require(fence == null) { "Unclosed code fence" }
+
+    return headings.mapIndexed { index, start ->
+        var next = index + 1
+        while (next < headings.size && headings[next].level > start.level) next++
+        val end = headings.getOrNull(next)?.line ?: lines.size
+        val body = lines.subList(start.line + 1, end).joinToString("\n").trim('\n')
+        MarkdownSection(start.level, start.title, body)
+    }
+}
+
+internal data class SeedSection(val entry: SeedEntry, val body: String)
+
+fun parseSeed(files: List<String>): List<SeedEntry> = indexSections(files).map { it.entry }
+
+/** One key generator for import and reading, including duplicate and skipped headings. */
+internal fun indexSections(files: List<String>): List<SeedSection> {
+    val result = mutableListOf<SeedSection>()
     val counts = mutableMapOf<String, Int>()
     for (file in files) {
-        var fence: String? = null
         var subject: String? = null
         var topic: String? = null
-        for (line in file.removePrefix("\uFEFF").lineSequence()) {
-            val marker = fenceStart.find(line)?.groupValues?.get(1)
-            val opening = fence
-            if (opening != null) {
-                if (marker != null && marker.startsWith(opening) && line.trim() == marker) {
-                    fence = null
-                }
-                continue
-            }
-            if (marker != null) {
-                fence = marker
-                continue
-            }
-            val match = heading.matchEntire(line) ?: continue
-            val level = match.groupValues[1].length
+        for ((level, rawTitle, body) in sliceSections(file)) {
             if (level > 3) continue
             val parent = when (level) {
                 1 -> {
@@ -53,17 +80,17 @@ fun parseSeed(files: List<String>): List<SeedEntry> {
                 2 -> requireNotNull(subject) { "Topic before subject" }
                 else -> topic ?: requireNotNull(subject) { "Sub-topic before subject" }
             }
-            val title = cleanTitle(match.groupValues[2])
+            val title = cleanTitle(rawTitle)
             require(title.isNotBlank()) { "Empty heading" }
             val path = (parent?.let { "$it/" } ?: "") + seedSlug(title)
             val ordinal = counts.getOrDefault(path, 0) + 1
             counts[path] = ordinal
             val key = if (ordinal == 1) path else "$path~$ordinal"
-            result += SeedEntry(key, parent, title)
+            result += SeedSection(SeedEntry(key, parent, title), if (level == 1) "" else body)
             if (level == 1) subject = key
             if (level == 2) topic = key
         }
-        require(subject != null && fence == null) { "Missing subject or unclosed code fence" }
+        require(subject != null) { "Missing subject" }
     }
     return result
 }

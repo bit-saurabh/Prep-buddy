@@ -21,12 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.prepbuddy.app.BuildConfig
 import com.prepbuddy.app.R
 import com.prepbuddy.app.domain.StudyTree
 
+private const val TopicRoute = "topic/{id}"
 private const val DetailRoute = "subject/{id}"
 
 @Composable
@@ -35,9 +36,6 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
     val tree by model.tree.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()
     val nav = rememberNavController()
-    val entry by nav.currentBackStackEntryAsState()
-    val route = entry?.destination?.route
-    val colors = MaterialTheme.colorScheme
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(notice) {
         val item = notice ?: return@LaunchedEffect
@@ -49,6 +47,58 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
         model.dismiss(item, result == SnackbarResult.ActionPerformed)
     }
 
+    // Each destination owns its insets. Opening a full-screen reader must not resize
+    // the outgoing tree before Navigation saves its LazyColumn position.
+    NavHost(navController = nav, startDestination = Tab.Home.route) {
+        composable("settings") {
+            TabPage(nav, "settings", snackbar) {
+                SeedSettings(sync, { model.sync() }, { nav.popBackStack() })
+            }
+        }
+        composable(DetailRoute) { destination ->
+            val id = destination.arguments?.getString("id")?.toLongOrNull()
+            TabPage(nav, DetailRoute, snackbar) {
+                StudyScreen(
+                    tree, sync, id, model::edit, { model.sync() },
+                    { topicId -> nav.navigate("topic/$topicId") { launchSingleTop = true } },
+                    { nav.popBackStack() },
+                )
+            }
+        }
+        composable(TopicRoute) { destination ->
+            val id = requireNotNull(destination.arguments?.getString("id")).toLong()
+            Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
+                Box(Modifier.padding(insets)) {
+                    TopicScreen(tree, id, model::notesFor, model::edit) { nav.popBackStack() }
+                }
+            }
+        }
+        Tab.entries.forEach { tab ->
+            composable(tab.route) {
+                TabPage(nav, tab.route, snackbar) {
+                    if (tab == Tab.Subjects) {
+                        StudyScreen(
+                            tree, sync, null, model::edit, { model.sync() },
+                            { id -> nav.navigate("subject/$id") { launchSingleTop = true } },
+                            {},
+                        )
+                    } else {
+                        Placeholder(tab, tree, sync)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabPage(
+    nav: NavHostController,
+    route: String,
+    snackbar: SnackbarHostState,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -99,28 +149,7 @@ internal fun PrepBuddyShell(model: StudyViewModel) {
                     }
                 }
             }
-            NavHost(navController = nav, startDestination = Tab.Home.route) {
-                composable("settings") {
-                    SeedSettings(sync, { model.sync() }, { nav.popBackStack() })
-                }
-                composable(DetailRoute) { destination ->
-                    val id = destination.arguments?.getString("id")?.toLongOrNull()
-                    StudyScreen(tree, sync, id, model::edit, { model.sync() }, {}, { nav.popBackStack() })
-                }
-                Tab.entries.forEach { tab ->
-                    composable(tab.route) {
-                        if (tab == Tab.Subjects) {
-                            StudyScreen(
-                                tree, sync, null, model::edit, { model.sync() },
-                                { id -> nav.navigate("subject/$id") { launchSingleTop = true } },
-                                {},
-                            )
-                        } else {
-                            Placeholder(tab, tree, sync)
-                        }
-                    }
-                }
-            }
+            content()
         }
     }
 }

@@ -44,7 +44,7 @@ Read this whole file at the start of every phase. It is the single source of tru
 | Charts, rings, heatmap | Hand-drawn with Compose `Canvas`. No chart library unless justified |
 | Build | Gradle Kotlin DSL and a version catalog (`gradle/libs.versions.toml`) |
 | Tests | JUnit 4 with `kotlin.test` for unit tests. Room DAO and migration tests as instrumented tests |
-| VCS | Git. One commit per completed task. Message format: `P2-05: revision scheduler + tests` |
+| VCS | Git. One commit per completed task. Message format: `P2-06: revision scheduler + tests` |
 
 Not allowed: React Native, Flutter, Firebase, network libraries, ad or analytics SDKs.
 
@@ -193,7 +193,7 @@ Rules:
 - The files are bundled into app assets (a Gradle `Copy` task or a documented script). The originals are never modified.
 - **Import runs on first launch**, plus a "Re-sync study material" button in Settings.
 - **Idempotent and non-destructive:** nodes are matched by `seedKey` (slug of the heading path, for example `dsa/arrays/two-pointers`). Re-sync inserts new nodes, updates titles, and **never resets or deletes progress**. Nodes that disappear from the source are marked archived, not deleted.
-- Out of scope for v1: showing the markdown body inside the app.
+- Display the bundled Markdown body of each topic in the app as specified in section 15.4.
 
 ---
 
@@ -299,7 +299,7 @@ Per task:
 
 ```
 ## Phase N: <name>  [status: in progress | complete | blocked]
-### P2-05: <task title>
+### P2-06: <task title>
 - Date:
 - What changed (key files):
 - Verified (command and result):
@@ -332,7 +332,7 @@ At the end of each phase add:
 
 ## 13. Out of scope (do not build)
 
-Backend, accounts, cloud sync, iOS, Play Store release, social features, AI features, per-subject goals, monthly recurrence, in-app markdown reader for the study files, task due-date notifications, multiple widgets, tablet layouts.
+Backend, accounts, cloud sync, iOS, Play Store release, social features, AI features, per-subject goals, monthly recurrence, task due-date notifications, multiple widgets, tablet layouts.
 
 ---
 
@@ -372,3 +372,11 @@ Approved 2026-12-18. This section takes precedence over earlier conflicting inst
 - Declare USE_EXACT_ALARM for API 33+ where core user-facing alarms and timers need precision. Android grants this automatically. No exact-alarm request flow on the X300. For API 31–32 only, declare SCHEDULE_EXACT_ALARM capped at maxSdkVersion 32, check access and offer system settings if needed. Earlier supported versions need neither flow. Keep the visible inexact fallback on scheduling failure. Notification consent remains separate.
 - Keep setAlarmClock for study starts and timer or phase ends, and setExactAndAllowWhileIdle for conditional reminders. Follow the Android sources linked in docs/PLAN.md. The manifest declarations belong in close-out. Scheduling and receivers remain Phase 3.
 - Add Settings → Diagnostics with a local Room event_log capped at the newest 200 events, live permission and notification channel status, and a Copy button. Build storage and screen in Phase 2. In Phase 3 log alarm scheduling with kind and due time, firing, suppression with reason, timer transitions, reconcile results and widget refreshes. No network reporting.
+
+### 15.4 Study content reader (owner-approved 2026-12-20)
+
+P2-04 is the offline Topic reader for the bundled modules 01–08. This reverses the previous exclusions in sections 6 and 13. Remaining Phase 2 tasks move forward one number. Part A+ ends after P2-04.
+
+- Tap a topic to read its entire section and change its status using existing progress rules. Back returns to the previous tree position. User-created topics show “No study notes” and keep their controls.
+- Slice Markdown by heading level outside fences, retain deeper content and use the same seedKey and duplicate ordering as import. Use only bundled assets. No Room schema change, source edits or network access.
+- Use a small Compose renderer for the source formats, including horizontally scrolling tables and monospace code. Respect font scaling and rotation. Test slicing, key matching and reader behavior locally. The owner checks real scrolling, font size and update continuity on the X300.
