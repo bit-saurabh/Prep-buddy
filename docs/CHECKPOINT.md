@@ -11,20 +11,22 @@ Overwrite checkpoint before and after each milestone, <50 lines. Commit once imm
 ## Milestones
 - M1 Aggregation and Timer Today — done · 2b382bd
 - M2 History tab and details — done · 4f9a47f
-- M3 Manual sessions, edit, delete and Undo — in progress · pending
-- M4 Handoff — not started · pending
+- M3 Manual sessions, edit, delete and Undo — done · 642be85
+- M4 Handoff — done · HEAD (P3-B-M4)
 ## Now
-M3 · Manual sessions, edit, delete and Undo
-- Validate and write whole groups transactionally.
-- Add the editor, floating action, Undo and private events.
-- Test rules, persistence and UI.
+Complete · stopped after Part B handoff
+- Completed the combined gate.
+- Verified APK and recorded evidence in progress.md.
+- X300 checks are in docs/TASKS.md. No Part C work.
 ## Uncommitted work
-Yes — checkpoint update only.
+Yes — M4 handoff docs pending commit.
 ## Next action
-Implement validation and transactional group writes, then connect the editor and Undo.
+Stop here and await the owner’s X300 results.
 ## Decisions
 - Explicit Part B authorization supersedes the old part cap. Part A phone results remain open.
 - History clips each day but retains the complete group for details and edits. Today also counts live and draft focus.
 - Timer groups with multiple intervals allow whole-group assignment and note edits only. Their interval times stay fixed.
+- Earlier end times roll into tomorrow. Moving an overnight start to before its end time keeps the original end date.
+- Check actual intervals, including live focus. Touching and pause gaps are allowed. Undo rechecks for clashes.
 ## Not verified yet
-M3 onward, instrumentation execution and all phone checks.
+Instrumentation execution and real X300 update, retention, gestures, date/time pickers, filters and Undo. Prior gates open. AndroidX skipped two lifecycle lint checks.

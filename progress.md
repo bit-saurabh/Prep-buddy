@@ -328,3 +328,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - An earlier end time crosses midnight. Moving an overnight start to 00:05 before a 00:10 end keeps the end date and gives five minutes.
 - Not verified — vivo date/time pickers, filter gestures, physical data retention and instrumentation execution.
 - Commit `P3-B-M3: validate manual sessions and edit or undo whole groups`.
+
+### P3-B-M4 · 2026-12-21 · complete locally
+- docs/TASKS.md, docs/CHECKPOINT.md and progress.md. [Eight X300 checks](docs/TASKS.md#part-b--session-history--051-10--vivo-x300-checks-pending). Stopped after Part B.
+- `.\gradlew.bat --offline --max-workers=1 --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` passed once in 6m 34s. Both APKs built. XML 109/109 (64 plain JVM, 45 Robolectric), zero skips. Lint 0 errors, 1 existing warning.
+- `apksigner.bat verify --verbose --print-certs` verified one v2 signer matching the 346f8d2 pin. `aapt2.exe dump badging` confirmed Prep Buddy, com.prepbuddy.app 0.5.1 (10).
+- `Get-FileHash -Algorithm SHA256` on `app/build/outputs/apk/debug/app-debug.apk` returned `9B2DC77F262F5A6A23FEEF967D701AF37933EF040F7F67A43EFEBBCF5148A6A4`.
+- `git diff --exit-code 346f8d2 -- app/schemas instruction.md "study material" app/src/main/AndroidManifest.xml` clean. No Part C work.
+- Not verified — Android instrumentation execution, X300 update, retained sessions, real time pickers, filter and Undo gestures. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Prior device gates remain open.
+- Commit `P3-B-M4: verify the 0.5.1 APK and document X300 session checks`.

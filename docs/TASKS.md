@@ -66,6 +66,19 @@ Use [file copy](SETUP.md#install-by-file-copy) and the hash in [progress.md](../
 7. In Subjects → DSA patterns → Arrays, tap **Study this topic**. Expect Timer with Arrays selected and **Start** available. It should stay idle.
 8. Open Home → Settings → Diagnostics. Check for TIMER_STARTED, TIMER_PAUSED, TIMER_RESUMED, TIMER_STOPPED and RECONCILE results. Report any mismatch with the step, screenshot and copied Diagnostics.
 
+### Part B · Session history · 0.5.1 (10) · vivo X300 checks pending
+
+Use [file copy](SETUP.md#install-by-file-copy) and the SHA-256 in [progress.md](../progress.md). Run after 00:10 with the test interval free. Compare changes against the original daily totals.
+
+1. Copy `app/build/outputs/apk/debug/app-debug.apk` to Download. Open it and choose **Update**. Expect existing data to remain. On an installer conflict, keep the existing app and data and report the exact text and installed version.
+2. Open **Timer → History**. Check the times and active durations of earlier timer sessions. Use **Load earlier** for dates beyond 30 days.
+3. Open a timer session that had a pause. Expect one entry for that day, each focus interval in details and no paused time in the total. Tap **Close**.
+4. Tap **+ Session**. Set the start date to yesterday, start 23:50, end 00:10. Tap **Unassigned → Select subject → DSA patterns → Select topic → Whole subject**. Save. Expect 10 additional minutes on each day and a Manual label.
+5. Open the test entry → **Edit**. Change Start to 00:05, check the start date is today and Save. Expect only 5 additional minutes today and yesterday back to its original total.
+6. Tap **Filter by subject → DSA patterns**. Expect only DSA sessions and totals. **Clear filter** restores all subjects.
+7. Try **+ Session** today from 00:06 to 00:09. Expect a refusal naming the conflicting Manual session. Cancel. Totals should be unchanged.
+8. Open the test entry → **Delete**. Tap **Undo** and expect the entry and its five minutes back. Delete it again and let Undo expire. Verify History and Timer → Today return to the original totals.
+
 ### Phase 3 tasks
 
 - [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.
