@@ -20,6 +20,7 @@ internal fun ReviseScreen(
     history: List<ReviewRecord>,
     today: LocalDate,
     review: (Revision, Rating) -> Unit,
+    subjects: () -> Unit,
     open: (Long) -> Unit,
 ) {
     var past by rememberSaveable { mutableStateOf(false) }
@@ -32,7 +33,7 @@ internal fun ReviseScreen(
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                PageTitle("Revise")
+                ScreenBar("Revise")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(!past, { past = false }, label = { Text("Due · ${due.size}") })
                     FilterChip(past, { past = true }, label = { Text("History") })
@@ -41,17 +42,17 @@ internal fun ReviseScreen(
             when {
                 tree == null || itemsById == null -> item { Text("Loading revisions…") }
                 past -> {
-                    if (history.isEmpty()) item { Text("Your completed reviews will appear here.") }
+                    if (history.isEmpty()) item { EmptyAction("Your completed reviews will appear here.", "View due") { past = false } }
                     items(history, key = { it.id }) { record ->
                         Column {
                             Text(names[record.nodeId] ?: record.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${record.date} · ${record.rating.caption} · Step ${record.before + 1} → ${record.after + 1}")
+                            Text("${record.date.friendly(today)} · ${record.rating.caption} · Step ${record.before + 1} → ${record.after + 1}")
                         }
                     }
                 }
                 due.isEmpty() -> item {
                     Text("Nothing due today", style = MaterialTheme.typography.titleLarge)
-                    Text("Open a topic in Subjects to enrol it or see its next due date.")
+                    OutlinedButton(onClick = subjects) { Text("Browse subjects") }
                 }
                 else -> {
                     item { Text("Tap a topic for notes. Done rates it Medium.") }
@@ -85,14 +86,14 @@ internal fun ReviseScreen(
 }
 
 @Composable
-internal fun RevisionControl(item: Revision?, enabled: Boolean, change: (Boolean) -> Unit) {
+internal fun RevisionControl(today: LocalDate, item: Revision?, enabled: Boolean, change: (Boolean) -> Unit) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             when {
                 !enabled -> Text("Loading revision…")
                 item == null -> Text("Not in revision")
                 else -> {
-                    Text("In revision · Next due ${item.due}", fontWeight = FontWeight.SemiBold)
+                    Text("In revision · Next due ${item.due.friendly(today, overdue = true)}", fontWeight = FontWeight.SemiBold)
                     item.lastRating?.let { Text("Last rating · ${it.caption}") }
                 }
             }

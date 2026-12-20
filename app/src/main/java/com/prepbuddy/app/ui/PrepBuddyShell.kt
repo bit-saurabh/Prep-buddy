@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -79,9 +80,9 @@ internal fun PrepBuddyShell(
             val id = requireNotNull(destination.arguments?.getString("id")).toLong()
             Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { insets ->
                 Box(Modifier.padding(insets)) {
-                    TopicScreen(tree, id, model::notesFor, model::edit, schedules, model::enrol) {
+                    today?.let { date -> TopicScreen(tree, id, date, model::notesFor, model::edit, schedules, model::enrol) {
                         nav.popBackStack()
-                    }
+                    } }
                 }
             }
         }
@@ -95,11 +96,18 @@ internal fun PrepBuddyShell(
                             {},
                         )
                     } else if (tab == Tab.Tasks) {
-                        today?.let { TasksScreen(tasks, tree, it) }
+                        today?.let { TasksScreen(tasks, tree, it, snackbar) { id ->
+                            nav.navigate("topic/$id") { launchSingleTop = true }
+                        } }
                     } else if (tab == Tab.Revise) {
                         val history by model.history.collectAsStateWithLifecycle()
                         today?.let {
-                            ReviseScreen(tree, schedules, history, it, model::review) { id ->
+                            ReviseScreen(tree, schedules, history, it, model::review, subjects = {
+                            nav.navigate(Tab.Subjects.route) {
+                                popUpTo(Tab.Home.route) { saveState = true }
+                                restoreState = true
+                            }
+                        }) { id ->
                                 nav.navigate("topic/$id") { launchSingleTop = true }
                             }
                         }
@@ -121,12 +129,14 @@ private fun TabPage(
 ) {
     val colors = MaterialTheme.colorScheme
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        // Tasks owns a host above its pinned buttons so a notice never intercepts a second tap.
+        snackbarHost = { if (route != Tab.Tasks.route) SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = colors.surface) {
                 Tab.entries.forEach { tab ->
                     val selected = route == tab.route || (route == DetailRoute && tab == Tab.Subjects)
                     NavigationBarItem(
+                        modifier = Modifier.testTag("tab-${tab.name}"),
                         selected = selected,
                         onClick = {
                             if (route != tab.route) {
@@ -146,7 +156,7 @@ private fun TabPage(
         },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            Row(
+            if (route == Tab.Home.route) Row(
                 Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -164,12 +174,11 @@ private fun TabPage(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                if (route == Tab.Home.route) {
-                    TextButton(onClick = { nav.navigate("settings") { launchSingleTop = true } }) {
-                        Text("Settings")
-                    }
+                OutlinedButton(onClick = { nav.navigate("settings") { launchSingleTop = true } }) {
+                    Text("Settings")
                 }
             }
+            if (route == Tab.Timer.route) Box(Modifier.padding(horizontal = Space.page)) { ScreenBar("Timer") }
             content()
         }
     }
@@ -191,7 +200,7 @@ private fun Placeholder(tab: Tab, tree: StudyTree?, sync: ImportState) {
                 modifier = Modifier.background(colors.primaryContainer, RoundedCornerShape(28.dp))
                     .padding(22.dp).size(44.dp),
             )
-            Text(
+            if (tab == Tab.Home) Text(
                 stringResource(tab.label),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineLarge,

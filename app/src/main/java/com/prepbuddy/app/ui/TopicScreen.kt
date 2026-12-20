@@ -39,6 +39,7 @@ private fun Topic.findTopic(id: Long): Topic? =
 internal fun TopicScreen(
     tree: StudyTree?,
     id: Long,
+    today: java.time.LocalDate,
     load: suspend (String?) -> List<NoteBlock>,
     edit: (StudyEdit) -> Unit,
     schedules: Map<Long, Revision>?,
@@ -70,7 +71,7 @@ internal fun TopicScreen(
         HorizontalDivider(color = MaterialTheme.colorScheme.primaryContainer)
         if (topic != null) {
             TopicBody(topic, load) {
-                if (topic.isLeaf) RevisionControl(schedules?.get(id), schedules != null) { enrol(id, it) }
+                if (topic.isLeaf) RevisionControl(today, schedules?.get(id), schedules != null) { enrol(id, it) }
             }
             if (showStatus) {
                 StudyDialog(NodeDialog.Status(topic), edit) { showStatus = false }

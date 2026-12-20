@@ -9,12 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.res.painterResource
+import com.prepbuddy.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prepbuddy.app.domain.*
 import java.time.LocalDate
@@ -31,12 +31,6 @@ internal fun StudyTree.topicNames(): Map<Long, String> = buildMap {
 }
 
 @Composable
-internal fun PageTitle(title: String) {
-    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.Bold)
-}
-
-@Composable
 internal fun <T> Choice(label: String, values: List<T>, caption: (T) -> String, choose: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -49,77 +43,134 @@ internal fun <T> Choice(label: String, values: List<T>, caption: (T) -> String, 
     }
 }
 
+
+private val views = listOf(TaskView.ALL, TaskView.TODAY, TaskView.UPCOMING, TaskView.OVERDUE, TaskView.DONE)
+
 @Composable
-internal fun TasksScreen(model: TaskViewModel, tree: StudyTree?, today: LocalDate) {
+private fun PriorityMenu(priority: Priority?, choose: (Priority?) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) {
+            Icon(painterResource(R.drawable.ic_filter), "Filter priority")
+            Spacer(Modifier.width(Space.small))
+            Text(priority?.caption ?: "Filter")
+        }
+        DropdownMenu(expanded, { expanded = false }) {
+            (listOf(null) + Priority.entries).forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option?.caption ?: "All priorities") },
+                    trailingIcon = { if (priority == option) Text("✓") },
+                    onClick = { expanded = false; choose(option) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TaskPanes(checklists: Boolean, choose: (Boolean) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        listOf("Tasks", "Checklists").forEachIndexed { index, title ->
+            SegmentedButton(selected = checklists == (index == 1), onClick = { choose(index == 1) },
+                shape = SegmentedButtonDefaults.itemShape(index, 2),
+                modifier = Modifier.heightIn(min = Space.touch).testTag("pane-$title"),
+                icon = {}) { Text(title) }
+        }
+    }
+}
+
+@Composable
+internal fun TasksScreen(
+    model: TaskViewModel, tree: StudyTree?, today: LocalDate, snack: SnackbarHostState, open: (Long) -> Unit,
+) {
     val book by model.book.collectAsStateWithLifecycle()
     var checklists by rememberSaveable { mutableStateOf(false) }
-    var view by rememberSaveable { mutableStateOf(TaskView.TODAY) }
+    var view by rememberSaveable { mutableStateOf(TaskView.ALL) }
     var priority by rememberSaveable { mutableStateOf<Priority?>(null) }
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val topics = remember(tree) { tree?.topicNames().orEmpty() }
+    val hidden by model.hidden.collectAsStateWithLifecycle()
+    val scroll = rememberScrollState()
+    LaunchedEffect(hidden) {
+        val event = hidden ?: return@LaunchedEffect
+        if (snack.showSnackbar(event.message, "View", withDismissAction = true,
+                duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+            checklists = false
+            priority = null
+            view = event.target
+            scroll.scrollTo(0)
+        }
+        model.dismissHidden()
+    }
     if (checklists) {
-        ChecklistsScreen(model) { checklists = false }
+        ChecklistsScreen(model, snack) { checklists = false }
         return
     }
     val entries = remember(book, today, view, priority) {
-        book?.let { taskList(it.tasks, it.ticks, today, view, priority) }.orEmpty()
+        book?.let { visibleTasks(it.tasks, it.ticks, today, view, priority) }.orEmpty()
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    val count = entries.count { !it.done }
+    Column(Modifier.fillMaxSize().padding(horizontal = Space.page)) {
+        ScreenBar("Tasks") { PriorityMenu(priority) { priority = it } }
+        TaskPanes(false) { checklists = it }
+        Row(Modifier.horizontalScroll(scroll).testTag("task-filters"),
+            horizontalArrangement = Arrangement.spacedBy(Space.small)) {
+            views.forEach { option ->
+                FilterChip(view == option, { view = option }, label = { Text(option.caption) },
+                    modifier = Modifier.testTag("filter-${option.caption}"))
+            }
+        }
         key(view, priority) {
-            LazyColumn(Modifier.weight(1f).testTag("tasks-list"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.weight(1f).testTag("tasks-list"),
+                verticalArrangement = Arrangement.spacedBy(Space.medium)) {
                 item {
-                    PageTitle("Tasks")
-                    Text("$today  ·  ${entries.size} shown", style = MaterialTheme.typography.bodyMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TaskView.entries.forEach { option ->
-                            FilterChip(view == option, { view = option }, label = { Text(option.caption) })
-                        }
-                    }
-                    Choice(priority?.caption ?: "All priorities", listOf(null) + Priority.entries,
-                        { it?.caption ?: "All priorities" }) { priority = it }
+                    Text(if (view == TaskView.DONE) "${entries.size} done" else "$count open",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge)
                 }
-                if (entries.isEmpty()) item {
-                    Text(if (book == null) "Loading…" else "No matching tasks. Add a task or change the filters.",
-                        Modifier.padding(vertical = 16.dp))
-                }
-                items(entries, key = { "${it.task.id}-${it.date}-${it.occurrence}" }) { entry ->
-                    val task = entry.task
-                    val recurring = task.recurrence != null
-                    val label = listOfNotNull(
-                        task.priority.caption, task.recurrence?.rule?.caption,
-                        entry.date?.toString() ?: if (recurring) "Ended" else "No date",
-                        task.time?.toString(),
-                    ).joinToString(" · ")
-                    Card(onClick = { editing = task.id }, modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(entry.done, { model.tick(entry, it) },
-                                Modifier.semantics { contentDescription = "Complete ${task.title}" },
-                                enabled = !entry.occurrence || entry.date == today || entry.done)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(task.title, style = MaterialTheme.typography.titleMedium,
-                                    textDecoration = if (entry.done) TextDecoration.LineThrough else null)
-                                if (entry.overdue) Text("Overdue", color = MaterialTheme.colorScheme.error,
-                                    fontWeight = FontWeight.Bold)
-                                Text(label, style = MaterialTheme.typography.labelMedium)
-                                topics[task.nodeId]?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                                if (task.notes.isNotBlank()) Text(task.notes, maxLines = 2)
+                if (count == 0 && view == TaskView.TODAY && priority == null && book != null) {
+                    item { EmptyAction("You're all caught up", "View upcoming") { view = TaskView.UPCOMING } }
+                } else if (entries.isEmpty()) item {
+                    when {
+                        book == null -> Text("Loading…")
+                        priority != null || view != TaskView.ALL ->
+                            EmptyAction("No matching tasks", "Clear filters") {
+                                priority = null
+                                view = TaskView.ALL
                             }
-                            Text("Edit", Modifier.padding(6.dp), color = MaterialTheme.colorScheme.primary)
-                        }
+                        else -> EmptyAction("No open tasks", "Add task") { editing = 0 }
+                    }
+                }
+                val sections: Map<out TaskSection?, List<TaskEntry>> = if (view == TaskView.ALL) entries.groupBy { it.section(today) }
+                    else mapOf(null to entries)
+                sections.forEach { (section, rows) ->
+                    if (section != null) item {
+                        Text(section.title, Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleMedium)
+                    }
+                    items(rows, key = { "${it.task.id}-${it.date}-${it.occurrence}" }) { entry ->
+                        TaskCard(entry, today, topics, open,
+                            edit = { editing = entry.task.id },
+                            delete = { model.save(entry.task, delete = true) },
+                            tick = { model.tick(entry, it) })
                     }
                 }
             }
         }
-        FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { checklists = true }) { Text("Checklists") }
-            Button(onClick = { editing = 0 }) { Text("+ Task") }
+        SnackbarHost(snack)
+        Button(onClick = { editing = 0 }, modifier = Modifier.align(Alignment.End).padding(vertical = Space.small)) {
+            Text("+ Task")
         }
     }
     editing?.let { id ->
         val old = book?.tasks?.find { it.id == id }
-        if (id == 0L || old != null) TaskEditor(old, today, topics, book?.ticks?.get(id).orEmpty(),
+        val ticks = book?.ticks?.get(id).orEmpty()
+        if (id == 0L || old != null) TaskEditor(tree?.subjects.orEmpty(), old, today, topics, ticks,
             close = { editing = null },
-            save = { task, delete -> model.save(task, delete); editing = null })
+            save = { task, delete ->
+                val hiddenTask = if (delete) null else hiddenAfterSave(task, ticks, today, view, priority)
+                model.save(task, delete, hiddenTask)
+                editing = null
+            })
     }
 }

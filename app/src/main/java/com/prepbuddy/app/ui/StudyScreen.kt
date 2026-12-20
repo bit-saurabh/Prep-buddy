@@ -73,17 +73,7 @@ internal fun StudyScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (subjectId != null) {
-                    TextButton(onClick = back) { Text("‹  Subjects") }
-                    Spacer(Modifier.weight(1f))
-                } else {
-                    Text(
-                        "Subjects", Modifier.weight(1f).semantics { heading() },
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+            ScreenBar(if (subjectId == null) "Subjects" else "Topics", if (subjectId == null) null else back) {
                 if (tree != null && sync != ImportState.LOADING && (subjectId == null || subject != null)) {
                     TextButton(onClick = { show(NodeDialog.Add(subject)) }) {
                         Text(if (subjectId == null) "+ Subject" else "+ Topic")

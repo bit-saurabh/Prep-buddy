@@ -2,9 +2,10 @@ package com.prepbuddy.app.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.text.format.DateFormat
+import android.view.ContextThemeWrapper
+import com.prepbuddy.app.R
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -14,32 +15,37 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.prepbuddy.app.domain.*
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
 @Composable
+private fun pickerContext() = ContextThemeWrapper(
+    LocalContext.current,
+    if (MaterialTheme.colorScheme == darkPalette) R.style.PickerDark else R.style.PickerLight,
+)
+
+@Composable
 private fun DateButton(label: String, value: LocalDate?, today: LocalDate, change: (LocalDate?) -> Unit) {
-    val context = LocalContext.current
+    val context = pickerContext()
     FlowRow {
         OutlinedButton(onClick = {
             val date = value ?: today
             DatePickerDialog(context, { _, year, month, day ->
                 change(LocalDate.of(year, month + 1, day))
             }, date.year, date.monthValue - 1, date.dayOfMonth).show()
-        }) { Text("$label · ${value ?: "None"}") }
+        }) { Text("$label · ${value?.friendly(today) ?: "None"}") }
         if (label != "Start date" && value != null) TextButton(onClick = { change(null) }) { Text("Clear") }
     }
 }
 
 @Composable
 internal fun TaskEditor(
-    old: Task?, today: LocalDate, topics: Map<Long, String>, ticks: Set<LocalDate>,
+    subjects: List<Topic>, old: Task?, today: LocalDate, topics: Map<Long, String>, ticks: Set<LocalDate>,
     close: () -> Unit, save: (Task, Boolean) -> Unit,
 ) {
-    val context = LocalContext.current
+    val context = pickerContext()
     val previous = old?.recurrence
     var title by rememberSaveable { mutableStateOf(old?.title.orEmpty()) }
     var notes by rememberSaveable { mutableStateOf(old?.notes.orEmpty()) }
@@ -65,7 +71,7 @@ internal fun TaskEditor(
         onDismissRequest = close,
         title = { Text(if (old == null) "New task" else "Edit task") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.small)) {
                 OutlinedTextField(title, { title = it }, label = { Text("Title") }, singleLine = true)
                 OutlinedTextField(notes, { notes = it }, label = { Text("Notes") }, maxLines = 4)
                 Choice("Priority · ${priority.caption}", Priority.entries, { it.caption }) { priority = it }
@@ -75,7 +81,7 @@ internal fun TaskEditor(
                     DateButton("Due date", due, today) { due = it }
                 } else {
                     DateButton("Start date", start, today) { start = it ?: today }
-                    if (rule == Repeat.WEEKLY) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (rule == Repeat.WEEKLY) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.tiny)) {
                         DayOfWeek.values().forEach { day ->
                             FilterChip(day in days, { mask = mask xor (1 shl day.ordinal) },
                                 label = { Text(day.caption.take(3)) })
@@ -91,18 +97,19 @@ internal fun TaskEditor(
                 FlowRow {
                     OutlinedButton(onClick = {
                         TimePickerDialog(context, { _, h, m -> time = LocalTime.of(h, m) },
-                            time?.hour ?: 9, time?.minute ?: 0, true).show()
-                    }) { Text("Due time · ${time ?: "None"}") }
+                            time?.hour ?: 9, time?.minute ?: 0, DateFormat.is24HourFormat(context)).show()
+                    }) { Text("Due time · ${time?.display() ?: "None"}") }
                     if (time != null) TextButton(onClick = { time = null }) { Text("Clear time") }
                 }
-                OutlinedButton(onClick = { picking = true }) {
-                    Text("Topic · ${topics[node] ?: if (node == null) "None" else "Unavailable"}")
+                OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(topics[node] ?: if (node == null) "Link a topic" else "Unavailable topic")
                 }
+                if (node != null) OutlinedButton(onClick = { node = null }) { Text("Clear link") }
                 if (previous != null) {
                     Text("Recent occurrences", style = MaterialTheme.typography.titleSmall)
                     val dates = remember(previous, today) { previous.recentBefore(today, 10) }
                     if (dates.isEmpty()) Text("No past dates")
-                    dates.forEach { Text("$it · " + if (it in ticks) "Done" else "Missed") }
+                    dates.forEach { Text("${it.friendly(today)} · " + if (it in ticks) "Done" else "Missed") }
                 }
                 if (old != null) TextButton(onClick = { save(old, true) }) {
                     Text("Delete task", color = MaterialTheme.colorScheme.error)
@@ -121,18 +128,8 @@ internal fun TaskEditor(
         },
         dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
     )
-    if (picking) {
-        var query by rememberSaveable { mutableStateOf("") }
-        AlertDialog(onDismissRequest = { picking = false }, title = { Text("Link a topic") }, text = {
-            Column {
-                OutlinedTextField(query, { query = it }, label = { Text("Search topics") }, singleLine = true)
-                LazyColumn(Modifier.weight(1f, fill = false)) {
-                    items(topics.filterValues { it.contains(query, ignoreCase = true) }.keys.toList()) { id ->
-                        TextButton(onClick = { node = id; picking = false }) { Text(topics.getValue(id)) }
-                    }
-                }
-            }
-        }, confirmButton = { TextButton(onClick = { node = null; picking = false }) { Text("No link") } },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } })
+    if (picking) TopicPicker(subjects, node, close = { picking = false }) {
+        node = it
+        picking = false
     }
 }

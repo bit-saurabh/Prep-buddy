@@ -1,15 +1,10 @@
 package com.prepbuddy.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.*
@@ -28,8 +23,7 @@ internal fun SeedSettings(state: ImportState, onSync: () -> Unit, onBack: () -> 
         Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.section, vertical = Space.medium),
         verticalArrangement = Arrangement.spacedBy(Space.page),
     ) {
-        TextButton(onClick = onBack) { Text("Back to Home") }
-        Text("Settings", style = MaterialTheme.typography.headlineLarge)
+        ScreenBar("Settings", back = onBack)
         Text("Theme", style = MaterialTheme.typography.titleLarge)
         Column(Modifier.selectableGroup()) {
             ThemeChoice.entries.forEach { option ->

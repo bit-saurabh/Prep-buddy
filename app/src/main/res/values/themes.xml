@@ -3,4 +3,14 @@
         <item name="android:windowBackground">#F6F8F3</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+    <style name="PickerLight" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#105E4C</item>
+        <item name="android:colorPrimary">#105E4C</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+    </style>
+    <style name="PickerDark" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#92E3C8</item>
+        <item name="android:colorPrimary">#164D40</item>
+        <item name="android:colorBackground">#182620</item>
+    </style>
 </resources>

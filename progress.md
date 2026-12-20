@@ -299,3 +299,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Decisions: DataStore Preferences 1.2.1 saves only the theme. System is the default. Included explicit fixed roles and status bar contrast. No study data or rule change. Version bump reserved for the single 0.3.1 delivery.
 - Unverified: Android instrumentation execution, X300 system bars, cold relaunch, OS switching, physical contrast and rotation. Lint rerun pending.
 - Commit: P2-07a: define accessible light and dark themes and persist the selection
+
+### P2-07b: Tasks, checklists and topic links [status: complete locally]
+- Date: 2026-12-20. P2-07a is 42b8a75.
+- Files: ScreenBar, PrepBuddyShell, TasksScreen, TaskCard, TaskPresentation, TaskEditor, TopicPicker, TaskViewModel, ChecklistsScreen, SeedSettings, StudyScreen, ReviseScreen, TopicScreen, picker themes, filter icon, ShellTest, TaskPresentationTest, PLAN and TASKS.
+- Verified: `.\gradlew.bat --offline --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest` initially built both APKs with 49/50 JVM tests passing. ShellTest.tasksAndChecklistActionsUpdateToday timed out waiting for the second copy message at line 184. Moved the snackbar host above the task and checklist buttons to prevent interception. Retried the same command without adding delays. Both APK tasks succeeded. XML showed 50/50 passing, zero skipped, 29 plain and 21 Robolectric. Grouping, clock formats, year changes, hidden-task View, subject search, linked notes, Back and a second Add to today with zero additional copies were exercised.
+- Verified: `git diff --exit-code ac36c87 -- app/schemas app/src/main/java/com/prepbuddy/app/domain app/src/main/java/com/prepbuddy/app/data/TaskRepository.kt` clean. No changes to persistence, rule calculation or schema.
+- Decisions: All shows only open occurrences. Today still permits unticking. Serialize copy requests and use existing checklist ID plus local date. Any surviving copy, including a completed one, prevents copying that list again that day. Existing duplicates are left alone.
+- Unverified: instrumentation execution, actual keyboard and native pickers, rapid X300 taps, clock-format settings, old links and user data across Update, landscape and physical screen fit. Final lint pending.
+- Commit: P2-07b: refine task views, checklist navigation and topic linking

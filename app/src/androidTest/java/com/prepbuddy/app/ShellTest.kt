@@ -29,7 +29,7 @@ class ShellTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun tab(name: String) = compose.onNode(hasText(name) and hasClickAction())
+    private fun tab(name: String) = compose.onNodeWithTag("tab-$name")
 
     private fun read(title: String) {
         reveal(title)
@@ -112,19 +112,19 @@ class ShellTest {
             compose.onNodeWithText("DSA patterns › Arrays", useUnmergedTree = true)
                 .performScrollTo().performTouchInput { click() }
             awaitText("Arrays")
-            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due 2027-01-01"))
-            compose.onNodeWithText("In revision · Next due 2027-01-01").assertIsDisplayed()
+            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due Today"))
+            compose.onNodeWithText("In revision · Next due Today").assertIsDisplayed()
             compose.onNodeWithText("Back").performClick()
             compose.onNodeWithText("Done").performScrollTo().performClick()
             awaitText("Nothing due today")
             compose.onNodeWithText("History").performClick()
-            awaitText("2027-01-01 · Medium · Step 1 → 2")
+            awaitText("Today · Medium · Step 1 → 2")
             tab("Subjects").performClick()
             reveal("DSA patterns")
             compose.onNodeWithText("DSA patterns").performClick()
             read("Arrays")
-            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due 2027-01-04"))
-            compose.onNodeWithText("In revision · Next due 2027-01-04").assertIsDisplayed()
+            compose.onNodeWithTag("topic-notes").performScrollToNode(hasText("In revision · Next due Mon, 4 Jan"))
+            compose.onNodeWithText("In revision · Next due Mon, 4 Jan").assertIsDisplayed()
         } finally {
             compose.activityRule.scenario.close()
             db.close()
@@ -156,10 +156,10 @@ class ShellTest {
         compose.onNodeWithText("Save").performClick()
         awaitText("Read chapter")
         compose.onNodeWithContentDescription("Complete Read chapter").performClick()
-        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithTag("filter-Done").performScrollTo().performClick()
         awaitText("Read chapter")
         compose.onNodeWithContentDescription("Complete Read chapter").assertIsOn().performClick()
-        compose.onNodeWithText("Today").performClick()
+        compose.onNodeWithTag("filter-Today").performScrollTo().performClick()
         compose.onNodeWithText("Checklists").performClick()
         fun add(button: String, title: String) {
             compose.onNodeWithText(button).performClick()
@@ -174,16 +174,19 @@ class ShellTest {
         compose.waitUntil(30_000) {
             compose.onAllNodes(isOn()).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Reset").performClick()
+        compose.onNodeWithText("Reset").performScrollTo().performClick()
         awaitText("Run saved and ticks cleared")
         compose.onNodeWithContentDescription("Tick Notebook").assertIsOff()
         compose.mainClock.advanceTimeBy(12_000)
         compose.onNodeWithText("Add to today").performClick()
         awaitText("Added 1 to today")
-        compose.onNodeWithText("All checklists").performClick()
-        compose.onNodeWithText("Back to tasks").performClick()
+        compose.onNodeWithText("Add to today").performClick()
+        awaitText("Added 0 to today · Already copied")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithTag("pane-Tasks").performClick()
+        compose.onNodeWithTag("filter-Today").assertIsSelected()
         compose.waitUntil(30_000) {
-            compose.onAllNodesWithText("2 shown", substring = true).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("2 open", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("tasks-list").performScrollToNode(hasText("Notebook"))
         compose.onNodeWithText("Notebook").performScrollTo().assertIsDisplayed()
@@ -273,7 +276,7 @@ class ShellTest {
         awaitText("In progress  ·  0 / 1 done")
         compose.onNodeWithTag("study-list").performScrollToIndex(0)
         assertSummary(1, 28)
-        compose.onNodeWithText("‹  Subjects").performClick()
+        compose.onNodeWithContentDescription("Back").performClick()
         assertSummary(1, 133)
         reveal("DSA patterns")
         compose.onNodeWithText("In progress  ·  1 / 28 done").assertExists()
@@ -282,7 +285,7 @@ class ShellTest {
         compose.onNodeWithText("Settings").performClick()
         compose.onNodeWithText("Re-sync study material").performScrollTo().performClick()
         awaitText("Study material is up to date.")
-        compose.onNodeWithText("Back to Home").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Back").performScrollTo().performClick()
         assertSummary(1, 133)
         tab("Subjects").performClick()
         reveal("DSA patterns")
@@ -310,5 +313,30 @@ class ShellTest {
         } finally {
             runBlocking { repository.set(original) }
         }
+    }
+
+    @Test fun hiddenTaskLinksToNotesAndReturnsToItsFilter() {
+        awaitText("8 subjects · 133 topics")
+        tab("Tasks").performClick()
+        compose.onNodeWithTag("filter-All").assertIsSelected()
+        compose.onNodeWithTag("filter-Upcoming").performScrollTo().performClick()
+        compose.onNodeWithText("+ Task").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Drill")
+        compose.onNodeWithText("Link a topic").performScrollTo().performClick()
+        compose.onNodeWithText("Select subject").performClick()
+        compose.onNodeWithText("DSA patterns").performScrollTo().performClick()
+        compose.onNodeWithText("Select topic").performScrollTo().performClick()
+        compose.onNodeWithText("Search topics").performScrollTo().performTextInput("Prefix")
+        compose.onNodeWithText("Prefix sums").performScrollTo().performClick()
+        compose.onNodeWithText("Save").performClick()
+        awaitText("Task added for Today.")
+        compose.onNodeWithText("View").performClick()
+        awaitText("Drill")
+        compose.onNodeWithTag("filter-Today").assertIsSelected()
+        compose.onNodeWithText("DSA patterns › Prefix sums").performScrollTo().performClick()
+        awaitText("Prefix sums")
+        compose.onNodeWithText("Back").performClick()
+        awaitText("Drill")
+        compose.onNodeWithTag("filter-Today").assertIsSelected()
     }
 }

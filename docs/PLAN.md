@@ -158,3 +158,7 @@ The Compose test rule uses Espresso for UI synchronization. Pin Espresso 3.7.0 f
 P2-07a defines both complete Material palettes, type scale, shapes and Space in ui/Theme.kt. Use surface for cards, background for pages, primary for actions, secondaryContainer for selection and inverseSurface for snackbars. Pair each fill with its on-colour. Use labelled priority ink and never rely on colour alone. Timer, stats, heatmap and rings should reuse these roles with readable values and accessible summaries. Allow wrapping and scrolling at system font scale and keep targets at least 48 dp.
 
 Preferences DataStore persists the single theme choice asynchronously through the application container and ThemeViewModel. System follows the phone and an explicit choice also sets system bar icon contrast. No Room preference table, schema change or separate theme library is needed.
+
+### B2a task presentation
+
+P2-07b supersedes the old All screen description. All groups open items by Overdue, Today, Upcoming and No date, retaining priority and time order. Done remains separate. The existing domain query still includes checked tasks and ended rules. Filtering is display-only. Tasks and Checklists share a selector. The topic picker uses current tree IDs, including subjects, with a searchable list under one subject. Checklist taps serialize in the ViewModel, checking for any existing non-deleted same-day copy by checklist ID before requesting a copy. Undo or removing all copies permits copying again. No additional stored flags are required.

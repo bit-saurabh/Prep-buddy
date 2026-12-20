@@ -11,13 +11,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 private enum class Edit { CREATE, RENAME, ADD, ITEM }
 
 @Composable
-internal fun ChecklistsScreen(model: TaskViewModel, back: () -> Unit) {
+internal fun ChecklistsScreen(model: TaskViewModel, snack: SnackbarHostState, back: () -> Unit) {
     val lists by model.lists.collectAsStateWithLifecycle()
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
     var editing by rememberSaveable { mutableStateOf<Edit?>(null) }
@@ -25,19 +24,20 @@ internal fun ChecklistsScreen(model: TaskViewModel, back: () -> Unit) {
     val list = lists.find { it.id == selected }
     fun leave() { if (selected == null) back() else selected = null }
     BackHandler { leave() }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item {
-                TextButton(onClick = ::leave) { Text(if (list == null) "Back to tasks" else "All checklists") }
-                PageTitle(list?.name ?: "Checklists")
-            }
+    Column(Modifier.fillMaxSize().padding(horizontal = Space.page)) {
+        if (list == null) {
+            ScreenBar("Checklists")
+            TaskPanes(true) { if (!it) back() }
+        } else ScreenBar(list.name, back = ::leave)
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = Space.medium),
+            verticalArrangement = Arrangement.spacedBy(Space.medium)) {
             if (list == null) {
-                if (lists.isEmpty()) item { Text("Create a reusable list for your next study session.") }
+                if (lists.isEmpty()) item { EmptyAction("No checklists yet", "Create checklist") { editing = Edit.CREATE } }
                 items(lists, key = { it.id }) { row ->
                     OutlinedCard(onClick = { selected = row.id }, modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(16.dp)) {
+                        Column(Modifier.padding(Space.page)) {
                             Text(row.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${row.items.count { it.checked }} of ${row.items.size} checked")
+                            Text("${row.items.count { it.checked }}/${row.items.size} done")
                         }
                     }
                 }
@@ -59,13 +59,20 @@ internal fun ChecklistsScreen(model: TaskViewModel, back: () -> Unit) {
                         TextButton(onClick = { itemId = row.id; editing = Edit.ITEM }) { Text("Edit") }
                     }
                 }
+                if (list.items.isNotEmpty()) item {
+                    HorizontalDivider()
+                    Text("Reset records a completed run and clears the ticks.",
+                        Modifier.padding(vertical = Space.small), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { model.reset(list.id) }) { Text("Reset") }
+                }
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        SnackbarHost(snack)
+        FlowRow(Modifier.fillMaxWidth().padding(vertical = Space.small),
+            horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.End)) {
             if (list == null) {
                 Button(onClick = { editing = Edit.CREATE }) { Text("+ Checklist") }
             } else {
-                TextButton(onClick = { model.reset(list.id) }, enabled = list.items.isNotEmpty()) { Text("Reset") }
                 OutlinedButton(onClick = { editing = Edit.ADD }) { Text("+ Item") }
                 Button(onClick = { model.copyToToday(list.id) }, enabled = list.items.isNotEmpty()) {
                     Text("Add to today")
