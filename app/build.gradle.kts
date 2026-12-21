@@ -62,8 +62,8 @@ android {
         applicationId = "com.prepbuddy.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.7.0"
+        versionCode = 13
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -76,7 +76,11 @@ android {
     }
     buildTypes {
         debug { signingConfig = stable }
-        release { signingConfig = stable }
+        release {
+            signingConfig = stable
+            // Preserve the code paths exercised in the debug JVM suite for this handoff.
+            isMinifyEnabled = false
+        }
     }
 
     compileOptions {

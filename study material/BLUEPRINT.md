@@ -1,7 +1,7 @@
 # Interview prep handbook · Blueprint
 
 **Phase 1 · Awaiting approval**  
-**Root** `C:\Users\Admin\Desktop\19-12`  
+**Root** `<repo>`  
 **Audience** Final-year candidate preparing for software engineering, full-stack and AI engineering roles across Indian campus placements, startups and product companies.
 
 The handbook will support three entry points. Look up a forgotten pattern in under a minute, practise it against tests, then explain the choice and its limits aloud. The default study day is five hours. This file specifies what will be built. Module content, repository initialization and tests wait for approval.

@@ -31,11 +31,13 @@ A separate dashboard chart, a vibration editor and speculative vendor integratio
 
 - Tasks, Checklists (both levels), Alarms and History share FloatingActionList. Buttons overlay the list with measured end padding so its last row can clear wrapped actions. Other forms scroll with their actions. Check final space and touch targets on the phone.
 - Study, revision, tasks, sessions, alarms, events and the reader use lazy rows and empty states. Home limits upcoming tasks to three. Safety copies are capped at three, Diagnostics at 200 and recurrence previews at ten. Large collections still take memory in repository snapshots.
-- The manifest has five permissions, no network or storage and non-exported receivers. RestoreReceiver handles boot, update, time, zone and exact access changes. SettingsLinks limits exact requests to API 31–32. PrepDatabase exports the tracked 15-table v1 with no destructive fallback.
+- The source manifest has five permissions, no INTERNET or storage and non-exported receivers. RestoreReceiver handles boot, update, time, zone and exact access changes. SettingsLinks limits exact requests to API 31–32. PrepDatabase exports the tracked 15-table v1 with no destructive fallback.
+
+- The 1.0.0 merged release manifest also contains WAKE_LOCK, ACCESS_NETWORK_STATE and FOREGROUND_SERVICE from AndroidX work-runtime 2.7.1, plus the app's signature-only receiver permission. No INTERNET or storage grant, and no app-defined foreground timer service.
 
 ## Lint triage
 
-Moved widget cell dimensions to xml-v31, deferred wheel position reads to semantics and individual rows, and used toUri for selected sounds. Remaining findings from the debug report follow.
+Moved widget cell dimensions to xml-v31, deferred wheel position reads to semantics and individual rows, and used toUri for selected sounds. The release gate confirmed eight remaining debug lint warnings and zero errors.
 
 | Warning | Disposition |
 |---|---|

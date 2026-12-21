@@ -47,7 +47,7 @@ The Phase 1 review (2388b4c), Room (2f90a96), seed import (c9664d9) and P2-03 ar
 - Android device tests executed: 0. Instrumentation APK assembled successfully. Manual checklist pending.
 
 ### Owner handoff
-- App APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- App APK: `<repo>\app\build\outputs\apk\debug\app-debug.apk`
 - SHA-256: `C72717E0614396B71D894FE8A5FD620EE1374CC87029BA1765B371DD533193B7`
 - Follow docs/PART-A-CHECK.md. Copy the APK into Download, open it and choose Update over the existing app. Never uninstall or clear data. Expect Home 0.2.0, 8 subjects and 133 topics. Set Arrays to Done and Strings to In progress. Expect DSA 1/28 and overall 1/133. Force-stop via App info, reopen, then run Settings → Re-sync study material twice. Expect the same counts and statuses.
 
@@ -76,7 +76,7 @@ Did the X300 update, reopen and retain both topic statuses after Re-sync? Please
 - Decisions, surprises, blockers: The first UI run returned Union-find offscreen. Each destination now owns its app bars and insets so the outgoing tree keeps its viewport. Legacy JVM graphics still measured a different return offset and no overflow for a long JavaScript line. Using Robolectric native graphics for real font metrics passed the original position tolerance and horizontal movement assertions. No reader test was skipped or weakened.
 
 ### Part A+ handoff
-- Debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- Debug APK: `<repo>\app\build\outputs\apk\debug\app-debug.apk`
 - SHA-256: `F6E90628F53CE47DFBB762A4142D16FB32868BFE54A7E9D0AC2568F15A9C2444`
 - Follow docs/PART-A-PLUS-CHECK.md. Record the existing counts, copy the APK into Download, choose Update and compare counts before marking anything. Never uninstall or clear storage. Check full Arrays notes, Union-find return position, React hooks horizontal and vertical scrolling, custom topics, marking Done, rotation and larger fonts.
 - Stopped after P2-04. No tasks, checklists, revision, theme, dashboard or new Settings work.
@@ -121,7 +121,7 @@ Did Update preserve the existing X300 counts and did the reading, status, scroll
 ## Phase 2: Part B1  [status: awaiting owner device check]
 
 ### Handoff
-- Signed debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- Signed debug APK: `<repo>\app\build\outputs\apk\debug\app-debug.apk`
 - `Get-FileHash .\app\build\outputs\apk\debug\app-debug.apk -Algorithm SHA256` returned `C58DB758106CF3EBDADC721686EB239FBA0AA570C62E67E790B8489F6E5D4654`.
 - Follow [the X300 checklist](docs/PART-B1-CHECK.md). Record existing counts first, copy only the app APK to Download, choose Update and compare the data. Never uninstall or clear storage. Check tasks, recurrence, checklists, backfilled Arrays, notes, ratings, opt-out, force-stop and Undo. **While the clock is moved forward, only LOOK at screens. Do not complete, rate or edit anything, because that saves future dates.** Restore Automatic date and time before any writes.
 - Part B1 stops at P2-06. P2-07 and later remain open. No dark mode, dashboard or Settings work.
@@ -492,3 +492,33 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Decisions — Owner reports Phases 1–3 passed. M3 and M4 overlap, midnight and longer observation are optional. Counts distinguish prior full suite from E2 filters.
 - Not verified — Fresh machine provisioning, Phase 4 X300 install, timing, menus, scroll, SAF, clipboard, widget, daily use and instrumentation execution.
 - Commit `P4-E3: document the X300 checks and clean signing setup`
+
+## Phase 4 · E4 · signed 1.0.0 (13) [complete]
+- 2026-12-21 · app/build.gradle.kts, .gitignore, docs/GAPS.md, docs/TEST-REPORT.md, checkpoint, privacy edits below. Commit `P4-E4: verify and deliver signed 1.0.0 build 13`.
+- `gradlew.bat --offline :app:testDebugUnitTest --tests '*SeedTest' --tests '*SeedDatabaseTest'` passed 9/9, confirming 8 subjects and 133 topics after redaction.
+- `.\gradlew.bat --offline --no-daemon --max-workers=2 --continue --console=plain :app:assembleRelease :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` passed in 12m 30s. 140/140 passed, zero skipped, lint 0 errors and 8 documented warnings. Minification off to keep tested code paths.
+- `apksigner.bat verify --verbose --print-certs` verified one v2 signer on both builds and equal SHA-256 certificate digests against the hash-checked 0.7.0 APK. `aapt2.exe dump badging` confirmed com.prepbuddy.app 1.0.0 (13), no INTERNET or storage. WorkManager adds ACCESS_NETWORK_STATE, WAKE_LOCK and FOREGROUND_SERVICE.
+- `Get-FileHash -Algorithm SHA256` · `app/build/outputs/apk/release/app-release.apk` · `39987F72176F0B940B016705A92F10DE034AB15C49EA8C914153847F9FD5E365`.
+- Not verified — X300 update, real alarms, reboot, widget, menus, midnight, theme, scrolling, backup, daily use and instrumentation execution. See docs/DEVICE-TEST.md.
+
+### E4 privacy review
+
+`git grep` found the owner name in instruction.md §0, one absolute root in BLUEPRINT, three APK paths in progress.md and five path occurrences across four lines in docs/progress-archive.md. Used `<owner>`, `<repo>` and `<sdk>`. No personal email matches. `git check-ignore` and `git ls-files` confirmed local properties, signing files, keystores, .local-tools, APKs and outputs ignored and untracked. Git history may still contain names, paths and author metadata. Publish a fresh repository from reviewed tracked files only, excluding .git and all ignored material.
+
+[Exact before and after lines on this PC](.local-tools/phase4-private-lines.md) are kept outside Git so the old personal values do not return to the public log. PowerShell compared both replacements against HEAD and `git diff --numstat` confirmed exactly one line per protected file. Preserved BLUEPRINT's two trailing spaces for its Markdown line break.
+
+| File and line | Before in private comparison | After |
+|---|---|---|
+| instruction.md 9 | [Owner line](.local-tools/phase4-private-lines.md#L5) | `- **Owner:** <owner>, final-year CS student. Strong in JavaScript, React and Node. New to Kotlin and Android. He builds this for his own daily use.` |
+| study material/BLUEPRINT.md 4 | [Root line](.local-tools/phase4-private-lines.md#L14) | ``**Root** `<repo>``` |
+
+### Install 1.0.0 over the existing app
+
+1. Finish any timer. In Settings → Backup tap Export backup, choose a local file and expect “Backup exported.”
+2. Record a topic status, a task, theme, goal and session total. Note a future alarm time and the widget's totals.
+3. Compare the release file's SHA-256 above, then [copy it to Download](docs/SETUP.md#install-by-file-copy). Stop on a mismatch.
+4. Tap the APK in the phone file manager and choose Update. If blocked, record the installer text and keep the app and data intact.
+5. Open Settings → About. Expect Prep Buddy 1.0.0 (build 13). Check the recorded theme and goal.
+6. Open Subjects, Tasks and Timer → History. Expect the same status, task and total.
+7. Check Timer → Alarms and Settings → Diagnostics. Expect the same enabled time and a schedule after update. Confirm one alert when due.
+8. Tap the existing widget to reach Home. Save a stopwatch session over the minimum. Expect one History group and updated totals. Continue with [the full checks](docs/DEVICE-TEST.md).

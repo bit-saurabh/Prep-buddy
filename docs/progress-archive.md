@@ -12,7 +12,7 @@
 ### P1-02: Inspect Windows toolchain
 - Date: 2026-12-18
 - What changed (key files): Recorded the baseline here. Started local tool setup in .local-tools (excluded from version control).
-- Verified (command and result): `java -version` and `javac -version` both 22.0.2, JAVA_HOME points to JDK 22. `where.exe` found no gradle, sdkmanager, emulator or adb on PATH. No SDK in the standard user directory, SDK environment variables, Gradle wrapper or AVD found. `C:\platform-tools\adb.exe version` reported 1.0.41 (37.0.1). `C:\platform-tools\adb.exe devices -l` started the server and listed zero devices.
+- Verified (command and result): `java -version` and `javac -version` both 22.0.2, JAVA_HOME points to JDK 22. `where.exe` found no gradle, sdkmanager, emulator or adb on PATH. No SDK in the standard user directory, SDK environment variables, Gradle wrapper or AVD found. `<sdk>\platform-tools\adb.exe version` reported 1.0.41 (37.0.1). `<sdk>\platform-tools\adb.exe devices -l` started the server and listed zero devices.
 - Not verified / needs device test: No authorized phone or running emulator. Vivo model and OS unknown.
 - Commit: P1-02: record toolchain baseline
 - Decisions, surprises, blockers: Sandbox ADB could not create `\.android`. Retried under the Windows owner successfully. Use the Gradle wrapper and an ignored project-local SDK. No global PATH changes.
@@ -57,8 +57,8 @@
 A single-module Compose shell with Home, Subjects, Tasks, Revise and Timer, a debug APK, tests, a seed proposal and the remaining phase checklists are ready. No tracking, seed import, data storage or other product features exist yet. From the repo root on this PC with one authorized phone, use:
 
 ```powershell
-C:\platform-tools\adb.exe install -r .\app\build\outputs\apk\debug\app-debug.apk
-C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
+<sdk>\platform-tools\adb.exe install -r .\app\build\outputs\apk\debug\app-debug.apk
+<sdk>\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 ```
 
 ### Known issues
@@ -121,7 +121,7 @@ C:\platform-tools\adb.exe shell am start -W -n com.prepbuddy.app/.MainActivity
 ### Phase summary
 Phase 1 close-out is ready for the owner. Commits 0a2178c, 0f337ca and d29b532 cover signing, exact-alarm declarations and setup. The APK still contains only the themed five-tab shell. No Phase 2 work started. No licenses accepted.
 
-- Debug APK: `C:\Users\Admin\Desktop\prep-buddy\app\build\outputs\apk\debug\app-debug.apk`
+- Debug APK: `<repo>\app\build\outputs\apk\debug\app-debug.apk`
 - SHA-256: `7E8C29F4AEDFDAE6166EABD83013A3264C6D4DD8BB0A2610993D56BE3427CB90`
 - The account owner can review SDK terms manually from the repository root using `& ".\.local-tools\sdk\cmdline-tools\20.0\bin\sdkmanager.bat" "--sdk_root=$PWD\.local-tools\sdk" --licenses`. This is a PC setup step, independent of installing the APK.
 

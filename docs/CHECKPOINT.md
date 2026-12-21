@@ -9,8 +9,8 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 ## Milestones
 - E1 Audit requirements and PLAN → GAPS with phone links — done · d84402b
 - E2 Fix bugs, lint, tests, permissions, UI and lists — done · 4a98844
-- E3 DEVICE-TEST, TEST-REPORT, README, SETUP — in progress
-- E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — not started
+- E3 DEVICE-TEST, TEST-REPORT, README, SETUP — done · eee2aab
+- E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — in progress
 - C0 Reader tests, caching, timing, tree snapshot and content checks — not started
 - C1 First three DSA topics and style stop — not started
 - C2 Remaining DSA — not started
@@ -23,14 +23,14 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 - C9 Aptitude, introduction and HR — not started
 - C10 Corpus, re-sync preserving progress, 1.1.0 gate, docs and six-step update, stop — not started
 ## Now
-E3 · handoff documentation
-- Write numbered owner checks.
-- Separate owner, local and pending results.
-- Document build, setup, signing and privacy.
+E4 · 1.0.0 release
+- Scrub tracked personal data and rerun seed tests.
+- Gate release 1.0.0 (13) and verify original signer.
+- Record digest, APK path and update checklist.
 ## Uncommitted work
 Yes — post-commit checkpoint only.
 ## Next action
-Trace labels to the app and write DEVICE-TEST.md.
+Apply the two approved protected-line redactions and scrub logs.
 ## Decisions
 - Prior phase phone checks passed by owner report. Separate Phase 4 device checks remain open.
 - Owner permits only name in instruction.md §0 and root path in BLUEPRINT to be redacted. Record line changes and rerun seed tests.

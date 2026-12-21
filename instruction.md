@@ -6,7 +6,7 @@ Read this whole file at the start of every phase. It is the single source of tru
 
 ## 0. How we work
 
-- **Owner:** Saurabh, final-year CS student. Strong in JavaScript, React and Node. New to Kotlin and Android. He builds this for his own daily use.
+- **Owner:** <owner>, final-year CS student. Strong in JavaScript, React and Node. New to Kotlin and Android. He builds this for his own daily use.
 - **Roles:** Codex writes and verifies the code. Claude (a separate chat) acts as reviewer and narrator. Between phases the owner pastes `progress.md` into that chat, so `progress.md` must be accurate and readable without any other context.
 - **Four phases**, each ending with a gate (section 10). Never start work that belongs to a later phase. Each phase prompt begins by reviewing the previous phase.
 - **Honesty rule:** never claim something works unless you ran it. For every task say what you verified (command and result) and what you could NOT verify. "Could not verify on a real device" is a perfectly good answer. A false "done" is not.
