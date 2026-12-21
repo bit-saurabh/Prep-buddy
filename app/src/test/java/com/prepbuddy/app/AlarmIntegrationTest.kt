@@ -29,7 +29,7 @@ class AlarmIntegrationTest {
         scheduler.rescheduleAll("OPEN")
         assertEquals(listOf(first), scheduler.scheduled.first())
         val timer = app.container.timer
-        val state = timer.apply(TimerCommand.START, 0, TimerSetup(TimerMode.COUNTDOWN, 2)).state
+        val state = timer.apply(TimerCommand.START, 0, TimerSetup(TimerMode.COUNTDOWN, 120)).state
         assertTrue(state.alarm() in scheduler.scheduled.first())
         val paused = timer.apply(TimerCommand.PAUSE, state.generation).state
         assertEquals(listOf(first), scheduler.scheduled.first())

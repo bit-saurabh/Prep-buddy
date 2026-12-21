@@ -38,6 +38,8 @@ class SettingsPersistenceTest {
             assertEquals(42L, defaults.first().setup.nodeId)
             assertEquals(listOf(42L), defaults.first().recent)
         }
+        open("duration") { remember(null, 87) }
+        open("duration") { assertEquals(87, defaults.first().setup.countdownSeconds) }
         open("screen") { setScreen(true) }
         open("screen") { assertTrue(defaults.first().keepScreenOn) }
         open("minimum") { setMinimum(3) }

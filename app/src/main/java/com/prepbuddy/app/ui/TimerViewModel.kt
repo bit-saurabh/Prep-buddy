@@ -79,7 +79,11 @@ internal class TimerViewModel(
                 if (command == TimerCommand.START && result.state.generation == generation?.plus(1) &&
                     result.state.status == TimerStatus.RUNNING) {
                     selection.value = null
-                    save { preferences.remember(result.state.setup.nodeId) }
+                    val started = result.state.setup
+                    save {
+                        preferences.remember(started.nodeId,
+                            started.countdownSeconds.takeIf { started.mode == TimerMode.COUNTDOWN })
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e

@@ -16,7 +16,8 @@ internal data class TimerDefaults(
 
 internal class TimerPreferences(private val store: DataStore<Preferences>) {
     private val mode = stringPreferencesKey("timer_mode")
-    private val countdown = intPreferencesKey("countdown_minutes")
+    private val oldCountdown = intPreferencesKey("countdown_minutes")
+    private val countdown = intPreferencesKey("countdown_seconds")
     private val focus = intPreferencesKey("focus_minutes")
     private val shortBreak = intPreferencesKey("short_break_minutes")
     private val longBreak = intPreferencesKey("long_break_minutes")
@@ -39,7 +40,7 @@ internal class TimerPreferences(private val store: DataStore<Preferences>) {
         )
         TimerDefaults(
             TimerSetup(TimerMode.entries.find { it.name == p[mode] } ?: TimerMode.STOPWATCH,
-                p[countdown] ?: 25, options, p[node]),
+                Countdown.restore(p[countdown], p[oldCountdown]), options, p[node]),
             p[minimum] ?: 1, p[screen] ?: false, p[recent].ids(),
         )
     }
@@ -49,7 +50,8 @@ internal class TimerPreferences(private val store: DataStore<Preferences>) {
     suspend fun configure(setup: TimerSetup) {
         store.edit { p ->
             p[mode] = setup.mode.name
-            p[countdown] = setup.countdown
+            p[countdown] = setup.countdownSeconds
+            p.remove(oldCountdown)
             val options = setup.pomodoro
             p[focus] = options.focus
             p[shortBreak] = options.shortBreak
@@ -60,8 +62,12 @@ internal class TimerPreferences(private val store: DataStore<Preferences>) {
         }
     }
 
-    suspend fun remember(id: Long?) {
+    suspend fun remember(id: Long?, duration: Int? = null) {
         store.edit { p ->
+            if (duration != null) {
+                p[countdown] = duration
+                p.remove(oldCountdown)
+            }
             if (id == null) p.remove(node) else {
                 p[node] = id
                 p[recent] = (listOf(id) + p[recent].ids()).distinct().take(4).joinToString(",")

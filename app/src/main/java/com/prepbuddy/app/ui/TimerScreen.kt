@@ -118,7 +118,7 @@ private fun TimerFace(
     }
     val remaining = if (idle) when (setup.mode) {
         TimerMode.STOPWATCH -> null
-        TimerMode.COUNTDOWN -> setup.countdown * MINUTE_MS
+        TimerMode.COUNTDOWN -> setup.countdownSeconds * 1000L
         TimerMode.POMODORO -> setup.pomodoro.focus * MINUTE_MS
     } else state.durationMs?.minus(state.elapsed(now))
     val digits = if (finished) timerDigits(snapshot.groupMs)
@@ -144,7 +144,10 @@ private fun TimerFace(
                 Text(state.phase?.let { "${it.label} · Cycle ${state.cycle}$target" } ?: setup.mode.label,
                     textAlign = TextAlign.Center)
             }
-            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val picking = idle && setup.mode == TimerMode.COUNTDOWN
+            val wheels = if (picking) rememberCountdown(setup.countdownSeconds) else null
+            if (wheels != null) CountdownPicker(wheels)
+            else BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 // Keep the complete time on one line even when a long stopwatch gains an hours field.
                 val fit = maxWidth.value / (digits.length * 0.66f * LocalDensity.current.fontScale)
                 Text(digits, fontSize = minOf(58f, fit).sp, fontFamily = FontFamily.Monospace,
@@ -155,7 +158,9 @@ private fun TimerFace(
                     else "Below the ${defaults.minimumMinutes} min minimum. This session hasn’t been saved.",
                     textAlign = TextAlign.Center)
             }
-            TimerActions(model, snapshot, setup, defaults.minimumMinutes, ready)
+            val chosen = wheels?.duration
+            TimerActions(model, snapshot, if (chosen?.canStart == true) setup.copy(countdownSeconds = chosen.total) else setup,
+                defaults.minimumMinutes, ready && (wheels == null || (wheels.settled && wheels.duration.canStart)))
             Text("Today: ${snapshot.todayMs(now) / MINUTE_MS} min", style = MaterialTheme.typography.titleMedium)
         }
     }
@@ -211,22 +216,11 @@ private fun SetupControls(
     model: TimerViewModel, setup: TimerSetup, defaults: TimerDefaults,
     names: Map<Long, String>, tree: StudyTree?,
 ) {
-    var custom by rememberSaveable { mutableStateOf(false) }
     var options by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var minimum by rememberSaveable { mutableStateOf(false) }
     when (setup.mode) {
-        TimerMode.COUNTDOWN -> {
-            Text("Duration in minutes", style = MaterialTheme.typography.labelLarge)
-            val presets = listOf(15, 25, 45, 60)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small)) {
-                presets.forEach { minutes ->
-                    FilterChip(setup.countdown == minutes, { model.configure(setup.copy(countdown = minutes)) },
-                        label = { Text("$minutes") })
-                }
-                FilterChip(setup.countdown !in presets, { custom = true }, label = { Text("Custom") })
-            }
-        }
+        TimerMode.COUNTDOWN -> Unit
         TimerMode.POMODORO -> {
             val p = setup.pomodoro
             Text("${p.focus} min focus · ${p.shortBreak} min break · ${p.longBreak} min long break")
@@ -247,10 +241,6 @@ private fun SetupControls(
             model.assign(it)
             picking = false
         }
-    }
-    if (custom) MinutesDialog("Custom countdown", setup.countdown, { custom = false }) {
-        model.configure(setup.copy(countdown = it))
-        custom = false
     }
     if (options) PomodoroSheet(setup.pomodoro, { options = false }) {
         model.configure(setup.copy(pomodoro = it))

@@ -43,7 +43,7 @@ class TimerRepositoryTest {
     @Test fun racingOpenAndReceiverClaimOneAlertAndIgnoreStaleActions() = runBlocking {
         val posted = mutableListOf<Occurrence>()
         repo.onTransition = { _, due -> if (due != null) posted += due }
-        val start = act(START, TimerSetup(TimerMode.COUNTDOWN, 2))
+        val start = act(START, TimerSetup(TimerMode.COUNTDOWN, 120))
         val paused = repo.apply(PAUSE, start.state.generation)
         val live = repo.apply(RESUME, paused.state.generation)
         assertEquals(live, repo.apply(STOP, paused.state.generation))
@@ -109,7 +109,7 @@ class TimerRepositoryTest {
     }
 
     @Test fun reopenPastCountdownSavesPlannedEndOnceAndAcknowledgmentSurvivesRestart() = runBlocking {
-        val start = act(START, TimerSetup(TimerMode.COUNTDOWN, 2))
+        val start = act(START, TimerSetup(TimerMode.COUNTDOWN, 120))
         val id = requireNotNull(start.state.groupId)
         val expected = time + 2 * MINUTE_MS
         time += 60 * MINUTE_MS
@@ -158,7 +158,7 @@ class TimerRepositoryTest {
         assertTrue(act(STOP).saved)
         act(ACKNOWLEDGE)
         minimum = 3
-        act(START, TimerSetup(TimerMode.COUNTDOWN, 1))
+        act(START, TimerSetup(TimerMode.COUNTDOWN, 60))
         time += 2 * MINUTE_MS
         val short = act(RECONCILE)
         assertEquals(TimerStatus.FINISHED, short.state.status)

@@ -7,7 +7,7 @@ import kotlin.test.*
 class TimerTest {
     private var now = 0L
     private fun start(mode: TimerMode, options: Pomodoro = Pomodoro()) =
-        TimerState().start(TimerSetup(mode, countdown = 2, pomodoro = options), "group", now)
+        TimerState().start(TimerSetup(mode, countdownSeconds = 120, pomodoro = options), "group", now)
 
     @Test fun stopwatchClosesOnlyActiveSlicesAndClampsRollback() {
         val timer = start(TimerMode.STOPWATCH)

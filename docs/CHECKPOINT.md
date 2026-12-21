@@ -1,36 +1,33 @@
-# Phase 3 · C+D · Streaks, goals, alarms and notifications · 0.6.0 (11)
+# Phase 3 · E+F+X · UI fixes, alarms, stats, backup and widget · 0.7.0
 ## Scope and rules
-Step 0 read AGENTS and checkpoint only, B complete, git status + incremental unit build and two-line review done. No APK, assembly or lint until M7. No clean, long logs or polling. Filter tests per change, retain tests and update changed UI labels. Stop on second identical test failure.
-Room v1 only. Stop and propose any required migration. Reuse B session aggregation for all minutes. No INTERNET, foreground service, Part E or widget. Keep original signing. No device tooling. File-copy APK only.
-M1 threshold 30 configurable, current through today or yesterday, all-time longest, one optional rest per Monday week including future days this week. Qualifying wins. Home streak card to six-month Canvas heatmap and daily sessions/mark/unmark. Test boundaries, edits and recalculation.
-M2 daily 240 min and optional weekly goals from Settings/Home. Rings then streak, Start studying (idle last subject), existing cards. Test zero, unset, Monday and overflow.
-M3 first PLAN Notifications and alarms ≤40 lines with current API 37 docs, failure cases and duplicate guard. POST_NOTIFICATIONS, USE_EXACT_ALARM, SCHEDULE through 32, boot and vibrate. In-context explanation/request. Six channels versioned by sound/vibration. One next alarm per reminder, setAlarmClock with show intent for study/timer, exact idle for others.
-Cold idempotent fire/boot/update/time/zone receivers. Recompute on start/settings. Private scheduled/due, fired, suppressed/reason, posted, denial and reschedule events. Test scheduling, API branches, suppression.
-M4 Settings Reminders multiple study labels, weekdays, optional subject, time. Off defaults revision 08, nudge 18, risk 21. System/picked/silent and vibration. Recheck database at fire: due count, zero study, active streak below threshold without rest and minutes remaining. Route taps Revise/Timer/Streak. Test conditions.
-M5 exact countdown/phase end once across concurrent opens, rearm auto, cancel on pause/stop. Ongoing chronometer countdown or elapsed, static paused, repository Pause/Resume/Stop, repost on open and remove when done. Test decisions and duplicates.
-M6 reliability live permission, exact access, battery and last fire with safe settings links. Generic unreadable vivo toggles. Real immediate notification and 1 minute alarm tests logged. Diagnostics events and scheduled count.
-M7 bump version. Single gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop and log 5 min lint stall. Retry failures only then gate. Signed APK path, SHA-256 and ~14 X300 checks: update, both tests first, study +3, locked countdown 2 once, 1/1 phases, controls, revision/nudge ±study, streak/rest, goals, reboot +5.
-Overwrite checkpoint before and after milestones ≤80 lines. Commit once immediately after tests (WIP Mx if low). Log ~8 lines each incl Not verified. Stop after M7.
+Step 0 complete. C+D checkpoint done, status clean, incremental unit tests passed. Only E+F+X authorized. No Phase 4.
+No schema edits without approval (stop and propose migration, drop Once if necessary). Reuse session aggregator for minutes. Existing theme, both palettes, 48dp, large fonts. Preserve signing. No device tools, no changes to study material or instruction.md.
+Overwrite before and after each milestone. One commit per milestone immediately after filtered tests, log ~8 lines incl Not verified. WIP Mx if low budget. No clean, polling, long logs, assembly or lint before M7. Keep tests, adapt changed labels. Stop on second identical test failure or widget blocker.
+M1 idle countdown only: replace presets and input with snap LazyColumn H:M:S 0–23/59/59, highlighted, accessible step, zero disabled. Remember last used DataStore 25:00 default. Pure conversions and smoke.
+M2 verify API 37 docs in PLAN, replace low channel with silent default, public ongoing standard chronometer, short state/title/actions and alerts, repost correctly, Reliability lock settings and OriginOS note. Test decisions.
+M3 Timer | Alarms | History. Padded floating + Alarm, empty action, summary/next, enabled, editor with repeat chips/quick choices including Once, label/subject/sound/vibration, delete undo. Move out of Settings, smart link. Consent, reschedule, event log, subject tap. Fake clock/duplicate tests.
+M4 Home Stats with navigable Day/Mon Week/Month, range, total/average, accessible tappable Canvas hourly/daily time, subjects, daily task/topic/revision completions. Test boundaries, empty, midnight, averages and recurrence.
+M5 Settings Backup SAF versioned JSON all Room except event_log + all DataStore. Validate whole file incl versions/references/counts, summary confirm, verified automatic private copy, last 3 restore/export. Atomic replacement, refresh/reschedule, private events. Test full roundtrip, invalid inputs and failures. No launch recovery.
+M6 FIRST Widget PLAN ≤30 lines. One responsive Glance compact/wide with app colours, Home, streak/today/week/Running, idempotent last subject stopwatch Start or save Stop. Log actions/refresh after timer, session edits, rest/threshold, midnight, boot/update, periodic. Test snapshot, reasons, duplicates. Stop on blocker.
+M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop/log lint stall >5m. Retry failures only then gate. Verify original signature, path and SHA-256. Short X300 checklist only changes incl 4h goal/1h session, disposable restore and force-stop. Stop.
 ## Milestones
-- M1 Streaks and heatmap — done · d2031e3
-- M2 Goals and Home — done · f4a40f5
-- M3 Notification foundation — done · cde30a9
-- M4 Reminder controls and conditions — done · aee9d97
-- M5 Timer alerts and actions — done · be54d31
-- M6 Reliability and Diagnostics — done · 9fa35b0
-- M7 0.6.0 handoff — done · 8d77442
+- M1 Countdown wheels — in progress
+- M2 Lock-screen timer notification — not started · —
+- M3 Alarms tab — not started · —
+- M4 Stats — not started · —
+- M5 Backup and restore — not started · —
+- M6 Glance widget — not started · —
+- M7 0.7.0 handoff — not started · —
 ## Now
-Complete · stopped after M7
-- Completed the gate with 122 passing tests
-- Verified signer, version and SHA-256 in progress.md
-- Recorded X300 checklist in docs/TASKS.md and stopped.
+M1 · Countdown wheels
+- Inspect timer setup and persistence.
+- Add bounded duration and snap wheels.
+- Test selection, restore and UI.
 ## Uncommitted work
-Yes — only this post-commit checkpoint with the new hash.
+Yes — review and checkpoint for M1.
 ## Next action
-Stop here and await the owner’s X300 results.
+Implement and test Countdown wheels.
 ## Decisions
-- Owner authorized C+D only. Earlier device gates remain open.
-- Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
-- Only the committed Room phase transition posts. Power loss between commit and notify can lose an alert. No foreground service.
+Use the existing Room v1 schema and keep phone gates open.
 ## Not verified yet
-Instrumentation execution, X300 update, permissions, lock, alert count, sound, chronometer actions, conditions and reboot. Earlier phone gates remain open. AndroidX skipped two lifecycle lint checks.
+Remaining milestones, final gate, instrumentation execution and all vivo X300 checks.

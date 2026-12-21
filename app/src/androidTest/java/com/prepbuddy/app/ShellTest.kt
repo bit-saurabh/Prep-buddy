@@ -31,6 +31,16 @@ class ShellTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun countdownWheelStepsWithoutDragging() {
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.setContent { PrepBuddyTheme { CountdownPicker(rememberCountdown(1500)) } }
+        }
+        compose.onNodeWithContentDescription("Minutes, 25").assertExists()
+        compose.onNodeWithContentDescription("Seconds, 0")
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(1f) }
+        compose.onNodeWithContentDescription("Seconds, 1").assertExists()
+    }
+
     private fun tab(name: String) = compose.onNodeWithTag("tab-$name")
 
     private fun read(title: String) {
@@ -238,7 +248,7 @@ class ShellTest {
             val repo = TimerRepository(db, late, EventRepository(db.events(), late))
             runBlocking {
                 TimerRepository(db, start, EventRepository(db.events(), start))
-                    .apply(TimerCommand.START, 0, TimerSetup(TimerMode.COUNTDOWN, 2))
+                    .apply(TimerCommand.START, 0, TimerSetup(TimerMode.COUNTDOWN, 120))
                 repo.apply(TimerCommand.RECONCILE)
             }
             compose.runOnUiThread {

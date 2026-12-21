@@ -95,7 +95,7 @@ class SessionDatabaseTest {
 
     @Test fun singleTimerEditUpdatesFinishedAndDeletionCannotLeaveABrokenCard() = runBlocking {
         val start = midnight + MINUTE_MS
-        val timerState = TimerState().start(TimerSetup(TimerMode.COUNTDOWN, 2), "timer", start)
+        val timerState = TimerState().start(TimerSetup(TimerMode.COUNTDOWN, 120), "timer", start)
         db.timer().put(timerState.row())
         timer.apply(TimerCommand.RECONCILE)
         val original = groups().single()

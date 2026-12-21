@@ -3,7 +3,7 @@ import kotlin.test.*
 
 class TimerAlertsTest {
     @Test fun deadlinesAndStaticPause() {
-        val start = TimerState().start(TimerSetup(TimerMode.COUNTDOWN, 2), "x", 0)
+        val start = TimerState().start(TimerSetup(TimerMode.COUNTDOWN, 120), "x", 0)
         assertEquals(120000L, start.alarm()?.due)
         assertTrue(start.display(0)!!.countdown)
         val paused = start.pause(30000).state

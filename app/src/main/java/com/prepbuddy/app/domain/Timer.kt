@@ -25,11 +25,11 @@ internal data class Pomodoro(
 
 internal data class TimerSetup(
     val mode: TimerMode = TimerMode.STOPWATCH,
-    val countdown: Int = 25,
+    val countdownSeconds: Int = Countdown.DEFAULT,
     val pomodoro: Pomodoro = Pomodoro(),
     val nodeId: Long? = null,
 ) {
-    init { require(countdown > 0) }
+    init { require(countdownSeconds > 0) }
 }
 
 internal data class TimerState(
@@ -45,7 +45,7 @@ internal data class TimerState(
 ) {
     val durationMs: Long? get() = when (setup.mode) {
         TimerMode.STOPWATCH -> null
-        TimerMode.COUNTDOWN -> setup.countdown * MINUTE_MS
+        TimerMode.COUNTDOWN -> setup.countdownSeconds * 1000L
         TimerMode.POMODORO -> with(setup.pomodoro) {
             when (requireNotNull(phase)) {
                 TimerPhase.FOCUS -> focus

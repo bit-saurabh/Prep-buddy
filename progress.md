@@ -391,3 +391,14 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - `Get-FileHash -Algorithm SHA256` on `app/build/outputs/apk/debug/app-debug.apk` returned `C5B7419DF7BD8F72DFC69D12E9AAFA89EEBB037D40C6A65FEA0EA2362014D02C`.
 - Not verified — instrumentation execution, X300 retention, vendor switches, notification access, real Doze timing, sound, duplicate behavior, conditional delivery and reboot. Earlier phone gates open.
 - Commit `P3-CD-M7: verify 0.6.0 and record vivo alert checks`.
+## Review of Part C+D · 2026-12-21
+Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app:testDebugUnitTest passed in 42s with cache access after sandbox lock denial. Not verified: phone results.
+
+### P3-EFX-M1 · 2026-12-21 · complete locally
+- TimerScreen, CountdownPicker, Countdown, Timer, TimerDao, TimerPreferences, TimerViewModel and affected tests. Room durationMs already supports seconds.
+- Idle wheels have centred snap, tap, range and step actions. Start uses only a settled nonzero selection. Successful countdown starts remember seconds with legacy minute fallback.
+- ` .\gradlew.bat --offline --max-workers=2 :app:testDebugUnitTest` with --tests for CountdownTest TimerTest TimerRepositoryTest SettingsPersistenceTest TimerPresentationTest ShellTest.countdownWheelStepsWithoutDragging TimerAlertsTest AlarmIntegrationTest SessionDatabaseTest passed in 3m 17s.
+- Covered every legal second, invalid bounds, initial and remembered duration, existing timer and session simulations and a Compose adjustment.
+- Not verified — physical flings, TalkBack, font scales, X300 persistence or instrumentation execution.
+- Commit `P3-EFX-M1: set countdown seconds with accessible snap wheels`.
+

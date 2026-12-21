@@ -48,7 +48,7 @@ internal fun TimerStateRow.model(): TimerState {
         (requireNotNull(focusMs) / MINUTE_MS).toInt(), (requireNotNull(shortBreakMs) / MINUTE_MS).toInt(),
         (requireNotNull(longBreakMs) / MINUTE_MS).toInt(), requireNotNull(longEvery), autoStart, targetCycles,
     ) else Pomodoro()
-    val countdown = if (mode == TimerMode.COUNTDOWN) (requireNotNull(durationMs) / MINUTE_MS).toInt() else 25
+    val countdown = if (mode == TimerMode.COUNTDOWN) (requireNotNull(durationMs) / 1000L).toInt() else Countdown.DEFAULT
     return TimerState(
         TimerSetup(mode, countdown, options, nodeId), TimerStatus.valueOf(status), groupId, runningSince,
         accumulatedMs, phase?.let(TimerPhase::valueOf), cycle, plannedEnd, generation,
