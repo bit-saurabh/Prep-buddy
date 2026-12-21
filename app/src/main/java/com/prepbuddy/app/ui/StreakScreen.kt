@@ -86,17 +86,20 @@ internal fun StreakScreen(model: SettingsViewModel, back: () -> Unit) {
             val rest = day in d.rests
             AlertDialog(onDismissRequest = { selected = null }, title = { Text(day.friendly(d.today)) },
                 text = {
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.small)) {
-                        Text("${d.minutes[day] ?: 0} min · " + if (rest) "Rest day" else "Study day")
-                        if (rows.isEmpty()) Text("No sessions yet")
-                        rows.forEach {
-                            Text(it.group.assignment(d.summary.paths))
-                            Text(sessionRange(it.startAt, it.endAt, d.window.zone) + " · " + focusDuration(it.activeMs))
+                    LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.small)) {
+                        item { Text("${d.minutes[day] ?: 0} min · " + if (rest) "Rest day" else "Study day") }
+                        if (day.monday() == monday) item {
+                            OutlinedButton(onClick = { model.rest(day) }) {
+                                Text(if (rest) "Unmark rest day" else "Mark rest day")
+                            }
                         }
-                        if (day.monday() == monday) OutlinedButton(onClick = { model.rest(day) }) {
-                            Text(if (rest) "Unmark rest day" else "Mark rest day")
+                        error?.let { message -> item { Text(message, color = colors.error) } }
+                        if (rows.isEmpty()) item { Text("No sessions yet") }
+                        items(rows.size, key = { rows[it].group.id }) { index ->
+                            val row = rows[index]
+                            Text(row.group.assignment(d.summary.paths))
+                            Text(sessionRange(row.startAt, row.endAt, d.window.zone) + " · " + focusDuration(row.activeMs))
                         }
-                        error?.let { Text(it, color = colors.error) }
                     }
                 }, confirmButton = { TextButton(onClick = { selected = null }) { Text("Close") } })
         }

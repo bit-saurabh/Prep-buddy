@@ -4,7 +4,7 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.Settings
 import com.prepbuddy.app.MainActivity
 import com.prepbuddy.app.R
@@ -45,7 +45,7 @@ internal class Alerts(private val context: Context, private val events: EventRep
             if (quiet) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH)
         val sound = when {
             quiet || r?.sound == "SILENT" -> null
-            r?.sound == "PICKED" && r.uri != null -> Uri.parse(r.uri)
+            r?.sound == "PICKED" && r.uri != null -> r.uri.toUri()
             loud -> Settings.System.DEFAULT_ALARM_ALERT_URI
             else -> Settings.System.DEFAULT_NOTIFICATION_URI
         }

@@ -132,9 +132,9 @@ internal class ReminderScheduler(
             if (old.kind != Kind.TIMER && old.due <= now && reason !in setOf("ZONE", "TIME", "IMPORT")) {
                 store.edit { it[keys] = it[keys].orEmpty() - old.key }
                 if (old.kind != Kind.TEST || old.due == test) {
-                    deliver(old, rows)
-                    // The pre-delivery list still contains tomorrow's candidate for a one-shot.
-                    if (rows.any { it.id == old.id && it.once }) {
+                    // A stale broadcast for an edited time must leave the replacement armed.
+                    val disabledOnce = deliver(old, rows)
+                    if (disabledOnce) {
                         wanted.removeAll { it.kind == Kind.STUDY && it.id == old.id }
                     }
                 }
@@ -150,16 +150,17 @@ internal class ReminderScheduler(
         alerts.log("RESCHEDULE", reason = reason)
     }
 
-    private suspend fun deliver(item: Occurrence, rows: List<Reminder>) {
+    /** True only if delivery consumed a one-shot and disabled it in Room. */
+    private suspend fun deliver(item: Occurrence, rows: List<Reminder>): Boolean {
         alerts.log("ALARM_FIRED", item.kind, item.due)
         if (item.kind == Kind.TEST) {
             alerts.post(Kind.TEST, "Test alarm", "Your one-minute alarm fired", due = item.due)
-            return
+            return false
         }
         val r = rows.find { it.id == item.id && it.kind == item.kind && it.enabled }
         if (r == null || nextOccurrence(r, item.due - 1, ZoneId.systemDefault()) != item) {
             alerts.log("ALARM_SUPPRESSED", item.kind, item.due, "DISABLED")
-            return
+            return false
         }
         if (r.once) {
             reminders.save(r.copy(enabled = false))
@@ -173,6 +174,7 @@ internal class ReminderScheduler(
             Kind.STREAK -> "View your streak"
             else -> "Open Timer"
         }, r, item.due)
+        return r.once
     }
 
     suspend fun fire(item: Occurrence) = lock.withLock {

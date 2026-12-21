@@ -7,8 +7,8 @@ Filtered tests only except release gates E4/C10: assembleRelease, all JVM, andro
 Expand only 01–08 in order. Preserve all facts, questions, tables, code, exact H1/H2 and seed keys. No H3. H4 or bold labels. 600–1500 words, floor 500. Plain phone-friendly original examples, ≤4 columns, short code. Teach intuition, trace, trade-offs, mistakes, answered questions and 3–5 hinted exercises. Run available examples and record coverage and uncertainty in CONTENT-NOTES.
 C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches run content structure + seed tests only. Last completed topic (seedKey): none.
 ## Milestones
-- E1 Audit requirements and PLAN → GAPS with phone links — in progress
-- E2 Fix bugs, lint, tests, permissions, UI and lists — not started
+- E1 Audit requirements and PLAN → GAPS with phone links — done · d84402b
+- E2 Fix bugs, lint, tests, permissions, UI and lists — in progress
 - E3 DEVICE-TEST, TEST-REPORT, README, SETUP — not started
 - E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — not started
 - C0 Reader tests, caching, timing, tree snapshot and content checks — not started
@@ -23,16 +23,16 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 - C9 Aptitude, introduction and HR — not started
 - C10 Corpus, re-sync preserving progress, 1.1.0 gate, docs and six-step update, stop — not started
 ## Now
-E1 · requirements audit
-- Read instruction.md and PLAN.
-- Follow each requirement to source and tests.
-- Map remaining physical checks to numbered steps.
+E2 · hardening
+- Test alarm replacement and edge cases.
+- Fix scheduler, long lists and lint.
+- Check manifest, Room and affected tests.
 ## Uncommitted work
-Yes — review and checkpoint.
+Yes — post-commit checkpoint only.
 ## Next action
-Write docs/GAPS.md.
+Reproduce the stale delivery race.
 ## Decisions
 - Prior phase phone checks passed by owner report. Separate Phase 4 device checks remain open.
-
+- Owner permits only name in instruction.md §0 and root path in BLUEPRINT to be redacted. Record line changes and rerun seed tests.
 ## Not verified yet
 Phase 4 X300 checklist and instrumentation execution. Both releases and expanded corpus pending.

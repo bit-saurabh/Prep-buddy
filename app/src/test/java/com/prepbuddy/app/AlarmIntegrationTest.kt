@@ -40,6 +40,15 @@ class AlarmIntegrationTest {
         scheduler.fire(first)
         assertFalse(scheduler.reminders.reminders.first().single().enabled)
         assertTrue(scheduler.scheduled.first().isEmpty())
+        // Editing a due alarm can race a delayed receiver. Keep the new time armed.
+        scheduler.update(alarm)
+        val old = scheduler.scheduled.first().single()
+        clock.time = java.time.Instant.ofEpochMilli(old.due + 1)
+        val edited = alarm.copy(minute = alarm.minute + 5)
+        scheduler.update(edited)
+        scheduler.fire(old)
+        assertEquals(listOf(nextOccurrence(edited, clock.millis(), java.time.ZoneId.systemDefault())),
+            scheduler.scheduled.first())
         scheduler.update(alarm, delete = true)
         assertTrue(scheduler.reminders.reminders.first().isEmpty())
     }

@@ -3,6 +3,15 @@ import java.time.*
 import kotlin.test.*
 
 class AlarmTest {
+    @Test fun springGapMovesToFirstValidMinuteAndAutumnOverlapFiresOnce() {
+        val ny = ZoneId.of("America/New_York")
+        fun next(instant: String, minute: Int) = Instant.ofEpochMilli(
+            nextOccurrence(Reminder(Kind.NUDGE, enabled = true, minute = minute),
+                Instant.parse(instant).toEpochMilli(), ny)!!.due)
+        assertEquals(Instant.parse("2026-03-08T07:00:00Z"), next("2026-03-08T05:00:00Z", 150))
+        assertEquals(Instant.parse("2026-11-01T05:30:00Z"), next("2026-11-01T04:00:00Z", 90))
+        assertEquals(Instant.parse("2026-11-02T06:30:00Z"), next("2026-11-01T05:30:00Z", 90))
+    }
     private val zone = ZoneId.of("Asia/Kolkata")
     private fun at(value: String) = LocalDateTime.parse(value).atZone(zone).toInstant().toEpochMilli()
     @Test fun weekdaysAndRepeat() {

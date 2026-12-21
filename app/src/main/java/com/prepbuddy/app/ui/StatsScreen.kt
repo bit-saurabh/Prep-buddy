@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,6 +46,8 @@ internal fun StatsScreen(model: SessionViewModel, back: () -> Unit) {
         }
         PaneSwitch(PeriodSize.entries.map { it.name }, data.range.size.ordinal) { model.period(PeriodSize.entries[it]) }
         key(data.range) {
+            val subjects = remember(data.summary) { data.summary.bySubject.entries.sortedByDescending { it.value } }
+            var selectedSubject by remember(subjects) { mutableIntStateOf(0) }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.medium),
                 contentPadding = PaddingValues(bottom = Space.bottom)) {
                 item {
@@ -65,7 +68,7 @@ internal fun StatsScreen(model: SessionViewModel, back: () -> Unit) {
                         if (hours) List(24) { it.toString().padStart(2, '0') + ":00" } else dates,
                         data.time, ::minuteLabel)
                 }
-                item { SubjectsChart(data.summary) }
+                subjectsChart(data.summary, subjects, selectedSubject) { selectedSubject = it }
                 item { Bars("Tasks completed", dates, data.tasks) }
                 item { Bars("Topics completed", dates, data.topics) }
                 item { Bars("Revisions done", dates, data.revisions) }
@@ -112,24 +115,26 @@ private fun Bars(title: String, labels: List<String>, values: List<Long>, format
     }
 }
 
-@Composable
-private fun SubjectsChart(summary: SessionSummary) {
-    Chart("Time by subject", summary.totalMs == 0L) {
+private fun LazyListScope.subjectsChart(
+    summary: SessionSummary, values: List<Map.Entry<Long?, Long>>, selected: Int, select: (Int) -> Unit,
+) {
+    item {
+        Text("Time by subject", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        if (values.isEmpty()) Text("Nothing recorded for this period yet.")
+    }
+    items(values.size) { index ->
         val colors = MaterialTheme.colorScheme
-        val values = summary.bySubject.entries.sortedByDescending { it.value }
-        var selected by remember(summary) { mutableIntStateOf(0) }
-        values.forEachIndexed { index, (id, value) ->
-            val name = summary.paths[id] ?: "Unassigned"
-            val detail = "$name · ${minuteLabel(value)}"
-            Column(Modifier.fillMaxWidth().heightIn(min = Space.touch).clickable { selected = index }
-                .semantics { contentDescription = detail; this.selected = selected == index }) {
-                Text(if (index == selected) detail else name)
-                Canvas(Modifier.fillMaxWidth().height(Space.medium)) {
-                    drawRoundRect(colors.surfaceVariant, cornerRadius = CornerRadius(size.height / 2))
-                    drawRoundRect(if (selected == index) colors.primary else colors.secondary,
-                        size = Size(size.width * value / values.first().value.toFloat(), size.height),
-                        cornerRadius = CornerRadius(size.height / 2))
-                }
+        val (id, value) = values[index]
+        val name = summary.paths[id] ?: "Unassigned"
+        val detail = "$name · ${minuteLabel(value)}"
+        Column(Modifier.fillMaxWidth().heightIn(min = Space.touch).clickable { select(index) }
+            .semantics { contentDescription = detail; this.selected = selected == index }) {
+            Text(if (index == selected) detail else name)
+            Canvas(Modifier.fillMaxWidth().height(Space.medium)) {
+                drawRoundRect(colors.surfaceVariant, cornerRadius = CornerRadius(size.height / 2))
+                drawRoundRect(if (selected == index) colors.primary else colors.secondary,
+                    size = Size(size.width * value / values.first().value.toFloat(), size.height),
+                    cornerRadius = CornerRadius(size.height / 2))
             }
         }
     }

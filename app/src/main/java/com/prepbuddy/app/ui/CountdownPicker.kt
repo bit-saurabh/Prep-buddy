@@ -52,7 +52,6 @@ internal fun CountdownPicker(wheels: Wheels) {
             listOf(wheels.hours, wheels.minutes, wheels.seconds).forEachIndexed { i, list ->
                 val scope = rememberCoroutineScope()
                 val limit = if (i == 0) 23 else 59
-                val value = list.firstVisibleItemIndex
                 fun select(index: Int) {
                     scope.launch { list.scrollToItem(index.coerceIn(0, limit)) }
                 }
@@ -63,6 +62,7 @@ internal fun CountdownPicker(wheels: Wheels) {
                         state = list, flingBehavior = rememberSnapFlingBehavior(list),
                         contentPadding = PaddingValues(vertical = height),
                         modifier = Modifier.height(height * 3).clearAndSetSemantics {
+                            val value = list.firstVisibleItemIndex
                             contentDescription = "${labels[i]}, $value"
                             progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), 0f..limit.toFloat(), limit - 1)
                             setProgress { select(it.roundToInt()); true }
@@ -73,11 +73,14 @@ internal fun CountdownPicker(wheels: Wheels) {
                         },
                     ) {
                         items(limit + 1) { number ->
+                            val selected by remember(list, number) {
+                                derivedStateOf { list.firstVisibleItemIndex == number }
+                            }
                             Box(Modifier.fillMaxWidth().height(height).clickable { select(number) },
                                 contentAlignment = Alignment.Center) {
                                 Text(number.toString().padStart(2, '0'), fontSize = size, maxLines = 1,
                                     fontFamily = FontFamily.Monospace,
-                                    color = if (number == value) MaterialTheme.colorScheme.primary
+                                    color = if (selected) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .7f))
                             }
                         }

@@ -9,6 +9,21 @@ class TasksTest {
     private val today = LocalDate.of(2027, 1, 1)
     private val start = today.minusDays(2)
 
+    @Test fun largeBookKeepsStablePriorityOrderAndOneCurrentRowPerSeries() {
+        val series = Recurrence(Repeat.DAILY, start.minusYears(20))
+        val tasks = (10_000L downTo 1L).map { id ->
+            Task("Read $id", id, priority = if (id % 2 == 0L) Priority.HIGH else Priority.LOW,
+                recurrence = series)
+        }
+        val rows = taskList(tasks, emptyMap(), today, TaskView.TODAY)
+        assertEquals(10_000, rows.map { it.task.id }.distinct().size)
+        assertEquals(10_000, rows.size)
+        assertTrue(rows.all { it.date == today && !it.overdue })
+        assertEquals(2L, rows.first().task.id)
+        assertEquals(1L, rows[5000].task.id)
+        assertTrue(taskList(tasks, emptyMap(), today, TaskView.DONE).isEmpty())
+    }
+
     @Test fun inclusiveBoundsAcrossNewYearAndLeapDay() {
         val daily = Recurrence(Repeat.DAILY, start, today)
         assertFalse(daily.fallsOn(start.minusDays(1)))

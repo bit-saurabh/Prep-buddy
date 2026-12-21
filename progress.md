@@ -476,3 +476,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Decisions — Flagged stale Once replacement, eager lists, absent miniature week chart and vibration pattern controls. Phone anchors reserved for E3.
 - Not verified — Phase 4 X300 steps, actual notification timing, launcher, installer and picker. No instrumentation execution.
 - Commit `P4-E1: audit product requirements and device evidence`
+
+## Phase 4 · E2 · preserve rescheduled alarms and bound list rendering [complete]
+- Date 2026-12-21
+- Files — ReminderScheduler, Alerts, CountdownPicker, TopicPicker, StreakScreen, StatsScreen, widget resources, alarm/task tests and docs/GAPS.md.
+- Verified — `gradlew.bat --offline :app:testDebugUnitTest` filtered to AlarmIntegrationTest and AlarmTest reproduced the missing replacement (1/5 failed). After the fix, alarm, countdown, stats, streak, task, widget and four ShellTest filters passed 24/24. XML and git grep confirmed five permissions, v1 export, no destructive calls.
+- Decisions — Fixed four debug lint warnings in source, documented eight. Reviewed all floating actions and list empty states. Tested 10,000 tasks and DST gap/overlap.
+- Not verified — X300 layout, timing, touch, instrumentation execution and final lint until E4.
+- Commit `P4-E2: preserve rescheduled alarms and bound list rendering`
