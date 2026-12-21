@@ -43,6 +43,7 @@ internal class TimerRepository(
     val snapshot = current.asStateFlow()
     fun now() = clock.millis()
     var onTransition: suspend (TimerState, Occurrence?) -> Unit = { _, _ -> }
+    suspend fun title(id: Long) = dao.title(id)
     suspend fun stored() = dao.state()?.model() ?: TimerState()
 
     private suspend fun closeIntervals(change: TimerChange) {

@@ -12,7 +12,8 @@ import com.prepbuddy.app.data.EventRepository
 import com.prepbuddy.app.domain.*
 import kotlinx.coroutines.CancellationException
 
-internal class Alerts(private val context: Context, private val events: EventRepository) {
+internal class Alerts(private val context: Context, private val events: EventRepository,
+    private val nodeTitle: suspend (Long) -> String?) {
     private val manager get() = requireNotNull(context.getSystemService(NotificationManager::class.java))
 
     suspend fun log(type: String, kind: Kind? = null, due: Long? = null, reason: String? = null) {
@@ -36,12 +37,12 @@ internal class Alerts(private val context: Context, private val events: EventRep
 
     private fun channel(kind: Kind, r: Reminder? = null): String {
         val family = if (kind == Kind.TEST) Kind.STUDY else kind
-        val id = r?.channel ?: "base-${family.name}"
+        val id = if (family == Kind.RUNNING) ONGOING_CHANNEL else r?.channel ?: "base-${family.name}"
         if (manager.getNotificationChannel(id) != null) return id
         val quiet = family == Kind.RUNNING
         val loud = family == Kind.TIMER || family == Kind.STUDY
         val channel = NotificationChannel(id, family.title + (r?.let { " #${it.id}" } ?: ""),
-            if (quiet) NotificationManager.IMPORTANCE_LOW else NotificationManager.IMPORTANCE_HIGH)
+            if (quiet) NotificationManager.IMPORTANCE_DEFAULT else NotificationManager.IMPORTANCE_HIGH)
         val sound = when {
             quiet || r?.sound == "SILENT" -> null
             r?.sound == "PICKED" && r.uri != null -> Uri.parse(r.uri)
@@ -57,6 +58,8 @@ internal class Alerts(private val context: Context, private val events: EventRep
 
     fun channels(rows: List<Reminder>) {
         Kind.entries.filter { it != Kind.TEST }.forEach { channel(it) }
+        // Channel importance is fixed at creation. Retire the 0.6 silent channel on upgrade.
+        if (manager.getNotificationChannel("base-RUNNING") != null) manager.deleteNotificationChannel("base-RUNNING")
         val keep = rows.map { channel(it.kind, it) }.toSet()
         manager.notificationChannels.filter { it.id.startsWith("choice-") && it.id !in keep }
             .forEach { manager.deleteNotificationChannel(it.id) }
@@ -69,16 +72,14 @@ internal class Alerts(private val context: Context, private val events: EventRep
             return
         }
         val paused = display.base == null
-        val title = (state.phase?.name ?: state.setup.mode.name).lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
-        val seconds = display.pausedSeconds
-        val text = if (paused) "Paused · %02d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
-            else if (display.countdown) "Time remaining" else "Studying"
+        val copy = state.copyForDisplay(display, state.setup.nodeId?.let { nodeTitle(it) })
         fun action(name: String): Notification.Action {
             val intent = Intent(context, TimerActionReceiver::class.java).setAction("$name:${state.generation}")
             return Notification.Action.Builder(null, name,
                 PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)).build()
         }
-        post(Kind.RUNNING, title, text) {
+        post(Kind.RUNNING, copy.title, copy.text) {
+            setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_PROGRESS)
             setAutoCancel(false).setOnlyAlertOnce(true).setOngoing(true)
             if (display.base != null) {
                 setWhen(display.base).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(display.countdown)
@@ -105,6 +106,7 @@ internal class Alerts(private val context: Context, private val events: EventRep
                 .setContentIntent(open(kind, row?.node)).setAutoCancel(true)
                 .setCategory(if (kind in listOf(Kind.STUDY,Kind.TEST,Kind.TIMER)) Notification.CATEGORY_ALARM
                     else Notification.CATEGORY_REMINDER)
+                .setShowWhen(false)
                 .apply(configure).build()
             manager.notify(kind.name, row?.id?.toInt() ?: 0, notification)
             log("NOTIFICATION_POSTED", kind, due)

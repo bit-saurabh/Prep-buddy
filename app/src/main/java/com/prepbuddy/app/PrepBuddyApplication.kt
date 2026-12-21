@@ -50,7 +50,7 @@ internal class AppContainer(application: Application) {
     val clockChanges = localDays(application, distinct = false, clock = clock)
     val overview = com.prepbuddy.app.data.DayRepository(database, application.preferences, clock, sessions, clockChanges)
     val scheduler = ReminderScheduler(application, application.ledger, clock,
-        ReminderRepository(database.reminders()), Alerts(application, events),
+        ReminderRepository(database.reminders()), Alerts(application, events, timer::title),
         com.prepbuddy.app.data.ReminderConditions(database, overview, study, revision, clock), timer)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     init {

@@ -75,14 +75,8 @@ internal class ReminderScheduler(
     // Never call timer.apply while holding the scheduler lock. Publication runs under the timer lock.
     suspend fun transition(state: TimerState, ended: Occurrence?) = withContext(Dispatchers.IO) {
         if (ended != null) {
-            val title = if (state.status == TimerStatus.FINISHED) "Timer finished" else "Pomodoro phase complete"
-            val next = state.phase?.name?.lowercase()?.replace('_', ' ')
-            val text = when (state.status) {
-                TimerStatus.RUNNING -> "Now in $next"
-                TimerStatus.WAITING_FOR_NEXT -> "Ready for $next"
-                else -> "Open Timer for your session"
-            }
-            alerts.post(Kind.TIMER, title, text, due = ended.due)
+            val copy = state.completionCopy()
+            alerts.post(Kind.TIMER, copy.title, copy.text, due = ended.due)
         }
         if (state.status != TimerStatus.IDLE || scheduled.first().any { it.kind == Kind.TIMER }) {
             rescheduleAll("TIMER")

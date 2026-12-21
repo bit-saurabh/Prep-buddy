@@ -2,6 +2,22 @@ package com.prepbuddy.app.domain
 import kotlin.test.*
 
 class TimerAlertsTest {
+    @Test fun shortStandardCopy() {
+        val start = TimerState().start(TimerSetup(TimerMode.POMODORO,
+            pomodoro = Pomodoro(autoStart = true, targetCycles = 4)), "x", 0)
+        fun TimerState.show() = copyForDisplay(display(0)!!, "Arrays")
+        assertEquals(TimerCopy("Focus - Arrays", "Cycle 1 of 4"), start.show())
+        val pause = start.pause(60_000).state
+        assertEquals("Paused · 24:00", pause.show().text)
+        val rest = reconcile(start, 25 * MINUTE_MS).state
+        assertEquals("Break", rest.show().title)
+        assertEquals("Break started", rest.completionCopy().title)
+        assertEquals("Start break", rest.copy(status = TimerStatus.WAITING_FOR_NEXT).completionCopy().text)
+        assertEquals("Timer finished", start.finish(1000).state.completionCopy().title)
+        val watch = TimerState().start(TimerSetup(), "w", 0)
+        assertEquals(TimerCopy("Stopwatch", "Running"), watch.copyForDisplay(watch.display(0)!!, null))
+    }
+
     @Test fun deadlinesAndStaticPause() {
         val start = TimerState().start(TimerSetup(TimerMode.COUNTDOWN, 120), "x", 0)
         assertEquals(120000L, start.alarm()?.due)

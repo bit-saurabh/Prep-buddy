@@ -1,5 +1,6 @@
 package com.prepbuddy.app
 
+import android.app.Notification
 import android.app.AlarmManager
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
@@ -36,7 +37,20 @@ class AlarmIntegrationTest {
         val notifications = requireNotNull(app.getSystemService(NotificationManager::class.java))
         val control = notifications.activeNotifications.single { it.tag == "RUNNING" }
         assertEquals(listOf("Resume","Stop"), control.notification.actions.map { it.title.toString() })
-        timer.apply(TimerCommand.DISCARD, paused.generation)
+        val channel = notifications.getNotificationChannel(ONGOING_CHANNEL)
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+        assertNull(channel.sound)
+        assertFalse(channel.shouldVibrate())
+        assertNull(notifications.getNotificationChannel("base-RUNNING"))
+        assertEquals(Notification.VISIBILITY_PUBLIC, control.notification.visibility)
+        assertEquals(Notification.CATEGORY_PROGRESS, control.notification.category)
+        assertTrue(control.notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0)
+        val resumed = timer.apply(TimerCommand.RESUME, paused.generation).state
+        timer.apply(TimerCommand.RECONCILE)
+        val running = notifications.activeNotifications.single { it.tag == "RUNNING" }.notification
+        assertTrue(running.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
+        assertEquals(listOf("Pause", "Stop"), running.actions.map { it.title.toString() })
+        timer.apply(TimerCommand.DISCARD, resumed.generation)
         assertFalse(notifications.activeNotifications.any { it.tag == "RUNNING" })
         assertTrue(app.container.events.events.first().any { it.type == "TEST_REQUESTED" })
     }

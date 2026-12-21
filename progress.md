@@ -402,3 +402,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Not verified — physical flings, TalkBack, font scales, X300 persistence or instrumentation execution.
 - Commit `P3-EFX-M1: set countdown seconds with accessible snap wheels`.
 
+
+### P3-EFX-M2 · 2026-12-21 · complete locally
+- Alerts, ReminderScheduler, TimerAlerts, TimerDao/Repository, AppContainer, ReliabilityScreen, PLAN and notification tests.
+- Checked Android API 37 channel and builder docs. New DEFAULT channel with null sound and vibration off. Public standard progress layout includes study title. Reliability opens app notification settings.
+- `.\gradlew.bat --offline --max-workers=2 :app:testDebugUnitTest --tests *TimerAlertsTest --tests *AlarmIntegrationTest --tests *ConditionsTest` passed in 1m 48s.
+- Simulated pause, resume, reopen, discard, channel and chronometer. Checked wording for breaks and completion.
+- Not verified — physical lock screen, actual sound, settings routing, OEM layout or instrumentation execution.
+- Commit `P3-EFX-M2: replace the silent timer channel and use standard progress controls`.

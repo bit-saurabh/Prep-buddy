@@ -11,22 +11,22 @@ M5 Settings Backup SAF versioned JSON all Room except event_log + all DataStore.
 M6 FIRST Widget PLAN ≤30 lines. One responsive Glance compact/wide with app colours, Home, streak/today/week/Running, idempotent last subject stopwatch Start or save Stop. Log actions/refresh after timer, session edits, rest/threshold, midnight, boot/update, periodic. Test snapshot, reasons, duplicates. Stop on blocker.
 M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop/log lint stall >5m. Retry failures only then gate. Verify original signature, path and SHA-256. Short X300 checklist only changes incl 4h goal/1h session, disposable restore and force-stop. Stop.
 ## Milestones
-- M1 Countdown wheels — in progress
-- M2 Lock-screen timer notification — not started · —
+- M1 Countdown wheels — done · 3060d70
+- M2 Lock-screen timer notification — in progress
 - M3 Alarms tab — not started · —
 - M4 Stats — not started · —
 - M5 Backup and restore — not started · —
 - M6 Glance widget — not started · —
 - M7 0.7.0 handoff — not started · —
 ## Now
-M1 · Countdown wheels
-- Inspect timer setup and persistence.
-- Add bounded duration and snap wheels.
-- Test selection, restore and UI.
+M2 · Lock-screen timer notification
+- Verify API 37 guidance.
+- Replace the ongoing channel and update copy.
+- Check state transitions and settings links.
 ## Uncommitted work
-Yes — review and checkpoint for M1.
+Yes — checkpoint for M2.
 ## Next action
-Implement and test Countdown wheels.
+Implement and test Lock-screen timer notification.
 ## Decisions
 Use the existing Room v1 schema and keep phone gates open.
 ## Not verified yet

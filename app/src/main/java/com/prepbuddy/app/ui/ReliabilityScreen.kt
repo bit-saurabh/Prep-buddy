@@ -57,6 +57,13 @@ internal fun ReliabilityScreen(model: SettingsViewModel, back: () -> Unit) {
                     }
                 }
             }
+            Column {
+                Text("Show on lock screen", style = MaterialTheme.typography.titleMedium)
+                Text("OriginOS may have a separate lock-screen setting that Prep Buddy can’t read.")
+                OutlinedButton(onClick = { unavailable = !openSettings(context, Link.NOTIFICATIONS) }) {
+                    Text("Open notification settings")
+                }
+            }
             Button(onClick = { test(false) }) { Text("Send a test notification now") }
             Button(onClick = { test(true) }) { Text("Test alarm in 1 minute") }
             result?.let { Text(it) }

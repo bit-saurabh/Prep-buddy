@@ -11,6 +11,9 @@ internal interface TimerDao {
     @Query("SELECT * FROM timer_state WHERE id = 1")
     suspend fun state(): TimerStateRow?
 
+    @Query("SELECT COALESCE(titleOverride, title) FROM nodes WHERE id = :id AND deletedAt IS NULL")
+    suspend fun title(id: Long): String?
+
     @Upsert
     suspend fun put(row: TimerStateRow)
 
