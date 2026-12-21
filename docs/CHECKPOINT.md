@@ -17,14 +17,14 @@ M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembl
 - M4 Stats — done · 7319721
 - M5 Backup and restore — done · 43f6ed0
 - M6 Glance widget — done · 7731981
-- M7 0.7.0 handoff — done · P3-EFX-M7: verify and hand off the signed 0.7.0 update
+- M7 0.7.0 handoff — done · c5bd1c2
 ## Now
 Complete · stopped at M7
-- Passed the single gate with 138 tests.
-- Verified original signer, version and SHA-256 in progress.md.
-- Recorded six phone checks in docs/TASKS.md.
+- verify and hand off the signed 0.7.0 update
+- Recorded local results and outstanding checks in progress.md.
+- No Phase 4 work.
 ## Uncommitted work
-No — handoff commit includes code, verification and checklist.
+Yes — post-commit checkpoint only.
 ## Next action
 Stop and await phone evidence.
 ## Decisions
