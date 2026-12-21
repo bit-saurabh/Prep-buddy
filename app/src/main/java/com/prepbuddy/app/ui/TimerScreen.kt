@@ -168,7 +168,11 @@ private fun TimerActions(
     val state = snapshot.state
     var discard by rememberSaveable(state.groupId) { mutableStateOf(false) }
     val short by model.confirmShort.collectAsStateWithLifecycle()
-    fun send(action: TimerCommand) = model.command(action, state.generation, setup)
+    val explain = LocalExplainNotifications.current
+    fun send(action: TimerCommand) {
+        if (action == TimerCommand.START) explain()
+        model.command(action, state.generation, setup)
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.small, Alignment.CenterHorizontally)) {
         when (state.status) {
             TimerStatus.IDLE -> Button(onClick = { send(TimerCommand.START) }, enabled = ready,

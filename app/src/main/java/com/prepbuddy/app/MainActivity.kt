@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         timer.foreground()
+        (application as PrepBuddyApplication).container.refresh("OPEN")
     }
 
     override fun onPause() {
@@ -92,7 +93,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             PrepBuddyTheme(dark) {
-                PrepBuddyShell(studyModel, tasks, settings, timer, sessions)
+                com.prepbuddy.app.ui.NotificationConsent((application as PrepBuddyApplication).container.scheduler) {
+                    PrepBuddyShell(studyModel, tasks, settings, timer, sessions)
+                }
             }
         }
     }

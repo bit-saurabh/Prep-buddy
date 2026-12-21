@@ -177,3 +177,15 @@ On each Diagnostics resume, query notification permission, channel counts, exact
 
 ### Rest day setting
 Allow zero or one new rest mark per Monday–Sunday week (default one). Only this week is editable, including future dates. Turning off new marks preserves previous marks and permits removal this week. A qualifying mark counts first. Otherwise it bridges without adding a day.
+
+## Notifications and alarms
+
+Reviewed Android Developers for API 37 on 2026-12-21.
+- [Notification permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) applies from 33. Explain POST_NOTIFICATIONS at the first timer start or reminder enable. Refusal leaves all study data usable.
+- [Exact alarms](https://developer.android.com/develop/background-work/services/alarms/schedule) use USE_EXACT_ALARM for core alarm/timer functions from 33. Only 31–32 use SCHEDULE_EXACT_ALARM special access. Check capability and fall back visibly to inexact idle delivery on failure.
+- Use one immutable next occurrence per identity. Study starts, test alarms and phase ends use [setAlarmClock](https://developer.android.com/reference/android/app/AlarmManager#setAlarmClock(android.app.AlarmManager.AlarmClockInfo,%20android.app.PendingIntent)) with a show intent. Revision, nudge and streak use setExactAndAllowWhileIdle. Evaluate conditions at delivery and arm the next local occurrence.
+- [Broadcast exemptions](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions) include BOOT_COMPLETED, time set and zone change. Rebuild after boot and MY_PACKAGE_REPLACED, on app open and settings changes. Receive after user unlock with RECEIVE_BOOT_COMPLETED. Do short goAsync work and finish promptly.
+- [Android 17 background launch restrictions](https://developer.android.com/about/versions/17/behavior-changes-17) apply. Use direct activity PendingIntents on taps. No background UI or foreground service. [Boot service limits](https://developer.android.com/about/versions/15/behavior-changes-15) also apply. Restricted power modes, force stop, reboot before unlock or OEM policies can delay or prevent delivery.
+- [Channels](https://developer.android.com/develop/ui/views/notifications/channels) keep user overrides. Use silent running, finished, study, revision, nudge and risk families. Derive child IDs from reminder identity, sound, vibration and version. Create replacements before deleting obsolete channels. A revoked tone URI or blocked channel can prevent sound.
+- Serialize schedule changes and record active identities separately in private Preferences DataStore. Match occurrence and consume it once. Repeated rescheduling replaces matching PendingIntents. Log codes and due times only.
+- Timer guard uses the Room singleton generation and planned end. Only the transaction advancing that boundary emits a post, whether invoked by open or receiver. Ignore stale callbacks. A stable notification identity replaces an existing post. Room and the OS cannot commit atomically, so process death between commit and notify can lose an alert. Avoid replaying obsolete phases after downtime.

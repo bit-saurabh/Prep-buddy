@@ -13,23 +13,23 @@ M7 bump version. Single gate assembleDebug/testDebugUnitTest/assembleDebugAndroi
 Overwrite checkpoint before and after milestones ≤80 lines. Commit once immediately after tests (WIP Mx if low). Log ~8 lines each incl Not verified. Stop after M7.
 ## Milestones
 - M1 Streaks and heatmap — done · d2031e3
-- M2 Goals and Home — in progress · pending
-- M3 Notification foundation — not started · pending
+- M2 Goals and Home — done · f4a40f5
+- M3 Notification foundation — in progress · pending
 - M4 Reminder controls and conditions — not started · pending
 - M5 Timer alerts and actions — not started · pending
 - M6 Reliability and Diagnostics — not started · pending
 - M7 0.6.0 handoff — not started · pending
 ## Now
-M2 Goals and Home
-- Compute goals from sessions
-- Add rings and shortcuts
+M3 Notification foundation
+- Verify docs and record design
+- Wire channels, permission and scheduling
 - Run targeted tests and commit.
 ## Uncommitted work
 Yes — checkpoint.
 ## Next action
-Begin Goals and Home.
+Begin Notification foundation.
 ## Decisions
 - Owner authorized C+D only. Earlier device gates remain open.
 - Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
 ## Not verified yet
-M2 onward, instrumentation execution and X300 behavior.
+M3 onward, instrumentation execution and X300 behavior.

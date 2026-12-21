@@ -16,7 +16,11 @@ import com.prepbuddy.app.platform.localDays
 import java.time.ZoneId
 import com.prepbuddy.app.data.SeedRepository
 import java.time.Clock
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.*
+import com.prepbuddy.app.platform.Alerts
+import com.prepbuddy.app.platform.ReminderScheduler
+import com.prepbuddy.app.data.ReminderRepository
 
 class PrepBuddyApplication : Application() {
     internal val container by lazy { AppContainer(this) }
@@ -31,6 +35,7 @@ internal class AppContainer(application: Application) {
     val seed = SeedRepository(database, application.assets, clock)
     // Keep the singleton scoped to this Application, including isolated test applications.
     private val Application.preferences by preferencesDataStore(name = "settings")
+    private val Application.ledger by preferencesDataStore(name = "alarm_ledger")
     val settings = SettingsRepository(application.preferences)
     val revision = RevisionRepository(database, clock, ZoneId::systemDefault) { settings.autoEnrol.first() }
     val study = StudyRepository(database, clock, revision)
@@ -44,4 +49,15 @@ internal class AppContainer(application: Application) {
     val sessions = SessionRepository(database, clock, ZoneId::systemDefault, events, timer)
     val clockChanges = localDays(application, distinct = false, clock = clock)
     val overview = com.prepbuddy.app.data.DayRepository(database, application.preferences, clock, sessions, clockChanges)
+    val scheduler = ReminderScheduler(application, application.ledger, clock,
+        ReminderRepository(database.reminders()), Alerts(application, events))
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    init {
+        scope.launch {
+            application.preferences.data.drop(1).collect { refresh("SETTINGS") }
+        }
+    }
+    fun refresh(reason: String) {
+        scope.launch { runCatching { scheduler.rescheduleAll(reason) } }
+    }
 }

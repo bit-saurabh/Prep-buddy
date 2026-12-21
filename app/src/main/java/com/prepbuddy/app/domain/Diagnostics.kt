@@ -37,12 +37,14 @@ internal data class SystemStatus(
 // Only known codes may cross the clipboard boundary. Never forward arbitrary database strings.
 private val eventCodes = setOf("ALARM_SCHEDULED", "ALARM_FIRED", "ALARM_SUPPRESSED", "TIMER_STARTED",
     "TIMER_PAUSED", "TIMER_RESUMED", "TIMER_STOPPED", "TIMER_DISCARDED", "RECONCILE", "WIDGET_REFRESH",
-    "SESSION_ADDED", "SESSION_EDITED", "SESSION_DELETED")
+    "SESSION_ADDED", "SESSION_EDITED", "SESSION_DELETED", "NOTIFICATION_POSTED", "PERMISSION_DENIED", "RESCHEDULE")
 private val timerResult = Regex(
     "(UNCHANGED|CORRECTED) (IDLE|RUNNING|PAUSED|FINISHED|WAITING_FOR_NEXT)( (FOCUS|SHORT_BREAK|LONG_BREAK) [1-9][0-9]{0,9})?",
 )
-private val kinds = setOf("STUDY", "TIMER", "REVISION", "NUDGE", "STREAK")
-private val reasons = setOf("DISABLED", "NO_DUE_ITEMS", "ALREADY_STUDIED", "PERMISSION_DENIED", "CHANNEL_BLOCKED")
+private val kinds = Kind.entries.map { it.name }.toSet()
+private val reasons = setOf("DISABLED", "NO_DUE_ITEMS", "ALREADY_STUDIED", "PERMISSION_DENIED", "CHANNEL_BLOCKED",
+    "OPEN", "SETTINGS", "BOOT", "UPDATE", "ZONE", "TIME", "ACCESS", "STALE", "POST_FAILED", "FIRED",
+    "SCHEDULE_FAILED", "CLOCK", "INEXACT", "EXACT_IDLE", "NO_STREAK", "REST_DAY", "THRESHOLD_MET", "TIMER", "TEST")
 
 internal fun diagnosticReport(version: String, build: Int, status: SystemStatus, events: List<DiagnosticEvent>) =
     buildString {

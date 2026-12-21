@@ -354,3 +354,10 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Covered Monday cutover, fractional minutes, zero, exceeded and unset goals plus Home navigation and 160% palettes. Shortcut preserves active sessions.
 - Not verified — Physical ring rendering and preference changes, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M2: add daily and weekly goal rings and study shortcut`.
+
+### P3-CD-M3 · 2026-12-21 · complete locally
+- PLAN Notifications and alarms (written first), manifest, Alarms, ReminderDao, ReminderScheduler, Alerts, Consent, wiring, Diagnostics and AlarmTest.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to AlarmTest DiagnosticsTest ShellTest.diagnostics* ShellTest.opensHome* passed.
+- Checked weekdays, repeat calculation, channel identity, API precision, denied and blocked cases and simulated startup report. API 37 sources linked in PLAN. Inexact fallback tracked.
+- Not verified — OS delivery, power limits, consent and channels, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M3: schedule one-shot alarms and request notification consent`.
