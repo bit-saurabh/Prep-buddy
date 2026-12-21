@@ -207,3 +207,7 @@ Read the shared day summary, streak, settings and persisted timer. Show saved mi
 Request refresh on timer transitions, manual session writes including Undo, rest or target changes, restore, open, local midnight, boot, package replacement, time and zone changes. Schedule a local rollover when a widget exists. The launcher update period is a delayed fallback. Log reasons and actions without study text.
 [Android 17 target 37](https://developer.android.com/about/versions/17/behavior-changes-17#memory-limit-widget) bounds widget bitmap memory per instance across layouts. Use text, solid shapes and the app palettes only. Avoid bitmaps. A failed update can leave the previous view. Recompute from the stores at the next trigger.
 [Force stop](https://developer.android.com/about/versions/15/behavior-changes-all#stopped-state) cancels pending intents and can leave a disabled or grey widget until the owner opens the app. Doze and OriginOS may delay periodic or inexact rollover work. No background ticking or bypass.
+
+## Phase 4 reader verification
+
+For the approved 01–08 expansion, keep the original corpus as test-only fixtures and compare ordered keys, raw heading titles and preserved blocks to the real input. Each immutable SeedSection caches parsed blocks on first access to avoid parsing on each return to the screen. Re-sync replaces the index. LazyColumn uses the block class for compatible item reuse. See [content notes](CONTENT-NOTES.md) for timing and limits. No new dependency or storage format.

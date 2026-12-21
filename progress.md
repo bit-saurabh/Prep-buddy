@@ -522,3 +522,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 6. Open Subjects, Tasks and Timer → History. Expect the same status, task and total.
 7. Check Timer → Alarms and Settings → Diagnostics. Expect the same enabled time and a schedule after update. Confirm one alert when due.
 8. Tap the existing widget to reach Home. Save a stopwatch session over the minimum. Expect one History group and updated totals. Continue with [the full checks](docs/DEVICE-TEST.md).
+
+## Phase 4 · C0 · freeze the study tree and cache lazy reader blocks [complete]
+- Date 2026-12-21
+- Files — seed-keys.txt, seed-v1 fixtures, ContentStructureTest, TopicNotesTest, SeedDatabaseTest, app build, SeedParser, SeedRepository, TopicScreen, PLAN and CONTENT-NOTES.
+- Verified — `gradlew.bat --offline :app:testDebugUnitTest` with ContentStructureTest, SeedTest, SeedDatabaseTest, TopicNotesTest and two ShellTest filters passed 19/19. Median 5,250-word slice 2.473 ms and parse 2.482 ms.
+- Decisions — H4 and lists already parsed. Improved wrapping and lazy reuse, cached topic blocks. All 141 keys frozen. Enforce 500 words on every edited or finished topic. Only unchanged short originals beyond the batch boundary are exempt during 1.0 drafting.
+- Not verified — Actual phone frame timing, memory, instrumentation execution and remaining content. No APK build in C0.
+- Commit `P4-C0: freeze the study tree and cache lazy reader blocks`

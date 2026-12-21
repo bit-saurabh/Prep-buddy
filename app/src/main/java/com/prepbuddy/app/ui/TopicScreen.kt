@@ -142,7 +142,7 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, 
             }
             if (notes.isEmpty()) item { Text("No study notes") }
             item { Column(verticalArrangement = Arrangement.spacedBy(Space.small)) { revision() } }
-            itemsIndexed(notes) { index, block ->
+            itemsIndexed(notes, contentType = { _, block -> block.javaClass }) { index, block ->
                 when (block) {
                     is NoteBlock.Paragraph -> NoteText(block.text)
                     is NoteBlock.Subheading -> Text(
@@ -152,8 +152,8 @@ private fun TopicBody(topic: Topic, load: suspend (String?) -> List<NoteBlock>, 
                     is NoteBlock.Code -> CodeBlock(block, index)
                     is NoteBlock.Table -> NotesTable(block, index)
                     is NoteBlock.ListItem -> Row(horizontalArrangement = Arrangement.spacedBy(Space.medium)) {
-                        Text(if (block.marker.first().isDigit()) block.marker else "•")
-                        NoteText(block.text)
+                        Text(if (block.marker.first().isDigit()) block.marker else "•", style = readingStyle)
+                        Box(Modifier.weight(1f)) { NoteText(block.text) }
                     }
                     is NoteBlock.Quote -> Surface(
                         shape = MaterialTheme.shapes.medium,

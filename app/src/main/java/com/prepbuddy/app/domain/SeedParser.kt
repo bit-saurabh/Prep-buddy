@@ -59,7 +59,10 @@ fun sliceSections(markdown: String): List<MarkdownSection> {
     }
 }
 
-internal data class SeedSection(val entry: SeedEntry, val body: String)
+internal data class SeedSection(val entry: SeedEntry, val body: String) {
+    // Reuse blocks while the repository holds the immutable index. Re-sync replaces that index.
+    val notes: List<NoteBlock> by lazy { parseNotes(body) }
+}
 
 fun parseSeed(files: List<String>): List<SeedEntry> = indexSections(files).map { it.entry }
 

@@ -10,8 +10,8 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 - E1 Audit requirements and PLAN → GAPS with phone links — done · d84402b
 - E2 Fix bugs, lint, tests, permissions, UI and lists — done · 4a98844
 - E3 DEVICE-TEST, TEST-REPORT, README, SETUP — done · eee2aab
-- E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — in progress
-- C0 Reader tests, caching, timing, tree snapshot and content checks — not started
+- E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — done · 960203b
+- C0 Reader tests, caching, timing, tree snapshot and content checks — in progress
 - C1 First three DSA topics and style stop — not started
 - C2 Remaining DSA — not started
 - C3 OOP and patterns — not started
@@ -23,16 +23,16 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 - C9 Aptitude, introduction and HR — not started
 - C10 Corpus, re-sync preserving progress, 1.1.0 gate, docs and six-step update, stop — not started
 ## Now
-E4 · 1.0.0 release
-- Scrub tracked personal data and rerun seed tests.
-- Gate release 1.0.0 (13) and verify original signer.
-- Record digest, APK path and update checklist.
+C0 · reader and corpus guard
+- Capture all original keys, headings and bodies.
+- Test structure, minimum length and preservation.
+- Exercise reader syntax, long slices and caching.
 ## Uncommitted work
 Yes — post-commit checkpoint only.
 ## Next action
-Apply the two approved protected-line redactions and scrub logs.
+Capture the baseline before any topic edit.
 ## Decisions
 - Prior phase phone checks passed by owner report. Separate Phase 4 device checks remain open.
 - Owner permits only name in instruction.md §0 and root path in BLUEPRINT to be redacted. Record line changes and rerun seed tests.
 ## Not verified yet
-Phase 4 X300 checklist and instrumentation execution. Both releases and expanded corpus pending.
+Phase 4 X300 checklist and instrumentation execution. 1.0.0 (13) release verified, SHA-256 39987F72176F0B940B016705A92F10DE034AB15C49EA8C914153847F9FD5E365. 1.1.0 awaits expanded corpus.

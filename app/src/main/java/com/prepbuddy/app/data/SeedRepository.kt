@@ -8,7 +8,6 @@ import com.prepbuddy.app.domain.visibleRecords
 import com.prepbuddy.app.domain.NoteBlock
 import com.prepbuddy.app.domain.SeedSection
 import com.prepbuddy.app.domain.indexSections
-import com.prepbuddy.app.domain.parseNotes
 import java.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,8 +33,7 @@ internal class SeedRepository(
     }
 
     suspend fun notesFor(seedKey: String?): List<NoteBlock> = withContext(Dispatchers.IO) {
-        val body = seedKey?.let { sections()[it]?.body }.orEmpty()
-        parseNotes(body)
+        seedKey?.let { sections()[it]?.notes }.orEmpty()
     }
 
     suspend fun sync(firstLaunch: Boolean = false) = withContext(Dispatchers.IO) {

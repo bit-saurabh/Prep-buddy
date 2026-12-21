@@ -101,6 +101,10 @@ android {
 room { schemaDirectory("$projectDir/schemas") }
 
 tasks.withType<Test>().configureEach {
+    // Read the real sources on the JVM, independently of asset packaging.
+    val study = rootProject.layout.projectDirectory.dir("study material")
+    inputs.files(study.asFileTree.matching { include("0[1-8]-*.md") })
+    systemProperty("prep.study", study.asFile.absolutePath)
     maxHeapSize = "1024m"
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
 }

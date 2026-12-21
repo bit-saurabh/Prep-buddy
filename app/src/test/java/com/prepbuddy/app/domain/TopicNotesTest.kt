@@ -61,4 +61,46 @@ class TopicNotesTest {
             NoteBlock.Table(listOf("C", "D"), listOf(listOf("y", "2"))),
         ), parseNotes(body))
     }
+
+    @Test fun h4AndBothListKindsSurviveInOneLeaf() {
+        val file = "# A\n## B\n#### Trace\n**State**\n- a\n1. b\n> c"
+        val topic = indexSections(listOf(file)).single { it.entry.parentKey != null }
+        assertEquals(listOf(
+            NoteBlock.Subheading("Trace"), NoteBlock.Paragraph("**State**"),
+            NoteBlock.ListItem("-", "a"), NoteBlock.ListItem("1.", "b"), NoteBlock.Quote("c"),
+        ), topic.notes)
+        assertTrue(topic.notes === topic.notes)
+    }
+
+    @Test fun longTopicProducesSeparateLazyItemsAndReusesParsedBlocks() {
+        val input = buildString {
+            appendLine("# Subject")
+            appendLine("## Long")
+            repeat(350) { i ->
+                appendLine("#### Step $i")
+                appendLine("Keep the largest sum ending here and the best seen anywhere.")
+                appendLine("- Compare the two candidates.")
+                appendLine()
+            }
+            appendLine("## Next")
+        }
+        val slices = mutableListOf<Long>()
+        val parses = mutableListOf<Long>()
+        repeat(6) { run ->
+            val start = System.nanoTime()
+            val topic = indexSections(listOf(input))[1]
+            val sliced = System.nanoTime()
+            val blocks = topic.notes
+            val parsed = System.nanoTime()
+            assertEquals(1050, blocks.size)
+            assertTrue(blocks === topic.notes)
+            assertEquals(NoteBlock.Subheading("Step 349"), blocks[1047])
+            if (run > 0) {
+                slices += sliced - start
+                parses += parsed - sliced
+            }
+        }
+        println("Long topic median of five in microseconds: slice=" + slices.sorted()[2] / 1000 +
+            " parse=" + parses.sorted()[2] / 1000)
+    }
 }
