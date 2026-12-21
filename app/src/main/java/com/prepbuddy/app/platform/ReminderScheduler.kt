@@ -67,6 +67,8 @@ internal class ReminderScheduler(
         return mode
     }
 
+    suspend fun exclusive(block: suspend () -> Unit) = lock.withLock { block() }
+
     fun now() = clock.millis()
 
     suspend fun update(r: Reminder, delete: Boolean = false) = withContext(Dispatchers.IO) {
@@ -125,7 +127,7 @@ internal class ReminderScheduler(
         for (old in previous - wanted.toSet()) {
             runCatching { alarms.cancel(operation(old)) }
             // A simultaneous open must not cancel a due occurrence before it is evaluated.
-            if (old.kind != Kind.TIMER && old.due <= now && reason != "ZONE" && reason != "TIME") {
+            if (old.kind != Kind.TIMER && old.due <= now && reason !in setOf("ZONE", "TIME", "IMPORT")) {
                 store.edit { it[keys] = it[keys].orEmpty() - old.key }
                 if (old.kind != Kind.TEST || old.due == test) {
                     deliver(old, rows)

@@ -76,6 +76,20 @@ internal fun PrepBuddyShell(
         composable("reminders") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { RemindersScreen(settings, tree) { nav.popBackStack() } } }
         }
+        composable("backup") {
+            val backup = androidx.lifecycle.viewmodel.compose.viewModel<BackupViewModel> {
+                BackupViewModel(settings.backup)
+            }
+            Scaffold { padding ->
+                Box(Modifier.padding(padding)) {
+                    BackupScreen(backup, after = {
+                        timer.resetSelection()
+                        sessions.filter(null)
+                        sessions.cancel()
+                    }) { nav.popBackStack() }
+                }
+            }
+        }
         composable("stats") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { StatsScreen(sessions) { nav.popBackStack() } } }
         }
@@ -93,6 +107,7 @@ internal fun PrepBuddyShell(
                 SettingsScreen(sync, { model.sync() }, { nav.popBackStack() }, choice, failed,
                     settings::select, autoEnrol, settings::setAutoEnrol, {
                         TargetSettings(settings)
+                        OutlinedButton(onClick = { nav.navigate("backup") }) { Text("Backup") }
                         OutlinedButton(onClick = { nav.navigate("reminders") }) { Text("Reminders") }
                         OutlinedButton(onClick = { nav.navigate("reliability") }) { Text("Make reminders reliable") }
                     }) {

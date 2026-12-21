@@ -40,6 +40,7 @@ internal class TimerViewModel(
             }
         }
     }
+    fun resetSelection() { selection.value = null; short.value = false }
     fun useLastSubject() {
         selection.value = null
         val latest = snapshot.value ?: return

@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
 internal class SettingsViewModel(
     private val repository: SettingsRepository, events: EventRepository,
     private val days: com.prepbuddy.app.data.DayRepository,
-    private val scheduler: com.prepbuddy.app.platform.ReminderScheduler, private val readStatus: () -> SystemStatus,
+    private val scheduler: com.prepbuddy.app.platform.ReminderScheduler,
+    val backup: com.prepbuddy.app.data.BackupRepository, private val readStatus: () -> SystemStatus,
 ) : ViewModel() {
     val overview = days.overview.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val restError = MutableStateFlow<String?>(null)

@@ -14,19 +14,19 @@ M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembl
 - M1 Countdown wheels — done · 3060d70
 - M2 Lock-screen timer notification — done · d73ffed
 - M3 Alarms tab — done · 8a21521
-- M4 Stats — in progress
-- M5 Backup and restore — not started · —
+- M4 Stats — done · 7319721
+- M5 Backup and restore — in progress
 - M6 Glance widget — not started · —
 - M7 0.7.0 handoff — not started · —
 ## Now
-M4 · Stats
-- Inspect saved intervals and completion dates.
-- Add range aggregation and accessible charts.
-- Test date edges and totals.
+M5 · Backup and restore
+- Map all Room and DataStore fields.
+- Implement validated SAF backup and guarded replacement.
+- Test round trips, corruption and failure paths.
 ## Uncommitted work
-Yes — checkpoint for M4.
+Yes — checkpoint for M5.
 ## Next action
-Implement and test Stats.
+Implement and test Backup and restore.
 ## Decisions
 - Room v1 unchanged. Once uses a zero study weekday mask. Alarm taps preselect without interrupting active or unsaved sessions.
 - Public ongoing notifications may show study titles. Earlier phone gates remain open.

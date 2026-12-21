@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val app = application as PrepBuddyApplication
-                SettingsViewModel(app.container.settings, app.container.events, app.container.overview, app.container.scheduler) { systemStatus(app) }
+                SettingsViewModel(app.container.settings, app.container.events, app.container.overview, app.container.scheduler, app.container.backup) { systemStatus(app) }
             }
         }
     }

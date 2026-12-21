@@ -426,3 +426,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Checked midnight and hourly slices, Unassigned and root totals, Monday and year rollover, month lengths, zero days, local counts and Home navigation.
 - Not verified — X300 chart taps, large type, real goal ring percentage, palettes and instrumentation execution.
 - Commit `P3-EFX-M4: chart saved study and completions by calendar period`.
+
+### P3-EFX-M5 · 2026-12-21 · complete locally
+- BackupFormat, BackupValidation, BackupSql, BackupRepository/SettingsStore, BackupScreen, app wiring, scheduler, Diagnostics, PLAN and BackupTest. Stats query now excludes ENROL lifecycle records.
+- All 14 data tables plus settings. SAF, private last three, checked read-back before replacement. Serialize timer and scheduler, gate settings publication and compensate failed commits. No shared crash recovery across files.
+- `.\gradlew.bat --offline --max-workers=2 :app:testDebugUnitTest` with --tests BackupTest SettingsPersistenceTest DiagnosticsTest StatsTest DatabaseTest AlarmIntegrationTest passed in 4m 48s.
+- Robolectric Room round trip, full wipe, alarms, revision counts, private restore/export, retention, malformed/truncated/newer data, references, failed copy and injected settings failure with rollback. Settings fault fixture uses in-memory DataStore.
+- Not verified — actual SAF providers, X300 import/restore, storage exhaustion, picked ringtone availability and instrumentation execution.
+- Commit `P3-EFX-M5: validate and restore complete backups with verified safety copies`.

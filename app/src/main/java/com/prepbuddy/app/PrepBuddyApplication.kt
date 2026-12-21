@@ -35,27 +35,35 @@ internal class AppContainer(application: Application, private val clock: Clock =
     // Keep the singleton scoped to this Application, including isolated test applications.
     private val Application.preferences by preferencesDataStore(name = "settings")
     private val Application.ledger by preferencesDataStore(name = "alarm_ledger")
-    val settings = SettingsRepository(application.preferences)
+    private val preferences = com.prepbuddy.app.data.SettingsStore(application.preferences)
+    val settings = SettingsRepository(preferences)
     val revision = RevisionRepository(database, clock, ZoneId::systemDefault) { settings.autoEnrol.first() }
     val study = StudyRepository(database, clock, revision)
     val tasks = TaskRepository(database, clock, ZoneId::systemDefault)
     val days = localDays(application, clock)
     val events = EventRepository(database.events(), clock)
-    val timerPreferences = TimerPreferences(application.preferences)
+    val timerPreferences = TimerPreferences(preferences)
     val timer = TimerRepository(database, clock, events, ZoneId::systemDefault) {
         timerPreferences.defaults.first().minimumMinutes
     }
     val sessions = SessionRepository(database, clock, ZoneId::systemDefault, events, timer)
     val clockChanges = localDays(application, distinct = false, clock = clock)
-    val overview = com.prepbuddy.app.data.DayRepository(database, application.preferences, clock, sessions, clockChanges)
+    val overview = com.prepbuddy.app.data.DayRepository(database, preferences, clock, sessions, clockChanges)
     val scheduler = ReminderScheduler(application, application.ledger, clock,
         ReminderRepository(database.reminders()), Alerts(application, events, timer::title),
         com.prepbuddy.app.data.ReminderConditions(database, overview, study, revision, clock), timer)
+    val backup = com.prepbuddy.app.data.BackupRepository(database, preferences,
+        com.prepbuddy.app.data.SafetyFiles(application.filesDir.resolve("safety")), events, clock,
+        exclusive = { block -> timer.exclusive { scheduler.exclusive(block) } },
+        refresh = {
+            scheduler.rescheduleAll("IMPORT")
+            timer.apply(com.prepbuddy.app.data.TimerCommand.RECONCILE)
+        })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     init {
         timer.onTransition = scheduler::transition
         scope.launch {
-            application.preferences.data.drop(1).collect { refresh("SETTINGS") }
+            preferences.data.drop(1).collect { refresh("SETTINGS") }
         }
     }
     fun refresh(reason: String) {

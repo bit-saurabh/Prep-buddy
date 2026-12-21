@@ -35,7 +35,7 @@ internal interface SessionDao {
     @Query("SELECT completedAt FROM leaf_progress WHERE completedAt >= :start AND completedAt < :end")
     fun leafTimes(start: Long, end: Long): Flow<List<Long>>
 
-    @Query("SELECT localDate FROM revision_log WHERE localDate BETWEEN :first AND :last")
+    @Query("SELECT localDate FROM revision_log WHERE rating != '$ENROL' AND localDate BETWEEN :first AND :last")
     fun revisionDates(first: String, last: String): Flow<List<String>>
 
     @Query("SELECT MIN(startAt) FROM sessions WHERE saved = 1")
