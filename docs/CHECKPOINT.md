@@ -15,21 +15,21 @@ Overwrite checkpoint before and after milestones ≤80 lines. Commit once immedi
 - M1 Streaks and heatmap — done · d2031e3
 - M2 Goals and Home — done · f4a40f5
 - M3 Notification foundation — done · cde30a9
-- M4 Reminder controls and conditions — in progress · pending
-- M5 Timer alerts and actions — not started · pending
+- M4 Reminder controls and conditions — done · aee9d97
+- M5 Timer alerts and actions — in progress · pending
 - M6 Reliability and Diagnostics — not started · pending
 - M7 0.6.0 handoff — not started · pending
 ## Now
-M4 Reminder controls and conditions
-- Add reminder forms
-- Recheck fire conditions and route taps
+M5 Timer alerts and actions
+- Connect deadline scheduling
+- Post alerts and ongoing controls
 - Run targeted tests and commit.
 ## Uncommitted work
 Yes — checkpoint.
 ## Next action
-Begin Reminder controls and conditions.
+Begin Timer alerts and actions.
 ## Decisions
 - Owner authorized C+D only. Earlier device gates remain open.
 - Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
 ## Not verified yet
-M4 onward, instrumentation execution and X300 behavior.
+M5 onward, instrumentation execution and X300 behavior.

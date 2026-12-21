@@ -42,6 +42,8 @@ internal class TimerRepository(
     private val current = MutableStateFlow<TimerSnapshot?>(null)
     val snapshot = current.asStateFlow()
     fun now() = clock.millis()
+    var onTransition: suspend (TimerState, Occurrence?) -> Unit = { _, _ -> }
+    suspend fun stored() = dao.state()?.model() ?: TimerState()
 
     private suspend fun closeIntervals(change: TimerChange) {
         if (change.closed.isEmpty()) return
@@ -79,15 +81,22 @@ internal class TimerRepository(
 
     // Serialize publication as well as the Room transaction. A stale button must never act on a new group.
     suspend fun apply(
-        command: TimerCommand, generation: Long? = null, setup: TimerSetup? = null,
+        command: TimerCommand, generation: Long? = null, setup: TimerSetup? = null, expected: Occurrence? = null,
     ): TimerSnapshot = lock.withLock {
         val minimum = minimumMinutes() * MINUTE_MS
         val log = mutableListOf<Pair<String, String?>>()
+        var advanced: Occurrence? = null
+        var publish = false
         val result = db.withTransaction {
             val now = now()
             val row = dao.state()
             val initial = row?.model() ?: TimerState()
+            // The same transaction that claims the deadline advances the persisted generation.
+            if (expected != null && (expected != initial.alarm() || expected.due > now)) {
+                return@withTransaction read(initial, now)
+            }
             val change = reconcile(initial, now)
+            if (initial != change.state) advanced = initial.alarm()
             closeIntervals(change)
             var state = change.state
             if (command == TimerCommand.RECONCILE || state != initial) {
@@ -139,10 +148,20 @@ internal class TimerRepository(
                     dao.group(id).any { it.saved }) state = state.reset()
                 TimerCommand.RECONCILE -> Unit
             }
+            publish = state != initial || command == TimerCommand.RECONCILE
             if (row == null || state != initial) dao.put(state.row())
             read(state, now)
         }
         current.value = result
+        if (publish) {
+            try {
+                onTransition(result.state, advanced)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                log += "ALARM_SUPPRESSED" to "SCHEDULE_FAILED"
+            }
+        }
         // Diagnostics must never roll back a committed session or keep the timer from starting.
         for ((type, reason) in log) {
             try {

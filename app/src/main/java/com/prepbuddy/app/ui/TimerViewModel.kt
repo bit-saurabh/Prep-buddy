@@ -43,6 +43,7 @@ internal class TimerViewModel(
         background()
         // This flow emits immediately, then again on date, time or zone changes.
         foreground = viewModelScope.launch {
+            launch { snapshot.filterNotNull().collect { schedule(it.state) } }
             clockChanges.collect { refresh() }
         }
     }

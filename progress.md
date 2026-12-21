@@ -368,3 +368,10 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Verified revision due and nudge rules, risk at threshold, zero streak, rest exclusion and remaining minutes. Daily defaults off. Home smoke passed.
 - Not verified — Ringtone availability, notification taps, scheduled delivery, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M4: configure reminders and recheck study conditions at delivery`.
+
+### P3-CD-M5 · 2026-12-21 · complete locally
+- TimerAlerts, TimerRepository, TimerViewModel, Alerts, ReminderScheduler, manifest, AppContainer and timer tests.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to TimerAlertsTest TimerRepositoryTest TimerTest ShellTest.openStopwatch* passed.
+- Fake-clock alarm registration, cancellation, static pause, actions, stale generation and concurrent open/receiver passed. One alert callback and one saved interval. No foreground service.
+- Not verified — Actual notification sound, swipe, locking and OS chronometer, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M5: guard timer deadlines and publish chronometer controls`.

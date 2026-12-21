@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.withLock
 internal class ReminderScheduler(
     private val context: Context, private val store: DataStore<Preferences>, private val clock: Clock,
     val reminders: ReminderRepository, val alerts: Alerts, private val conditions: ReminderConditions,
+    private val timer: TimerRepository,
 ) {
     private val alarms get() = requireNotNull(context.getSystemService(AlarmManager::class.java))
     private val lock = Mutex()
@@ -52,18 +53,61 @@ internal class ReminderScheduler(
         return mode
     }
 
-    suspend fun rescheduleAll(reason: String) = lock.withLock { rebuild(reason) }
+    suspend fun rescheduleAll(reason: String) = withContext(Dispatchers.IO) {
+        lock.withLock { rebuild(reason) }
+        if (reason == "ACCESS") alerts.ongoing(timer.stored(), clock.millis())
+    }
+
+    // Never call timer.apply while holding the scheduler lock. Publication runs under the timer lock.
+    suspend fun transition(state: TimerState, ended: Occurrence?) = withContext(Dispatchers.IO) {
+        if (ended != null) {
+            val title = if (state.status == TimerStatus.FINISHED) "Timer finished" else "Pomodoro phase complete"
+            val next = state.phase?.name?.lowercase()?.replace('_', ' ')
+            val text = when (state.status) {
+                TimerStatus.RUNNING -> "Now in $next"
+                TimerStatus.WAITING_FOR_NEXT -> "Ready for $next"
+                else -> "Open Timer for your session"
+            }
+            alerts.post(Kind.TIMER, title, text, due = ended.due)
+        }
+        if (state.status != TimerStatus.IDLE || scheduled.first().any { it.kind == Kind.TIMER }) {
+            rescheduleAll("TIMER")
+        }
+        alerts.ongoing(state, clock.millis())
+    }
+
+    suspend fun action(command: TimerCommand, generation: Long) {
+        timer.apply(command, generation)
+    }
+
+    suspend fun restore(reason: String) {
+        timer.apply(TimerCommand.RECONCILE)
+        rescheduleAll(reason)
+    }
+
+    suspend fun timerFire(item: Occurrence) {
+        alerts.log("ALARM_FIRED", Kind.TIMER, item.due)
+        if (timer.stored().alarm() != item) {
+            alerts.log("ALARM_SUPPRESSED", Kind.TIMER, item.due, "STALE")
+            return
+        }
+        timer.apply(TimerCommand.RECONCILE, expected = item)
+    }
 
     private suspend fun rebuild(reason: String) {
         val now = clock.millis()
         val rows = reminders.reminders.first()
         val previous = scheduled.first()
         val wanted = rows.mapNotNull { nextOccurrence(it, now, ZoneId.systemDefault()) }.toMutableList()
+        timer.stored().alarm()?.let { wanted += it }
         var failure = runCatching { alerts.channels(rows) }.isFailure
         for (old in previous - wanted.toSet()) {
             runCatching { alarms.cancel(operation(old)) }
             // A simultaneous open must not cancel a due occurrence before it is evaluated.
-            if (old.due <= now && reason != "ZONE" && reason != "TIME") deliver(old, rows)
+            if (old.kind != Kind.TIMER && old.due <= now && reason != "ZONE" && reason != "TIME") {
+                store.edit { it[keys] = it[keys].orEmpty() - old.key }
+                deliver(old, rows)
+            }
         }
         val armed = mutableSetOf<String>()
         for (item in wanted) {
@@ -120,7 +164,7 @@ private fun BroadcastReceiver.dispatch(context: Context, run: suspend (ReminderS
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val item = runCatching { Occurrence.parse(intent.action.orEmpty()) }.getOrNull() ?: return
-        dispatch(context) { it.fire(item) }
+        dispatch(context) { if (item.kind == Kind.TIMER) it.timerFire(item) else it.fire(item) }
     }
 }
 
@@ -134,6 +178,20 @@ class RestoreReceiver : BroadcastReceiver() {
             AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> "ACCESS"
             else -> return
         }
-        dispatch(context) { it.rescheduleAll(reason) }
+        dispatch(context) { it.restore(reason) }
+    }
+}
+
+class TimerActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val parts = intent.action.orEmpty().split(':')
+        val generation = parts.getOrNull(1)?.toLongOrNull() ?: return
+        val command = when (parts.first()) {
+            "Pause" -> TimerCommand.PAUSE
+            "Resume" -> TimerCommand.RESUME
+            "Stop" -> TimerCommand.STOP
+            else -> return
+        }
+        dispatch(context) { it.action(command, generation) }
     }
 }

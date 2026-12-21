@@ -51,9 +51,10 @@ internal class AppContainer(application: Application) {
     val overview = com.prepbuddy.app.data.DayRepository(database, application.preferences, clock, sessions, clockChanges)
     val scheduler = ReminderScheduler(application, application.ledger, clock,
         ReminderRepository(database.reminders()), Alerts(application, events),
-        com.prepbuddy.app.data.ReminderConditions(database, overview, study, revision, clock))
+        com.prepbuddy.app.data.ReminderConditions(database, overview, study, revision, clock), timer)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     init {
+        timer.onTransition = scheduler::transition
         scope.launch {
             application.preferences.data.drop(1).collect { refresh("SETTINGS") }
         }

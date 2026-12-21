@@ -9,6 +9,7 @@ import com.prepbuddy.app.domain.*
 import java.time.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -38,6 +39,23 @@ class TimerRepositoryTest {
     }
 
     @After fun close() = db.close()
+
+    @Test fun racingOpenAndReceiverClaimOneAlertAndIgnoreStaleActions() = runBlocking {
+        val posted = mutableListOf<Occurrence>()
+        repo.onTransition = { _, due -> if (due != null) posted += due }
+        val start = act(START, TimerSetup(TimerMode.COUNTDOWN, 2))
+        val paused = repo.apply(PAUSE, start.state.generation)
+        val live = repo.apply(RESUME, paused.state.generation)
+        assertEquals(live, repo.apply(STOP, paused.state.generation))
+        time += 2 * MINUTE_MS
+        val item = requireNotNull(live.state.alarm())
+        val receiver = async { repo.apply(RECONCILE, expected = item) }
+        val open = async { repo.apply(RECONCILE) }
+        assertEquals(receiver.await(), open.await())
+        repo.apply(RECONCILE, expected = item)
+        assertEquals(listOf(item), posted)
+        assertEquals(1, db.timer().group(requireNotNull(live.state.groupId)).size)
+    }
 
     @Test fun pauseResumeAcrossMidnightSavesTwoRowsWithoutDoubleCounting() = runBlocking {
         val node = db.study().insert(NodeRow(title = "Private name", position = 1))

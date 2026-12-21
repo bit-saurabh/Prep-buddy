@@ -20,6 +20,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PrepBuddy">
         <receiver android:name=".platform.AlarmReceiver" android:exported="false" />
+        <receiver android:name=".platform.TimerActionReceiver" android:exported="false" />
         <receiver android:name=".platform.RestoreReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

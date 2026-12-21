@@ -62,6 +62,32 @@ internal class Alerts(private val context: Context, private val events: EventRep
             .forEach { manager.deleteNotificationChannel(it.id) }
     }
 
+    suspend fun ongoing(state: TimerState, now: Long) {
+        val display = state.display(now)
+        if (display == null) {
+            manager.cancel(Kind.RUNNING.name, 0)
+            return
+        }
+        val paused = display.base == null
+        val title = (state.phase?.name ?: state.setup.mode.name).lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
+        val seconds = display.pausedSeconds
+        val text = if (paused) "Paused · %02d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+            else if (display.countdown) "Time remaining" else "Studying"
+        fun action(name: String): Notification.Action {
+            val intent = Intent(context, TimerActionReceiver::class.java).setAction("$name:${state.generation}")
+            return Notification.Action.Builder(null, name,
+                PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)).build()
+        }
+        post(Kind.RUNNING, title, text) {
+            setAutoCancel(false).setOnlyAlertOnce(true).setOngoing(true)
+            if (display.base != null) {
+                setWhen(display.base).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(display.countdown)
+            } else setShowWhen(false)
+            addAction(action(if (paused) "Resume" else "Pause"))
+            addAction(action("Stop"))
+        }
+    }
+
     @android.annotation.SuppressLint("MissingPermission")
     suspend fun post(kind: Kind, title: String, text: String, row: Reminder? = null, due: Long? = null,
                      configure: Notification.Builder.() -> Unit = {}) {
