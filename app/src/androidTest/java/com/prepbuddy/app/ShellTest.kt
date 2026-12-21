@@ -549,10 +549,22 @@ class ShellTest {
         compose.onNodeWithText("In progress  ·  0 / 1 done").assertExists()
     }
 
+    @Test fun reliabilityShowsStatusAndBothTests() {
+        awaitText("Overall progress")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Make reminders reliable").performScrollTo().performClick()
+        awaitText("Last alarm fired")
+        compose.onNodeWithText("Notification permission").assertExists()
+        compose.onNodeWithText("Send a test notification now").assertExists()
+        compose.onNodeWithText("Test alarm in 1 minute").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun diagnosticsCopiesStartupReconciliation() {
         awaitText("Overall progress")
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Diagnostics").performScrollTo().performClick()
+        awaitText("Scheduled alarms")
+        compose.onNodeWithTag("diagnostic-list").performScrollToNode(hasText("UNCHANGED IDLE"))
         awaitText("UNCHANGED IDLE")
         compose.onNodeWithText("Copy").performClick()
         awaitText("Diagnostics copied")

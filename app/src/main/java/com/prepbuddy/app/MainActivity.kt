@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             PrepBuddyTheme(dark) {
-                com.prepbuddy.app.ui.NotificationConsent((application as PrepBuddyApplication).container.scheduler) {
+                com.prepbuddy.app.ui.NotificationConsent((application as PrepBuddyApplication).container.scheduler, settings) {
                     PrepBuddyShell(studyModel, tasks, settings, timer, sessions)
                 }
             }

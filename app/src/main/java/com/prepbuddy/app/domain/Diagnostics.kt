@@ -19,6 +19,7 @@ internal data class SystemStatus(
     val exactAlarms: Boolean? = null,
     val optimized: Boolean? = null,
     val channels: ChannelCounts? = null,
+    val scheduled: Int? = null,
 ) {
     private fun Boolean?.label(yes: String, no: String) = when (this) {
         true -> yes
@@ -31,13 +32,14 @@ internal data class SystemStatus(
         "Notification channels" to (channels?.let { "${it.total} total · ${it.blocked} blocked" } ?: "not available"),
         "Exact alarms" to exactAlarms.label("Allowed", "Denied"),
         "Battery optimization" to optimized.label("Enabled", "Exempt"),
-    )
+    ) + listOfNotNull(scheduled?.let { "Scheduled alarms" to it.toString() })
 }
 
 // Only known codes may cross the clipboard boundary. Never forward arbitrary database strings.
 private val eventCodes = setOf("ALARM_SCHEDULED", "ALARM_FIRED", "ALARM_SUPPRESSED", "TIMER_STARTED",
     "TIMER_PAUSED", "TIMER_RESUMED", "TIMER_STOPPED", "TIMER_DISCARDED", "RECONCILE", "WIDGET_REFRESH",
-    "SESSION_ADDED", "SESSION_EDITED", "SESSION_DELETED", "NOTIFICATION_POSTED", "PERMISSION_DENIED", "RESCHEDULE")
+    "SESSION_ADDED", "SESSION_EDITED", "SESSION_DELETED", "NOTIFICATION_POSTED", "PERMISSION_DENIED", "RESCHEDULE",
+    "TEST_REQUESTED")
 private val timerResult = Regex(
     "(UNCHANGED|CORRECTED) (IDLE|RUNNING|PAUSED|FINISHED|WAITING_FOR_NEXT)( (FOCUS|SHORT_BREAK|LONG_BREAK) [1-9][0-9]{0,9})?",
 )

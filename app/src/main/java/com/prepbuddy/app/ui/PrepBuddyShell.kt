@@ -70,6 +70,9 @@ internal fun PrepBuddyShell(
     // Each destination owns its insets. Opening a full-screen reader must not resize
     // the outgoing tree before Navigation saves its LazyColumn position.
     NavHost(navController = nav, startDestination = Tab.Home.route) {
+        composable("reliability") {
+            Scaffold { padding -> Box(Modifier.padding(padding)) { ReliabilityScreen(settings) { nav.popBackStack() } } }
+        }
         composable("reminders") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { RemindersScreen(settings, tree) { nav.popBackStack() } } }
         }
@@ -88,6 +91,7 @@ internal fun PrepBuddyShell(
                     settings::select, autoEnrol, settings::setAutoEnrol, {
                         TargetSettings(settings)
                         OutlinedButton(onClick = { nav.navigate("reminders") }) { Text("Reminders") }
+                        OutlinedButton(onClick = { nav.navigate("reliability") }) { Text("Make reminders reliable") }
                     }) {
                     nav.navigate("diagnostics") { launchSingleTop = true }
                 }

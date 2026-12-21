@@ -22,7 +22,8 @@ private inline fun <T> readStatus(read: () -> T): T? = try {
 internal fun systemStatus(context: Context) = SystemStatus(
     notifications = readStatus {
         if (Build.VERSION.SDK_INT >= 33) {
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED &&
+                context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() == true
         } else context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled()
     },
     channels = readStatus {

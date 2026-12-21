@@ -24,6 +24,20 @@ internal class ReminderScheduler(
     private val keys = stringSetPreferencesKey("scheduled")
     private val asked = booleanPreferencesKey("asked")
     private val fallback = booleanPreferencesKey("fallback")
+    private val testDue = longPreferencesKey("test_due")
+
+    suspend fun test(later: Boolean) = withContext(Dispatchers.IO) {
+        if (later) lock.withLock {
+            val due = clock.millis() + MINUTE_MS
+            alerts.log("TEST_REQUESTED", Kind.TEST, due)
+            store.edit { it[testDue] = due }
+            rebuild("TEST")
+            scheduled.first().any { it.kind == Kind.TEST && it.due == due }
+        } else {
+            alerts.log("TEST_REQUESTED", Kind.TEST)
+            alerts.post(Kind.TEST, "Prep Buddy test", "Notifications are working")
+        }
+    }
     val scheduled = store.data.map { it[keys].orEmpty().map(Occurrence::parse) }
     val degraded = store.data.map { it[fallback] ?: false }
     val explained = store.data.map { it[asked] ?: false }
@@ -100,13 +114,16 @@ internal class ReminderScheduler(
         val previous = scheduled.first()
         val wanted = rows.mapNotNull { nextOccurrence(it, now, ZoneId.systemDefault()) }.toMutableList()
         timer.stored().alarm()?.let { wanted += it }
+        val test = store.data.first()[testDue]
+        if (test != null && test > now) wanted += Occurrence(Kind.TEST, 0, test)
+        else if (test != null) store.edit { it.remove(testDue) }
         var failure = runCatching { alerts.channels(rows) }.isFailure
         for (old in previous - wanted.toSet()) {
             runCatching { alarms.cancel(operation(old)) }
             // A simultaneous open must not cancel a due occurrence before it is evaluated.
             if (old.kind != Kind.TIMER && old.due <= now && reason != "ZONE" && reason != "TIME") {
                 store.edit { it[keys] = it[keys].orEmpty() - old.key }
-                deliver(old, rows)
+                if (old.kind != Kind.TEST || old.due == test) deliver(old, rows, false)
             }
         }
         val armed = mutableSetOf<String>()
@@ -119,8 +136,12 @@ internal class ReminderScheduler(
         alerts.log("RESCHEDULE", reason = reason)
     }
 
-    private suspend fun deliver(item: Occurrence, rows: List<Reminder>) {
-        alerts.log("ALARM_FIRED", item.kind, item.due)
+    private suspend fun deliver(item: Occurrence, rows: List<Reminder>, fired: Boolean = true) {
+        if (fired) alerts.log("ALARM_FIRED", item.kind, item.due)
+        if (item.kind == Kind.TEST) {
+            alerts.post(Kind.TEST, "Test alarm", "Your one-minute alarm fired", due = item.due)
+            return
+        }
         val r = rows.find { it.id == item.id && it.kind == item.kind && it.enabled }
         if (r == null || nextOccurrence(r, item.due - 1, ZoneId.systemDefault()) != item) {
             alerts.log("ALARM_SUPPRESSED", item.kind, item.due, "DISABLED")

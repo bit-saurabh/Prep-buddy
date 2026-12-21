@@ -43,7 +43,23 @@ internal class SettingsViewModel(
     fun targets(t: com.prepbuddy.app.domain.Targets) = save { days.save(t) }
     val events = events.events.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val _status = MutableStateFlow(SystemStatus())
-    val status = _status.asStateFlow()
+    val status = kotlinx.coroutines.flow.combine(_status, scheduler.scheduled) { status, schedule ->
+        status.copy(scheduled = schedule.size)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SystemStatus())
+    val degraded = scheduler.degraded.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
+    val testResult = MutableStateFlow<String?>(null)
+    fun test(later: Boolean) {
+        viewModelScope.launch {
+            testResult.value = try {
+                if (!scheduler.test(later)) "Test unavailable. Check permissions and Diagnostics."
+                else if (later) "Alarm scheduled. Lock the phone for one minute."
+                else "Notification posted."
+            } catch (_: Exception) {
+                "Test failed. Check Diagnostics."
+            }
+            refreshStatus()
+        }
+    }
     fun refreshStatus() { _status.value = readStatus() }
 
     val autoEnrol = repository.autoEnrol.stateIn(viewModelScope, SharingStarted.Eagerly, null)

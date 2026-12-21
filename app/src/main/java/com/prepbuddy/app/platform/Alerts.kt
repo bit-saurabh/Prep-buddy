@@ -90,7 +90,7 @@ internal class Alerts(private val context: Context, private val events: EventRep
 
     @android.annotation.SuppressLint("MissingPermission")
     suspend fun post(kind: Kind, title: String, text: String, row: Reminder? = null, due: Long? = null,
-                     configure: Notification.Builder.() -> Unit = {}) {
+                     configure: Notification.Builder.() -> Unit = {}): Boolean {
         try {
             val id = channel(kind, row)
             val allowed = systemStatus(context).notifications == true && manager.areNotificationsEnabled()
@@ -98,7 +98,7 @@ internal class Alerts(private val context: Context, private val events: EventRep
                 manager.getNotificationChannel(id)?.importance == NotificationManager.IMPORTANCE_NONE)
             if (reason != null) {
                 log("ALARM_SUPPRESSED", kind, due, reason)
-                return
+                return false
             }
             val notification = Notification.Builder(context, id)
                 .setSmallIcon(R.drawable.ic_timer).setContentTitle(title).setContentText(text)
@@ -108,10 +108,12 @@ internal class Alerts(private val context: Context, private val events: EventRep
                 .apply(configure).build()
             manager.notify(kind.name, row?.id?.toInt() ?: 0, notification)
             log("NOTIFICATION_POSTED", kind, due)
+            return true
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             log("ALARM_SUPPRESSED", kind, due, "POST_FAILED")
+            return false
         }
     }
 }

@@ -375,3 +375,10 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Fake-clock alarm registration, cancellation, static pause, actions, stale generation and concurrent open/receiver passed. One alert callback and one saved interval. No foreground service.
 - Not verified — Actual notification sound, swipe, locking and OS chronometer, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M5: guard timer deadlines and publish chronometer controls`.
+
+### P3-CD-M6 · 2026-12-21 · complete locally
+- ReliabilityScreen, SettingsLinks, Consent, SettingsViewModel, Alerts, ReminderScheduler, Diagnostics, shell and AlarmIntegrationTest.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to AlarmIntegrationTest DiagnosticsTest ShellTest.diagnostics* ShellTest.reliability* passed.
+- Fixed the test compile error by calling ShadowAlarmManager’s static setter. Simulated an immediate post, one-minute AlarmClockInfo, repeated reschedule, countdown arm/cancel, paused actions and notification removal. Diagnostics count comes from successful registrations.
+- Not verified — Actual settings links, OriginOS toggles, vibration and locked alarm, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M6: add reliability checks and live alarm diagnostics`.

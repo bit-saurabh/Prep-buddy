@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prepbuddy.app.BuildConfig
@@ -39,7 +40,7 @@ internal fun DiagnosticsScreen(model: SettingsViewModel, back: () -> Unit) {
                     }
                 }) { Text("Copy") }
             }
-            LazyColumn(contentPadding = PaddingValues(vertical = Space.page),
+            LazyColumn(Modifier.testTag("diagnostic-list"), contentPadding = PaddingValues(vertical = Space.page),
                 verticalArrangement = Arrangement.spacedBy(Space.page)) {
                 items(status.rows) { (label, value) ->
                     Column {
