@@ -79,6 +79,27 @@ Use [file copy](SETUP.md#install-by-file-copy) and the SHA-256 in [progress.md](
 7. Try **+ Session** today from 00:06 to 00:09. Expect a refusal naming the conflicting Manual session. Cancel. Totals should be unchanged.
 8. Open the test entry → **Delete**. Tap **Undo** and expect the entry and its five minutes back. Delete it again and let Undo expire. Verify History and Timer → Today return to the original totals.
 
+### Parts C+D · 0.6.0 (11) · vivo X300 checks pending
+
+Use [file copy](SETUP.md#install-by-file-copy) and the hash in [progress.md](../progress.md). Set test times one at a time. Save the original settings to restore afterward.
+
+1. Copy `app/build/outputs/apk/debug/app-debug.apk` to Download. Choose **Update**, open Prep Buddy and check your sessions. Keep the app and data on any failure and report the installer text.
+2. In Home → Settings → Make reminders reliable, check notification access, exact alarms, battery status and last fire. Read the OriginOS checklist. The app cannot see vendor switches.
+3. Tap **Send a test notification now** and allow notifications when prompted. Expect one immediate test. If blocked, use Notification settings and retry.
+4. Tap **Test alarm in 1 minute**, lock and wait. Expect one alert. Reopen Reliability and check Last alarm fired.
+5. In Settings → Reminders, add a named study alarm three minutes ahead for today’s weekday with a subject, sound and vibration. Lock. Expect the alert. Tap it to open Timer with the subject selected.
+6. Start a two-minute Countdown and lock past its end. Expect one alert only. Open Timer, verify Finished and 02:00 saved, tap Done and reopen. No repeat.
+7. Set Pomodoro to one minute focus, one minute short break, auto-start on and target two. Lock. Expect phase alerts at minutes one and two, then a finish at three. Expect two focus minutes.
+8. Start Stopwatch. After one minute tap Pause in the notification. Expect a frozen time. Resume, then Stop from the notification. Expect a saved session and no ongoing notification.
+9. Set Revision two minutes ahead. Expect the due count and a tap to open Revise only with due items. With zero due check Diagnostics for NO_DUE_ITEMS.
+10. Set the nudge two minutes ahead after studying. Expect ALREADY_STUDIED in Diagnostics. Repeat on a day before studying. Expect a notification opening Timer.
+11. In Settings set the threshold to one minute. Open Home’s streak card, compare current and longest with History and tap today to inspect sessions. A qualifying day counts even if marked rest.
+12. Mark a below-threshold day this week as rest. It bridges without adding a day. Try a second mark and expect refusal. Unmark. With a positive streak and today below threshold, set risk two minutes ahead. Expect remaining minutes and a tap to Streak. A rest day suppresses it.
+13. Tap the Home goal ring. Set daily to one minute and a weekly target. Check reached and Monday totals. Disable weekly and expect one ring. Start studying should open an idle timer with the last subject when no session is active.
+14. Set a study alarm five minutes ahead. Reboot and unlock once before it is due, then lock. Expect one alert. Check Settings → Diagnostics for boot, scheduled count, firing and posting. Restore settings and remove test alarms.
+
+Report step numbers, expected versus actual times, screenshots and copied Diagnostics for any mismatch.
+
 ### Phase 3 tasks
 
 - [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.

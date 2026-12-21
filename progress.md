@@ -382,3 +382,12 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Fixed the test compile error by calling ShadowAlarmManager’s static setter. Simulated an immediate post, one-minute AlarmClockInfo, repeated reschedule, countdown arm/cancel, paused actions and notification removal. Diagnostics count comes from successful registrations.
 - Not verified — Actual settings links, OriginOS toggles, vibration and locked alarm, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M6: add reliability checks and live alarm diagnostics`.
+
+### P3-CD-M7 · 2026-12-21 · complete locally
+- app/build.gradle.kts, docs/TASKS.md, docs/CHECKPOINT.md and progress.md. [14 X300 checks](docs/TASKS.md#parts-cd--060-11--vivo-x300-checks-pending). Stopped after C+D.
+- Sole M7 gate `.\gradlew.bat --offline --max-workers=1 --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug` passed in 8m 5s. XML 122/122 (74 plain JVM, 48 Robolectric), zero skips. Android tests compiled.
+- Lint 0 errors and 2 warnings. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Alerts.kt has a KTX toUri style suggestion.
+- `apksigner.bat verify --verbose --print-certs` verified one v2 signer matching 96d8ef8. `aapt2.exe dump badging` confirmed Prep Buddy com.prepbuddy.app 0.6.0 (11), SCHEDULE capped at 32 and no INTERNET. `git diff --exit-code 96d8ef8 -- app/schemas instruction.md "study material"` clean.
+- `Get-FileHash -Algorithm SHA256` on `app/build/outputs/apk/debug/app-debug.apk` returned `C5B7419DF7BD8F72DFC69D12E9AAFA89EEBB037D40C6A65FEA0EA2362014D02C`.
+- Not verified — instrumentation execution, X300 retention, vendor switches, notification access, real Doze timing, sound, duplicate behavior, conditional delivery and reboot. Earlier phone gates open.
+- Commit `P3-CD-M7: verify 0.6.0 and record vivo alert checks`.

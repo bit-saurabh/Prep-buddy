@@ -17,20 +17,20 @@ Overwrite checkpoint before and after milestones ≤80 lines. Commit once immedi
 - M3 Notification foundation — done · cde30a9
 - M4 Reminder controls and conditions — done · aee9d97
 - M5 Timer alerts and actions — done · be54d31
-- M6 Reliability and Diagnostics — in progress · pending
-- M7 0.6.0 handoff — not started · pending
+- M6 Reliability and Diagnostics — done · 9fa35b0
+- M7 0.6.0 handoff — done · HEAD (P3-CD-M7)
 ## Now
-M6 Reliability and Diagnostics
-- Add live status links
-- Test buttons and diagnostics
-- Run targeted tests and commit.
+Complete · stopped after M7
+- Completed the gate with 122 passing tests
+- Verified signer, version and SHA-256 in progress.md
+- Recorded X300 checklist in docs/TASKS.md and stopped.
 ## Uncommitted work
-Yes — checkpoint.
+Yes — handoff docs and version pending M7 commit.
 ## Next action
-Begin Reliability and Diagnostics.
+Stop here and await the owner’s X300 results.
 ## Decisions
 - Owner authorized C+D only. Earlier device gates remain open.
 - Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
 - Only the committed Room phase transition posts. Power loss between commit and notify can lose an alert. No foreground service.
 ## Not verified yet
-M6 onward, instrumentation execution and X300 behavior.
+Instrumentation execution, X300 update, permissions, lock, alert count, sound, chronometer actions, conditions and reboot. Earlier phone gates remain open. AndroidX skipped two lifecycle lint checks.
