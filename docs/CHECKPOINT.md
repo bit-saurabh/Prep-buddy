@@ -16,21 +16,22 @@ M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembl
 - M3 Alarms tab — done · 8a21521
 - M4 Stats — done · 7319721
 - M5 Backup and restore — done · 43f6ed0
-- M6 Glance widget — in progress
-- M7 0.7.0 handoff — not started · —
+- M6 Glance widget — done · 7731981
+- M7 0.7.0 handoff — done · P3-EFX-M7: verify and hand off the signed 0.7.0 update
 ## Now
-M6 · Glance widget
-- Write Widget plan and verify Android 17 limits.
-- Wire Glance and refresh triggers to the existing repositories.
-- Test snapshots and idempotent actions, stop on any blocker.
+Complete · stopped at M7
+- Passed the single gate with 138 tests.
+- Verified original signer, version and SHA-256 in progress.md.
+- Recorded six phone checks in docs/TASKS.md.
 ## Uncommitted work
-Yes — checkpoint for M6.
+No — handoff commit includes code, verification and checklist.
 ## Next action
-Implement and test Glance widget.
+Stop and await phone evidence.
 ## Decisions
 - Room v1 unchanged. Once uses a zero study weekday mask. Alarm taps preselect without interrupting active or unsaved sessions.
 - Public ongoing notifications may show study titles. Earlier phone gates remain open.
 - Backup excludes derived alarm ledger and event_log. Settings publication waits for the Room commit. No crash recovery.
 - Stats excludes ENROL and averages across every calendar day.
+- Widget shows saved minutes. Active timers can stop, and paused, waiting or short unsaved sessions open Timer for review.
 ## Not verified yet
-Remaining milestones, final gate, instrumentation execution and all vivo X300 checks.
+Android instrumentation execution and owner checks on the X300 (update, wheels, lock screen, alarms, Stats, SAF and widget). Earlier device gates open. AndroidX skipped two lifecycle lint checks.

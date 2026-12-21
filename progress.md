@@ -442,3 +442,27 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Checked zero, midnight, running, week boundary, refresh codes and duplicate/stale start and stop with the Room repository.
 - Not verified — real launcher rendering, resizing, cold callbacks, large fonts, actual widget refresh timing, force stop or instrumentation execution.
 - Commit `P3-EFX-M6: connect the responsive Glance widget to saved study and timer actions`.
+
+### P3-EFX-M7 · 2026-12-21 · complete locally
+- app/build.gradle.kts, docs/TASKS.md, docs/CHECKPOINT.md and progress.md. [Six new owner checks](docs/TASKS.md#parts-efx--070-12--vivo-x300-checks-pending).
+- Sole full gate `.\gradlew.bat --max-workers=1 --continue :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug --console=plain` passed in 12m 54s. XML 138/138 (83 plain JVM, 55 Robolectric), zero skipped. Instrumentation compiled.
+- Lint 0 errors, 12 warnings. AndroidX skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Other warnings cover dependency versions, two API 31 widget attributes, wheel recomposition and Uri KTX.
+- `apksigner.bat verify --verbose --print-certs` confirmed one v2 signer matching the original fingerprint. `aapt2.exe dump badging` verified Prep Buddy com.prepbuddy.app 0.7.0 (12), exact access cap at 32 and no INTERNET. `git diff --exit-code 9bd796f -- app/schemas instruction.md "study material"` clean.
+- `Get-FileHash -Algorithm SHA256` on `app/build/outputs/apk/debug/app-debug.apk` returned `1263F707B69AB8764798EB667F4BC6157C46D6B91A30907ED49371D4B8EF33E0`.
+- Not verified — instrumentation execution, X300 in-place update, lock-screen visibility, physical controls, alarm delivery, Stats rendering, SAF storage and launcher behavior. Earlier gates remain open.
+- Commit `P3-EFX-M7: verify and hand off the signed 0.7.0 update`.
+## Phase 3 · local handoff complete · owner verification pending
+
+**Summary.** E+F+X completes the local Phase 3 scope through the widget. No migration or signing change. Only the X300 can establish actual installation, lock-screen delivery, background timing, picker and launcher behavior. Phase 4 has not started.
+**Previous review.** The earlier Phase 2 and Phase 3 local suites were included in the final gate. The Part C+D checkpoint was complete at entry. Its incremental unit build held up. Prior owner gates remain open. The reported silent notification prompted a replacement timer channel.
+**Known issues.** AndroidX omitted two lifecycle checks. Wheel scrolling may cause frequent recomposition. OriginOS may hide or delay notifications and widget updates. Short sessions need review in Timer. Replacement compensates ordinary failures across two files and has no interrupted-launch recovery. A custom ringtone may need reselection.
+
+**Concepts used**
+- A snap list centres one row. Its position gives the selected number without maintaining a second counter.
+- A notification channel keeps its original importance. A new channel ID lets the app choose new defaults.
+- Room transactions group changes. A mutex holds back settings updates until the matching database commit finishes.
+- StateFlow publishes the latest value to each screen. The session aggregator clips intervals at local boundaries before summing them.
+- A launcher renders a Glance snapshot. A generation number lets the repository reject a second tap from an outdated view.
+
+**Open questions.** Does the ongoing timer stay visible and quiet when locked? Does the X300 refresh after resizing, saving and reopening after force stop? Record the six new checks and outstanding earlier results before the next phase.
+

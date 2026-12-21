@@ -100,6 +100,19 @@ Use [file copy](SETUP.md#install-by-file-copy) and the hash in [progress.md](../
 
 Report step numbers, expected versus actual times, screenshots and copied Diagnostics for any mismatch.
 
+### Parts E+F+X · 0.7.0 (12) · vivo X300 checks pending
+
+Use [file copy and Update](SETUP.md#install-by-file-copy). Only these changes need checking here. Do Stats first on a day with no saved study.
+
+1. **Stats** — Tap Home’s goal ring → Daily → 240 → Apply. In Timer → History → + Session, choose a subject and an elapsed hour today. Save. Expect a quarter ring (60 / 240 min). Open Home → Stats → Day. Tap the subject bar for 60 min. Check Week starts Monday and Month includes that hour once. Try Previous and Next.
+2. **Countdown** — In Timer → Countdown, scroll to 00:00:00. Expect Start disabled. Tap adjacent numbers to set 00:01:15, start and allow notifications. After the next check, finish, tap Done and reopen Countdown. Expect 00:01:15 ready.
+3. **Lock screen** — While counting down, lock the phone. Look for a quiet running card, readable title, system clock, Pause and Stop. Pause, resume and let it finish. Expect one finish alert and no running card. Check Settings → Make reminders reliable → Show on lock screen opens notification settings.
+4. **Alarms** — In Timer → Alarms → + Alarm, save Every day, Mon/Wed/Fri and a labelled Once alarm with a subject two minutes ahead. Check next times. Toggle one off/on, delete another and tap Undo. Once should ring once, turn off and open idle Timer with its subject on tap. Smart reminders should show only the three conditional reminders.
+5. **Backup, disposable data only** — In Settings → Backup, export. Add a task and change theme. Import the file, check the summary and cancel. Both changes should remain. Import and confirm. Both should revert. Export the newest safety copy, then Restore it and confirm. Both changes should return.
+6. **Widget** — Long-press Home → Widgets → Prep Buddy. Place, resize and tap the body for Home. Compare streak and both totals. Tap Start, expect Running, wait past the save minimum and tap Stop. Expect one stopwatch entry on the last subject and refreshed totals. Force-stop Prep Buddy in phone settings. Note whether the widget is grey or stale. Reopen the app and expect it to refresh.
+
+Report the step, expected and actual result, screenshots and copied Diagnostics for any mismatch. Stop on installer errors and send the exact text. Keep the existing app and its data.
+
 ### Phase 3 tasks
 
 - [ ] **P3-01** Timer state machine, transitions and reconcile events. **Local** — use fake time for pause, resume, missed phases, targets and duplicate callbacks. **Owner, unrun** — start a stopwatch alongside a reference clock. Lock for 10 minutes, unlock, pause for 30 seconds and resume. Expect about 10 active minutes before resume. Reopen and inspect Diagnostics for start, pause, resume and reconcile results.
