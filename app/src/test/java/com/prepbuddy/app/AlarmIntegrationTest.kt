@@ -16,6 +16,34 @@ import kotlin.test.*
 
 @RunWith(RobolectricTestRunner::class)
 class AlarmIntegrationTest {
+    @Test fun onceDisablesAndNeverRearmsOnOpen() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<PrepBuddyApplication>()
+        shadowOf(app).grantPermissions("android.permission.POST_NOTIFICATIONS")
+        val clock = object : java.time.Clock() {
+            var time = java.time.Instant.parse("2026-12-31T00:00:00Z")
+            override fun instant() = time
+            override fun getZone() = java.time.ZoneOffset.UTC
+            override fun withZone(zone: java.time.ZoneId) = fixed(time, zone)
+        }
+        val scheduler = AppContainer(app, clock).scheduler
+        val alarm = Reminder(Kind.STUDY, 42, true, "  Test  ", 600, 0)
+        scheduler.update(alarm)
+        val first = scheduler.scheduled.first().single()
+        scheduler.update(alarm.copy(enabled = false))
+        assertTrue(scheduler.scheduled.first().isEmpty())
+        scheduler.update(alarm)
+        scheduler.rescheduleAll("OPEN")
+        assertEquals(listOf(first), scheduler.scheduled.first())
+        assertEquals("Test", scheduler.reminders.reminders.first().single().label)
+        clock.time = java.time.Instant.ofEpochMilli(first.due + 1)
+        scheduler.rescheduleAll("OPEN")
+        scheduler.fire(first)
+        assertFalse(scheduler.reminders.reminders.first().single().enabled)
+        assertTrue(scheduler.scheduled.first().isEmpty())
+        scheduler.update(alarm, delete = true)
+        assertTrue(scheduler.reminders.reminders.first().isEmpty())
+    }
+
     @Test fun testButtonsAndTimerUseRealSchedulerInSimulation() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<PrepBuddyApplication>()
         shadowOf(app).grantPermissions("android.permission.POST_NOTIFICATIONS")

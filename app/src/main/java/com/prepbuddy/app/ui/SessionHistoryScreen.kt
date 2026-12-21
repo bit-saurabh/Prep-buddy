@@ -18,13 +18,18 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-internal fun TimerTab(timer: TimerViewModel, sessions: SessionViewModel, tree: StudyTree?) {
-    val history by sessions.inHistory.collectAsStateWithLifecycle()
+internal fun TimerTab(timer: TimerViewModel, sessions: SessionViewModel, tree: StudyTree?,
+    settings: SettingsViewModel, smart: () -> Unit) {
+    val index by sessions.timerPane.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.padding(horizontal = Space.page)) {
-            PaneSwitch("Timer", "History", history, sessions::showHistory)
+            PaneSwitch(listOf("Timer", "Alarms", "History"), index) { sessions.timerPane.value = it }
         }
-        if (history) SessionHistoryScreen(sessions, tree) else TimerScreen(timer, tree)
+        when (index) {
+            1 -> AlarmsPane(settings, tree, smart)
+            2 -> SessionHistoryScreen(sessions, tree)
+            else -> TimerScreen(timer, tree)
+        }
     }
 }
 

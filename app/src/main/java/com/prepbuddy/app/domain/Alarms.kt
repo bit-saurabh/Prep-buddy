@@ -13,6 +13,8 @@ internal data class Reminder(
     val minute: Int = kind.minute, val weekdays: Int = 127, val node: Long? = null,
     val sound: String = "DEFAULT", val uri: String? = null, val vibrate: Boolean = true, val version: Int = 1,
 ) {
+    val once get() = kind == Kind.STUDY && weekdays == 0
+    val displayName get() = label.trim().ifBlank { kind.title }
     val channel get() = "choice-${kind.name}-$id-$version-$sound-${uri.hashCode()}-$vibrate"
 }
 
@@ -39,13 +41,36 @@ internal fun nextOccurrence(r: Reminder, now: Long, zone: ZoneId): Occurrence? {
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     for (offset in 0L..7L) {
         val date = today.plusDays(offset)
-        if (r.weekdays and (1 shl (date.dayOfWeek.value - 1)) == 0) continue
+        if (!r.once && r.weekdays and (1 shl (date.dayOfWeek.value - 1)) == 0) continue
         val local = date.atTime(r.minute / 60, r.minute % 60)
         val gap = zone.rules.getTransition(local)?.takeIf { it.isGap }
         val due = (gap?.dateTimeAfter ?: local).atZone(zone).toInstant().toEpochMilli()
         if (due > now) return Occurrence(r.kind, r.id, due)
     }
     return null
+}
+
+internal val weekdayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+internal fun Int.daysLabel() = when (this) {
+    0 -> "Once"
+    31 -> "Weekdays"
+    127 -> "Every day"
+    else -> weekdayNames.filterIndexed { i, _ -> this and (1 shl i) != 0 }.joinToString(", ")
+}
+
+internal fun List<Reminder>.studyAlarms() = filter { it.kind == Kind.STUDY }
+    .sortedWith(compareBy(Reminder::minute, Reminder::id))
+
+internal fun Reminder.nextLabel(now: Long, zone: ZoneId): String {
+    val next = nextOccurrence(this, now, zone) ?: return "Off"
+    val date = Instant.ofEpochMilli(next.due).atZone(zone)
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val day = when (date.toLocalDate()) {
+        today -> "Today"
+        today.plusDays(1) -> "Tomorrow"
+        else -> weekdayNames[date.dayOfWeek.value - 1]
+    }
+    return "$day " + date.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.US))
 }
 
 internal fun suppression(enabled: Boolean, allowed: Boolean, blocked: Boolean) = when {

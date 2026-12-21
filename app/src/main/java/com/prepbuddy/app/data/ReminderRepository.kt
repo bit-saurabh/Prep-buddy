@@ -17,8 +17,8 @@ internal class ReminderRepository(private val dao: ReminderDao) {
             it.nodeId, it.soundKind, it.soundUri, it.vibrate, it.channelVersion)
     } }
     suspend fun save(r: Reminder) {
-        require(r.minute in 0..1439 && r.weekdays in 1..127)
-        dao.put(ReminderRow(r.id, r.kind.name, r.enabled, r.label, r.node, r.minute, r.weekdays,
+        require(r.minute in 0..1439 && (r.once || r.weekdays in 1..127))
+        dao.put(ReminderRow(r.id, r.kind.name, r.enabled, r.label.trim(), r.node, r.minute, r.weekdays,
             r.sound, r.uri, r.vibrate, "DEFAULT", r.version))
     }
     suspend fun delete(id: Long) = dao.delete(id)

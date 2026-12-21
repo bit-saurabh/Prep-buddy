@@ -43,8 +43,8 @@ internal fun PrepBuddyShell(
             "REVISION" -> Tab.Revise.route
             "STREAK" -> "streak"
             else -> {
-                sessions.showHistory(false)
-                if (kind == "STUDY") timer.assign(node)
+                sessions.timerPane.value = 0
+                if (kind == "STUDY") timer.openAlarm(node)
                 Tab.Timer.route
             }
         }
@@ -115,7 +115,7 @@ internal fun PrepBuddyShell(
                         TopicScreen(tree, id, date, model::notesFor, model::edit, model::markReading,
                             schedules, model::enrol, study = {
                                 timer.assign(id)
-                                sessions.showHistory(false)
+                                sessions.timerPane.value = 0
                                 nav.popBackStack()
                                 if (nav.currentDestination?.route == DetailRoute) nav.popBackStack()
                                 nav.navigate(Tab.Timer.route) {
@@ -154,7 +154,7 @@ internal fun PrepBuddyShell(
                                     StreakCard(days?.streak?.current ?: 0) { nav.navigate("streak") }
                                     Button(modifier = Modifier.fillMaxWidth(), onClick = {
                                         timer.useLastSubject()
-                                        sessions.showHistory(false)
+                                        sessions.timerPane.value = 0
                                         nav.navigate(Tab.Timer.route) { restoreState = true; launchSingleTop = true }
                                     }) { Text("Start studying") }
                                 },
@@ -179,7 +179,7 @@ internal fun PrepBuddyShell(
                                 }, open = openTopic)
                             }
                         }
-                        Tab.Timer -> TimerTab(timer, sessions, tree)
+                        Tab.Timer -> TimerTab(timer, sessions, tree, settings) { nav.navigate("reminders") }
                     }
                 }
             }

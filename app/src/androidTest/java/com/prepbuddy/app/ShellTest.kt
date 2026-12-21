@@ -113,6 +113,8 @@ class ShellTest {
     @Test fun studyThisTopicPreselectsWithoutStarting() {
         awaitText("8 subjects · 133 topics")
         tab("Timer").performClick()
+        compose.onNodeWithTag("pane-Alarms").performClick()
+        awaitText("+ Alarm")
         compose.onNodeWithTag("pane-History").performClick()
         awaitText("No sessions yet")
         tab("Subjects").performClick()

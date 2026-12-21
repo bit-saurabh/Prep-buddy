@@ -16,7 +16,7 @@ internal data class Conditions(
     fun title(r: Reminder) = when (r.kind) {
         Kind.REVISION -> "$due revisions due today"
         Kind.STREAK -> "$remaining min left to keep your streak"
-        Kind.STUDY -> r.label.ifBlank { r.kind.title }
+        Kind.STUDY -> r.displayName
         else -> r.kind.title
     }
 }

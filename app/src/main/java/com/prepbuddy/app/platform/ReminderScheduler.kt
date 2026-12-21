@@ -67,6 +67,16 @@ internal class ReminderScheduler(
         return mode
     }
 
+    fun now() = clock.millis()
+
+    suspend fun update(r: Reminder, delete: Boolean = false) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (delete) reminders.delete(r.id) else reminders.save(r)
+            alerts.log(if (delete) "REMINDER_DELETED" else "REMINDER_CHANGED", r.kind)
+            rebuild("SETTINGS")
+        }
+    }
+
     suspend fun rescheduleAll(reason: String) = withContext(Dispatchers.IO) {
         lock.withLock { rebuild(reason) }
         if (reason == "ACCESS") alerts.ongoing(timer.stored(), clock.millis())
@@ -117,7 +127,13 @@ internal class ReminderScheduler(
             // A simultaneous open must not cancel a due occurrence before it is evaluated.
             if (old.kind != Kind.TIMER && old.due <= now && reason != "ZONE" && reason != "TIME") {
                 store.edit { it[keys] = it[keys].orEmpty() - old.key }
-                if (old.kind != Kind.TEST || old.due == test) deliver(old, rows, false)
+                if (old.kind != Kind.TEST || old.due == test) {
+                    deliver(old, rows)
+                    // The pre-delivery list still contains tomorrow's candidate for a one-shot.
+                    if (rows.any { it.id == old.id && it.once }) {
+                        wanted.removeAll { it.kind == Kind.STUDY && it.id == old.id }
+                    }
+                }
             }
         }
         val armed = mutableSetOf<String>()
@@ -130,8 +146,8 @@ internal class ReminderScheduler(
         alerts.log("RESCHEDULE", reason = reason)
     }
 
-    private suspend fun deliver(item: Occurrence, rows: List<Reminder>, fired: Boolean = true) {
-        if (fired) alerts.log("ALARM_FIRED", item.kind, item.due)
+    private suspend fun deliver(item: Occurrence, rows: List<Reminder>) {
+        alerts.log("ALARM_FIRED", item.kind, item.due)
         if (item.kind == Kind.TEST) {
             alerts.post(Kind.TEST, "Test alarm", "Your one-minute alarm fired", due = item.due)
             return
@@ -140,6 +156,10 @@ internal class ReminderScheduler(
         if (r == null || nextOccurrence(r, item.due - 1, ZoneId.systemDefault()) != item) {
             alerts.log("ALARM_SUPPRESSED", item.kind, item.due, "DISABLED")
             return
+        }
+        if (r.once) {
+            reminders.save(r.copy(enabled = false))
+            alerts.log("ONCE_DISABLED", r.kind, item.due)
         }
         val facts = conditions.read(item.kind)
         val reason = facts.reason(item.kind)

@@ -23,12 +23,13 @@ internal class SettingsViewModel(
     val destination = MutableStateFlow<Pair<String, Long?>?>(null)
     val reminders = scheduler.reminders.reminders.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     val saving = MutableStateFlow(false)
-    fun update(r: com.prepbuddy.app.domain.Reminder, delete: Boolean = false) {
+    fun now() = scheduler.now()
+    fun update(r: com.prepbuddy.app.domain.Reminder, delete: Boolean = false, onSaved: () -> Unit = {}) {
         if (!saving.compareAndSet(false, true)) return
         viewModelScope.launch {
             try {
-                if (delete) scheduler.reminders.delete(r.id) else scheduler.reminders.save(r)
-                scheduler.rescheduleAll("SETTINGS")
+                scheduler.update(r, delete)
+                onSaved()
                 _failed.value = false
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

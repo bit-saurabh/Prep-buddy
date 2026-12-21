@@ -12,21 +12,21 @@ M6 FIRST Widget PLAN ≤30 lines. One responsive Glance compact/wide with app co
 M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop/log lint stall >5m. Retry failures only then gate. Verify original signature, path and SHA-256. Short X300 checklist only changes incl 4h goal/1h session, disposable restore and force-stop. Stop.
 ## Milestones
 - M1 Countdown wheels — done · 3060d70
-- M2 Lock-screen timer notification — in progress
-- M3 Alarms tab — not started · —
+- M2 Lock-screen timer notification — done · d73ffed
+- M3 Alarms tab — in progress
 - M4 Stats — not started · —
 - M5 Backup and restore — not started · —
 - M6 Glance widget — not started · —
 - M7 0.7.0 handoff — not started · —
 ## Now
-M2 · Lock-screen timer notification
-- Verify API 37 guidance.
-- Replace the ongoing channel and update copy.
-- Check state transitions and settings links.
+M3 · Alarms tab
+- Review reminder storage, screen and scheduling.
+- Move alarms, implement Once, editing and undo.
+- Test scheduling and navigation.
 ## Uncommitted work
-Yes — checkpoint for M2.
+Yes — checkpoint for M3.
 ## Next action
-Implement and test Lock-screen timer notification.
+Implement and test Alarms tab.
 ## Decisions
 Use the existing Room v1 schema and keep phone gates open.
 ## Not verified yet

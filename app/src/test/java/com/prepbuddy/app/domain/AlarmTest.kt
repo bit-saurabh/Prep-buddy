@@ -16,6 +16,26 @@ class AlarmTest {
         assertEquals(Precision.INEXACT, precision(next, 31, false))
         assertEquals(Precision.EXACT_IDLE, precision(next.copy(kind=Kind.NUDGE), 37, true))
     }
+    @Test fun onceDailyWeekdaysAndChosenDaysAcrossBoundaries() {
+        val r = Reminder(Kind.STUDY, 5, true, "  Maths  ", 360, 0)
+        val today = at("2026-12-31T05:59")
+        val passed = at("2026-12-31T06:00")
+        assertEquals(passed, nextOccurrence(r, today, zone)?.due)
+        assertEquals(at("2027-01-01T06:00"), nextOccurrence(r, passed, zone)?.due)
+        assertEquals("Tomorrow 6:00 AM", r.nextLabel(passed, zone))
+        assertEquals("Off", r.copy(enabled = false).nextLabel(today, zone))
+        val fri = at("2027-01-01T07:00")
+        assertEquals(at("2027-01-02T06:00"), nextOccurrence(r.copy(weekdays = 127), fri, zone)?.due)
+        assertEquals(at("2027-01-04T06:00"), nextOccurrence(r.copy(weekdays = 31), fri, zone)?.due)
+        assertEquals(at("2027-01-04T06:00"), nextOccurrence(r.copy(weekdays = 21), fri, zone)?.due)
+        assertEquals(listOf("Every day", "Weekdays", "Mon, Wed, Fri", "Once"),
+            listOf(127, 31, 21, 0).map { it.daysLabel() })
+        assertEquals("Maths", r.displayName)
+        assertEquals("Study alarm", r.copy(label = " ").displayName)
+        assertEquals(listOf(7L, 4L, 5L), listOf(r, r.copy(id = 4), Reminder(Kind.NUDGE),
+            r.copy(id = 7, minute = 1)).studyAlarms().map { it.id })
+    }
+
     @Test fun deniedOrBlocked() {
         assertEquals("PERMISSION_DENIED", suppression(true,false,false))
         assertEquals("CHANNEL_BLOCKED", suppression(true,true,true))

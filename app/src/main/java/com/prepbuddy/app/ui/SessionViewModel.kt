@@ -29,9 +29,7 @@ internal data class HistoryPage(
 internal class SessionViewModel(
     private val repository: SessionRepository, clockChanges: Flow<LocalDate>,
 ) : ViewModel() {
-    private val showing = MutableStateFlow(false)
-    val inHistory = showing.asStateFlow()
-    fun showHistory(value: Boolean) { showing.value = value }
+    val timerPane = MutableStateFlow(0)
 
     private val days = MutableStateFlow(30)
     private val subject = MutableStateFlow<SubjectFilter?>(null)

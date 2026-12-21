@@ -26,8 +26,7 @@ class PrepBuddyApplication : Application() {
     internal val container by lazy { AppContainer(this) }
 }
 
-internal class AppContainer(application: Application) {
-    private val clock = Clock.systemUTC()
+internal class AppContainer(application: Application, private val clock: Clock = Clock.systemUTC()) {
     private val database = Room.databaseBuilder(
         application, PrepDatabase::class.java, "prep-buddy.db",
     ).build()

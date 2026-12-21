@@ -30,6 +30,16 @@ internal class TimerViewModel(
 
     fun now() = repository.now()
     fun assign(id: Long?) { selection.value = Assignment(id) }
+    fun openAlarm(id: Long?) {
+        assign(id)
+        viewModelScope.launch {
+            val last = snapshot.filterNotNull().first()
+            // Leave active and unsaved sessions intact. A saved finish can return to setup.
+            if (last.saved && last.state.status == TimerStatus.FINISHED) {
+                command(TimerCommand.ACKNOWLEDGE, last.state.generation)
+            }
+        }
+    }
     fun useLastSubject() {
         selection.value = null
         val latest = snapshot.value ?: return

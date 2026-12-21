@@ -410,3 +410,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Simulated pause, resume, reopen, discard, channel and chronometer. Checked wording for breaks and completion.
 - Not verified — physical lock screen, actual sound, settings routing, OEM layout or instrumentation execution.
 - Commit `P3-EFX-M2: replace the silent timer channel and use standard progress controls`.
+
+### P3-EFX-M3 · 2026-12-21 · complete locally
+- Alarms, Conditions, ReminderRepository/Scheduler, AppContainer clock, RemindersScreen, shell, pane switch, view models, alarm and navigation tests.
+- Zero weekday mask means Once for study alarms only. Serialized changes, delivery and rescheduling. Also remove the next candidate when open coincides with delivery. Alarm taps preserve live or unsaved sessions.
+- `.\gradlew.bat --offline --max-workers=2 :app:testDebugUnitTest` with --tests AlarmTest AlarmIntegrationTest ConditionsTest ShellTest.studyThisTopicPreselectsWithoutStarting ShellTest.opensHomeAndSwitchesAllFiveTabs passed in 2m 48s after fixing a shadowed weekday name.
+- Fake clock and Robolectric covered week and year changes, enable, disable, duplicate rebuild, overdue Once, deletion and tab switching.
+- Not verified — X300 consent, picker, Undo timing, actual ringing, notification routing and instrumentation execution.
+- Commit `P3-EFX-M3: move study alarms to Timer and support one-shot scheduling`.

@@ -76,11 +76,16 @@ internal fun TaskPanes(checklists: Boolean, choose: (Boolean) -> Unit) {
 
 @Composable
 internal fun PaneSwitch(first: String, second: String, showSecond: Boolean, choose: (Boolean) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = if (showSecond) 1 else 0,
+    PaneSwitch(listOf(first, second), if (showSecond) 1 else 0) { choose(it == 1) }
+}
+
+@Composable
+internal fun PaneSwitch(labels: List<String>, selected: Int, choose: (Int) -> Unit) {
+    PrimaryTabRow(selectedTabIndex = selected,
         containerColor = MaterialTheme.colorScheme.background) {
-        listOf(first, second).forEachIndexed { index, title ->
+        labels.forEachIndexed { index, title ->
             androidx.compose.material3.Tab(
-                selected = showSecond == (index == 1), onClick = { choose(index == 1) },
+                selected = selected == index, onClick = { choose(index) },
                 modifier = Modifier.heightIn(min = Space.touch).testTag("pane-$title"),
             ) {
                 Text(title, Modifier.padding(vertical = Space.small), style = MaterialTheme.typography.titleSmall)
