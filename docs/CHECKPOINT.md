@@ -12,14 +12,14 @@ Overwrite checkpoint before and after each milestone, <50 lines. Commit once imm
 - M1 Aggregation and Timer Today — done · 2b382bd
 - M2 History tab and details — done · 4f9a47f
 - M3 Manual sessions, edit, delete and Undo — done · 642be85
-- M4 Handoff — done · HEAD (P3-B-M4)
+- M4 Handoff — done · 13a5e95
 ## Now
 Complete · stopped after Part B handoff
 - Completed the combined gate.
 - Verified APK and recorded evidence in progress.md.
 - X300 checks are in docs/TASKS.md. No Part C work.
 ## Uncommitted work
-Yes — M4 handoff docs pending commit.
+Yes — only this post-commit checkpoint with the new hash.
 ## Next action
 Stop here and await the owner’s X300 results.
 ## Decisions
