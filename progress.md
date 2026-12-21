@@ -484,3 +484,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Decisions — Fixed four debug lint warnings in source, documented eight. Reviewed all floating actions and list empty states. Tested 10,000 tasks and DST gap/overlap.
 - Not verified — X300 layout, timing, touch, instrumentation execution and final lint until E4.
 - Commit `P4-E2: preserve rescheduled alarms and bound list rendering`
+
+## Phase 4 · E3 · document the X300 checks and clean signing setup [complete]
+- Date 2026-12-21
+- Files — README.md, docs/DEVICE-TEST.md, docs/TEST-REPORT.md and docs/SETUP.md.
+- Verified — PowerShell compared all 11 audit link anchors with checklist headings (zero missing), counted modules and located their longest sections. Checked commands and property names against the wrapper and app build. `git diff --check` passed.
+- Decisions — Owner reports Phases 1–3 passed. M3 and M4 overlap, midnight and longer observation are optional. Counts distinguish prior full suite from E2 filters.
+- Not verified — Fresh machine provisioning, Phase 4 X300 install, timing, menus, scroll, SAF, clipboard, widget, daily use and instrumentation execution.
+- Commit `P4-E3: document the X300 checks and clean signing setup`

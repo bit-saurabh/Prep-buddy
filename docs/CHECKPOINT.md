@@ -8,8 +8,8 @@ Expand only 01–08 in order. Preserve all facts, questions, tables, code, exact
 C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches run content structure + seed tests only. Last completed topic (seedKey): none.
 ## Milestones
 - E1 Audit requirements and PLAN → GAPS with phone links — done · d84402b
-- E2 Fix bugs, lint, tests, permissions, UI and lists — in progress
-- E3 DEVICE-TEST, TEST-REPORT, README, SETUP — not started
+- E2 Fix bugs, lint, tests, permissions, UI and lists — done · 4a98844
+- E3 DEVICE-TEST, TEST-REPORT, README, SETUP — in progress
 - E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — not started
 - C0 Reader tests, caching, timing, tree snapshot and content checks — not started
 - C1 First three DSA topics and style stop — not started
@@ -23,14 +23,14 @@ C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches
 - C9 Aptitude, introduction and HR — not started
 - C10 Corpus, re-sync preserving progress, 1.1.0 gate, docs and six-step update, stop — not started
 ## Now
-E2 · hardening
-- Test alarm replacement and edge cases.
-- Fix scheduler, long lists and lint.
-- Check manifest, Room and affected tests.
+E3 · handoff documentation
+- Write numbered owner checks.
+- Separate owner, local and pending results.
+- Document build, setup, signing and privacy.
 ## Uncommitted work
 Yes — post-commit checkpoint only.
 ## Next action
-Reproduce the stale delivery race.
+Trace labels to the app and write DEVICE-TEST.md.
 ## Decisions
 - Prior phase phone checks passed by owner report. Separate Phase 4 device checks remain open.
 - Owner permits only name in instruction.md §0 and root path in BLUEPRINT to be redacted. Record line changes and rerun seed tests.
