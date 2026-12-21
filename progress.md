@@ -466,3 +466,13 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 
 **Open questions.** Does the ongoing timer stay visible and quiet when locked? Does the X300 refresh after resizing, saving and reopening after force stop? Record the six new checks and outstanding earlier results before the next phase.
 
+## Review of Part E+F+X
+2026-12-21 · M7 c5bd1c2 complete, `git status` clean. After sandbox cache and signing access issues, `.\gradlew.bat --offline --no-daemon :app:assembleDebug :app:testDebugUnitTest` succeeded (52 up to date). Owner reports Phases 1–3 passed. Not verified — new Phase 4 checks.
+
+## Phase 4 · E1 · audit product requirements and device evidence [complete]
+- Date 2026-12-21
+- Files — docs/GAPS.md, docs/CHECKPOINT.md and progress.md.
+- Verified — Read instruction.md including §15 and PLAN. git grep and rg traced screens, tests, manifest, receivers and v1 schema. Existing debug lint report showed 12 warnings.
+- Decisions — Flagged stale Once replacement, eager lists, absent miniature week chart and vibration pattern controls. Phone anchors reserved for E3.
+- Not verified — Phase 4 X300 steps, actual notification timing, launcher, installer and picker. No instrumentation execution.
+- Commit `P4-E1: audit product requirements and device evidence`

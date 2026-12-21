@@ -1,37 +1,38 @@
-# Phase 3 · E+F+X · UI fixes, alarms, stats, backup and widget · 0.7.0
+# Phase 4 · verify, docs, release and study content
 ## Scope and rules
-Step 0 complete. C+D checkpoint done, status clean, incremental unit tests passed. Only E+F+X authorized. No Phase 4.
-No schema edits without approval (stop and propose migration, drop Once if necessary). Reuse session aggregator for minutes. Existing theme, both palettes, 48dp, large fonts. Preserve signing. No device tools, no changes to study material or instruction.md.
-Overwrite before and after each milestone. One commit per milestone immediately after filtered tests, log ~8 lines incl Not verified. WIP Mx if low budget. No clean, polling, long logs, assembly or lint before M7. Keep tests, adapt changed labels. Stop on second identical test failure or widget blocker.
-M1 idle countdown only: replace presets and input with snap LazyColumn H:M:S 0–23/59/59, highlighted, accessible step, zero disabled. Remember last used DataStore 25:00 default. Pure conversions and smoke.
-M2 verify API 37 docs in PLAN, replace low channel with silent default, public ongoing standard chronometer, short state/title/actions and alerts, repost correctly, Reliability lock settings and OriginOS note. Test decisions.
-M3 Timer | Alarms | History. Padded floating + Alarm, empty action, summary/next, enabled, editor with repeat chips/quick choices including Once, label/subject/sound/vibration, delete undo. Move out of Settings, smart link. Consent, reschedule, event log, subject tap. Fake clock/duplicate tests.
-M4 Home Stats with navigable Day/Mon Week/Month, range, total/average, accessible tappable Canvas hourly/daily time, subjects, daily task/topic/revision completions. Test boundaries, empty, midnight, averages and recurrence.
-M5 Settings Backup SAF versioned JSON all Room except event_log + all DataStore. Validate whole file incl versions/references/counts, summary confirm, verified automatic private copy, last 3 restore/export. Atomic replacement, refresh/reschedule, private events. Test full roundtrip, invalid inputs and failures. No launch recovery.
-M6 FIRST Widget PLAN ≤30 lines. One responsive Glance compact/wide with app colours, Home, streak/today/week/Running, idempotent last subject stopwatch Start or save Stop. Log actions/refresh after timer, session edits, rest/threshold, midnight, boot/update, periodic. Test snapshot, reasons, duplicates. Stop on blocker.
-M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop/log lint stall >5m. Retry failures only then gate. Verify original signature, path and SHA-256. Short X300 checklist only changes incl 4h goal/1h session, disposable restore and force-stop. Stop.
+Owner authorized this phase after E+F+X (M7 c5bd1c2). Step 0 clean, incremental debug and unit checks up to date. Owner reports Phases 1–3 passed on vivo X300.
+Read AGENTS.md, checkpoint and latest progress. Section 15 applies with this phase's overrides. No new features, schema changes (stop), edits to instruction.md, device tools, emulator, new key, secrets or history rewrites. APK file copy only.
+Overwrite checkpoint before/after milestones and each 4–6 topic batch. Log ~8 lines incl Not verified and commit once each. WIP if budget low. No clean, long logs or polling. Stop on widget blocker or second identical test failure.
+Filtered tests only except release gates E4/C10: assembleRelease, all JVM, androidTest compile, lint (stop/log if stalled >5m). Recheck only failures then repeat gate. Raise versionCode, original signing identity, verify signature, permissions and SHA-256.
+Expand only 01–08 in order. Preserve all facts, questions, tables, code, exact H1/H2 and seed keys. No H3. H4 or bold labels. 600–1500 words, floor 500. Plain phone-friendly original examples, ≤4 columns, short code. Teach intuition, trace, trade-offs, mistakes, answered questions and 3–5 hinted exercises. Run available examples and record coverage and uncertainty in CONTENT-NOTES.
+C1 ONLY first 3 DSA topics then STOP for approval. After approval C2–9 batches run content structure + seed tests only. Last completed topic (seedKey): none.
 ## Milestones
-- M1 Countdown wheels — done · 3060d70
-- M2 Lock-screen timer notification — done · d73ffed
-- M3 Alarms tab — done · 8a21521
-- M4 Stats — done · 7319721
-- M5 Backup and restore — done · 43f6ed0
-- M6 Glance widget — done · 7731981
-- M7 0.7.0 handoff — done · c5bd1c2
+- E1 Audit requirements and PLAN → GAPS with phone links — in progress
+- E2 Fix bugs, lint, tests, permissions, UI and lists — not started
+- E3 DEVICE-TEST, TEST-REPORT, README, SETUP — not started
+- E4 Privacy scrub, ignore checks, 1.0.0 release and eight-step update — not started
+- C0 Reader tests, caching, timing, tree snapshot and content checks — not started
+- C1 First three DSA topics and style stop — not started
+- C2 Remaining DSA — not started
+- C3 OOP and patterns — not started
+- C4 DBMS and SQL — not started
+- C5 OS and networks — not started
+- C6 System design — not started
+- C7 Web development — not started
+- C8 AI engineering — not started
+- C9 Aptitude, introduction and HR — not started
+- C10 Corpus, re-sync preserving progress, 1.1.0 gate, docs and six-step update, stop — not started
 ## Now
-Complete · stopped at M7
-- verify and hand off the signed 0.7.0 update
-- Recorded local results and outstanding checks in progress.md.
-- No Phase 4 work.
+E1 · requirements audit
+- Read instruction.md and PLAN.
+- Follow each requirement to source and tests.
+- Map remaining physical checks to numbered steps.
 ## Uncommitted work
-Yes — post-commit checkpoint only.
+Yes — review and checkpoint.
 ## Next action
-Stop and await phone evidence.
+Write docs/GAPS.md.
 ## Decisions
-- Room v1 unchanged. Once uses a zero study weekday mask. Alarm taps preselect without interrupting active or unsaved sessions.
-- Public ongoing notifications may show study titles. Earlier phone gates remain open.
-- Backup excludes derived alarm ledger and event_log. Settings publication waits for the Room commit. No crash recovery.
-- Stats excludes ENROL and averages across every calendar day.
-- Widget shows saved minutes. Active timers can stop, and paused, waiting or short unsaved sessions open Timer for review.
+- Prior phase phone checks passed by owner report. Separate Phase 4 device checks remain open.
+
 ## Not verified yet
-Android instrumentation execution and owner checks on the X300 (update, wheels, lock screen, alarms, Stats, SAF and widget). Earlier device gates open. AndroidX skipped two lifecycle lint checks.
+Phase 4 X300 checklist and instrumentation execution. Both releases and expanded corpus pending.
