@@ -69,6 +69,7 @@ internal class SessionRepository(
     private val events: EventRepository = EventRepository(db.events(), clock),
     private val timer: TimerRepository = TimerRepository(db, clock, events, zone),
 ) {
+    var onWidgetChange: suspend (String) -> Unit = {}
     private val dao = db.sessions()
     fun now() = clock.millis()
 
@@ -168,6 +169,7 @@ internal class SessionRepository(
     }
 
     private suspend fun log(code: String) {
+        onWidgetChange(code)
         try {
             events.record(code)
         } catch (e: CancellationException) {

@@ -40,6 +40,7 @@ internal fun PrepBuddyShell(
     LaunchedEffect(target) {
         val (kind, node) = target ?: return@LaunchedEffect
         val route = when (kind) {
+            "HOME" -> Tab.Home.route
             "REVISION" -> Tab.Revise.route
             "STREAK" -> "streak"
             else -> {

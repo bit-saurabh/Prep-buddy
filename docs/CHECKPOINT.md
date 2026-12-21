@@ -15,20 +15,22 @@ M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembl
 - M2 Lock-screen timer notification — done · d73ffed
 - M3 Alarms tab — done · 8a21521
 - M4 Stats — done · 7319721
-- M5 Backup and restore — in progress
-- M6 Glance widget — not started · —
+- M5 Backup and restore — done · 43f6ed0
+- M6 Glance widget — in progress
 - M7 0.7.0 handoff — not started · —
 ## Now
-M5 · Backup and restore
-- Map all Room and DataStore fields.
-- Implement validated SAF backup and guarded replacement.
-- Test round trips, corruption and failure paths.
+M6 · Glance widget
+- Write Widget plan and verify Android 17 limits.
+- Wire Glance and refresh triggers to the existing repositories.
+- Test snapshots and idempotent actions, stop on any blocker.
 ## Uncommitted work
-Yes — checkpoint for M5.
+Yes — checkpoint for M6.
 ## Next action
-Implement and test Backup and restore.
+Implement and test Glance widget.
 ## Decisions
 - Room v1 unchanged. Once uses a zero study weekday mask. Alarm taps preselect without interrupting active or unsaved sessions.
 - Public ongoing notifications may show study titles. Earlier phone gates remain open.
+- Backup excludes derived alarm ledger and event_log. Settings publication waits for the Room commit. No crash recovery.
+- Stats excludes ENROL and averages across every calendar day.
 ## Not verified yet
 Remaining milestones, final gate, instrumentation execution and all vivo X300 checks.

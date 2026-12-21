@@ -52,21 +52,30 @@ internal class AppContainer(application: Application, private val clock: Clock =
     val scheduler = ReminderScheduler(application, application.ledger, clock,
         ReminderRepository(database.reminders()), Alerts(application, events, timer::title),
         com.prepbuddy.app.data.ReminderConditions(database, overview, study, revision, clock), timer)
+    val widget = com.prepbuddy.app.platform.WidgetUpdates(application, overview, settings, timerPreferences, timer, events, clock)
     val backup = com.prepbuddy.app.data.BackupRepository(database, preferences,
         com.prepbuddy.app.data.SafetyFiles(application.filesDir.resolve("safety")), events, clock,
         exclusive = { block -> timer.exclusive { scheduler.exclusive(block) } },
         refresh = {
             scheduler.rescheduleAll("IMPORT")
             timer.apply(com.prepbuddy.app.data.TimerCommand.RECONCILE)
+            widget.refresh("IMPORT")
         })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     init {
         timer.onTransition = scheduler::transition
+        timer.onWidgetChange = widget::refresh
+        sessions.onWidgetChange = widget::refresh
+        overview.onRestChange = { widget.refresh("REST") }
+        scheduler.onRestore = widget::refresh
         scope.launch {
             preferences.data.drop(1).collect { refresh("SETTINGS") }
         }
     }
     fun refresh(reason: String) {
-        scope.launch { runCatching { scheduler.rescheduleAll(reason) } }
+        scope.launch {
+            runCatching { scheduler.rescheduleAll(reason) }
+            widget.refresh(reason)
+        }
     }
 }

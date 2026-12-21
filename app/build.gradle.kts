@@ -102,6 +102,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation(libs.glance.appwidget)
     implementation(libs.room.runtime)
     implementation(libs.datastore)
     ksp(libs.room.compiler)

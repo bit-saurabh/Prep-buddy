@@ -434,3 +434,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Robolectric Room round trip, full wipe, alarms, revision counts, private restore/export, retention, malformed/truncated/newer data, references, failed copy and injected settings failure with rollback. Settings fault fixture uses in-memory DataStore.
 - Not verified — actual SAF providers, X300 import/restore, storage exhaustion, picked ringtone availability and instrumentation execution.
 - Commit `P3-EFX-M5: validate and restore complete backups with verified safety copies`.
+
+### P3-EFX-M6 · 2026-12-21 · complete locally
+- PLAN Widget first, version catalog, app Gradle, manifest and XML, StudyWidget, WidgetUpdates, Widget, app hooks, TimerRepositoryTest and WidgetTest.
+- Stable Glance 1.2.0. Text and solid colour, Home link, current streak and saved minutes, generation checked stopwatch or Stop. Preserve short and unfinished sessions for review. Inexact midnight and launcher 30 minute fallback.
+- `.\gradlew.bat --max-workers=2 :app:testDebugUnitTest --tests *WidgetTest` resolved Glance and passed in 10m 17s. Offline filtered WidgetTest TimerRepositoryTest SessionDatabaseTest SettingsPersistenceTest DiagnosticsTest AlarmIntegrationTest passed in 2m 24s.
+- Checked zero, midnight, running, week boundary, refresh codes and duplicate/stale start and stop with the Room repository.
+- Not verified — real launcher rendering, resizing, cold callbacks, large fonts, actual widget refresh timing, force stop or instrumentation execution.
+- Commit `P3-EFX-M6: connect the responsive Glance widget to saved study and timer actions`.

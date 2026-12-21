@@ -100,9 +100,11 @@ internal class ReminderScheduler(
         timer.apply(command, generation)
     }
 
+    var onRestore: suspend (String) -> Unit = {}
     suspend fun restore(reason: String) {
         timer.apply(TimerCommand.RECONCILE)
         rescheduleAll(reason)
+        onRestore(reason)
     }
 
     suspend fun timerFire(item: Occurrence) {

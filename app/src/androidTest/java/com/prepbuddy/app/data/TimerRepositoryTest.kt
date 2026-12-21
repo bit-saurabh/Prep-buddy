@@ -40,6 +40,27 @@ class TimerRepositoryTest {
 
     @After fun close() = db.close()
 
+    @Test fun duplicateWidgetStartsAndStopsSaveOneSessionAndRespectTheMinimum() = runBlocking {
+        val id = db.study().insert(NodeRow(title = "Subject", position = 1))
+        val setup = TimerSetup(nodeId = id)
+        val first = repo.apply(START_WATCH, 0, setup)
+        assertEquals(first, repo.apply(START_WATCH, 0, setup))
+        time += 61000
+        val end = repo.apply(STOP, first.state.generation)
+        assertTrue(end.saved)
+        assertEquals(end, repo.apply(STOP, first.state.generation))
+        assertEquals(1, db.timer().group(requireNotNull(end.state.groupId)).size)
+        val next = repo.apply(START_WATCH, end.state.generation, setup)
+        assertEquals(id, next.state.setup.nodeId)
+        assertEquals(TimerStatus.RUNNING, next.state.status)
+        assertEquals(next, repo.apply(STOP, first.state.generation))
+        time += 1000
+        val short = repo.apply(STOP, next.state.generation)
+        assertFalse(short.saved)
+        assertEquals(TimerStatus.PAUSED, short.state.status)
+        assertEquals(short, repo.apply(START_WATCH, short.state.generation, setup))
+    }
+
     @Test fun racingOpenAndReceiverClaimOneAlertAndIgnoreStaleActions() = runBlocking {
         val posted = mutableListOf<Occurrence>()
         repo.onTransition = { _, due -> if (due != null) posted += due }

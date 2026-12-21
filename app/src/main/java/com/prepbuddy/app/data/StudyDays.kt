@@ -28,6 +28,7 @@ internal class DayRepository(
     private val db: PrepDatabase, private val store: DataStore<Preferences>, private val clock: Clock,
     private val sessions: SessionRepository, private val changes: Flow<LocalDate>,
 ) {
+    var onRestChange: suspend () -> Unit = {}
     private val threshold = intPreferencesKey("threshold")
     private val weeklyRest = intPreferencesKey("weekly_rest")
     private val daily = intPreferencesKey("daily_goal")
@@ -67,6 +68,6 @@ internal class DayRepository(
                 if (date in dates) dao.remove(date.toString()) else dao.add(RestDayRow(date.toString()))
             }
             error
-        }
+        }.also { if (it == null) onRestChange() }
     }
 }

@@ -28,7 +28,7 @@ internal data class TimerSnapshot(
     }
 }
 
-internal enum class TimerCommand { START, PAUSE, RESUME, STOP, DISCARD, ACKNOWLEDGE, RECONCILE }
+internal enum class TimerCommand { START_WATCH, START, PAUSE, RESUME, STOP, DISCARD, ACKNOWLEDGE, RECONCILE }
 
 internal class TimerRepository(
     private val db: PrepDatabase,
@@ -42,8 +42,11 @@ internal class TimerRepository(
     private val current = MutableStateFlow<TimerSnapshot?>(null)
     val snapshot = current.asStateFlow()
     fun now() = clock.millis()
+    var onWidgetChange: suspend (String) -> Unit = {}
     var onTransition: suspend (TimerState, Occurrence?) -> Unit = { _, _ -> }
     suspend fun exclusive(block: suspend () -> Unit) = lock.withLock { block() }
+
+    suspend fun hasSavedGroup(state: TimerState) = state.groupId?.let { dao.group(it).any { row -> row.saved } } == true
 
     suspend fun title(id: Long) = dao.title(id)
     suspend fun stored() = dao.state()?.model() ?: TimerState()
@@ -115,7 +118,10 @@ internal class TimerRepository(
             val status = state.status
             val id = state.groupId
             if (generation == state.generation) when (command) {
-                TimerCommand.START -> if (status == TimerStatus.IDLE) {
+                TimerCommand.START, TimerCommand.START_WATCH -> if (status == TimerStatus.IDLE ||
+                    (command == TimerCommand.START_WATCH && status == TimerStatus.FINISHED &&
+                        id != null && dao.group(id).any { it.saved })) {
+                    if (status == TimerStatus.FINISHED) state = state.reset()
                     state = state.start(requireNotNull(setup), UUID.randomUUID().toString(), now)
                     log += "TIMER_STARTED" to null
                 }
@@ -164,6 +170,11 @@ internal class TimerRepository(
             } catch (_: Exception) {
                 log += "ALARM_SUPPRESSED" to "SCHEDULE_FAILED"
             }
+        }
+        if (publish) {
+            val event = log.lastOrNull { it.first.startsWith("TIMER_") }?.first
+                ?: if (advanced != null) "RECONCILE" else null
+            if (event != null) onWidgetChange(event)
         }
         // Diagnostics must never roll back a committed session or keep the timer from starting.
         for ((type, reason) in log) {
