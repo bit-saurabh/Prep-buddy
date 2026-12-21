@@ -25,6 +25,19 @@ internal interface SessionDao {
     """)
     fun observe(start: Long, end: Long): Flow<List<SessionRow>>
 
+    @Query("SELECT completedAt FROM tasks WHERE deletedAt IS NULL AND completedAt >= :start AND completedAt < :end")
+    fun taskTimes(start: Long, end: Long): Flow<List<Long>>
+
+    @Query("""SELECT c.localDate FROM task_completions c JOIN tasks t ON t.id=c.taskId
+        WHERE t.deletedAt IS NULL AND c.localDate BETWEEN :first AND :last""")
+    fun recurringDates(first: String, last: String): Flow<List<String>>
+
+    @Query("SELECT completedAt FROM leaf_progress WHERE completedAt >= :start AND completedAt < :end")
+    fun leafTimes(start: Long, end: Long): Flow<List<Long>>
+
+    @Query("SELECT localDate FROM revision_log WHERE localDate BETWEEN :first AND :last")
+    fun revisionDates(first: String, last: String): Flow<List<String>>
+
     @Query("SELECT MIN(startAt) FROM sessions WHERE saved = 1")
     fun earliest(): Flow<Long?>
 
@@ -70,6 +83,17 @@ internal class SessionRepository(
             val summary = window.aggregate(rows.map { it.interval() }, nodes.map { it.toNode() }, filter)
             SessionHistory(summary, earliest != null && earliest < window.start)
         }.flowOn(Dispatchers.Default)
+
+    fun stats(range: StatsRange): Flow<Stats> {
+        val window = SessionWindow(range.first, range.last, zone())
+        val first = range.first.toString()
+        val last = range.last.toString()
+        return combine(history(window), dao.taskTimes(window.start, window.end), dao.recurringDates(first, last),
+            dao.leafTimes(window.start, window.end), dao.revisionDates(first, last)) { history, tasks, repeats, leaves, reviews ->
+            range.aggregateStats(window.zone, history.summary, tasks, repeats.map(LocalDate::parse),
+                leaves, reviews.map(LocalDate::parse))
+        }.flowOn(Dispatchers.Default)
+    }
 
     private suspend fun current(group: SessionGroup): List<SessionRow> {
         val rows = db.timer().group(group.id)

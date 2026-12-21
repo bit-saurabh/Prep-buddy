@@ -418,3 +418,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Fake clock and Robolectric covered week and year changes, enable, disable, duplicate rebuild, overdue Once, deletion and tab switching.
 - Not verified — X300 consent, picker, Undo timing, actual ringing, notification routing and instrumentation execution.
 - Commit `P3-EFX-M3: move study alarms to Timer and support one-shot scheduling`.
+
+### P3-EFX-M4 · 2026-12-21 · complete locally
+- Stats domain, SessionRepository and DAO, SessionViewModel, StatsScreen, shell, StatsTest and ShellTest.
+- Use SessionWindow aggregation and the saved history stream, local timestamps for leaf and single tasks, recorded dates for recurring tasks and revision logs. Averages include every day in range.
+- `.\gradlew.bat --offline --max-workers=2 :app:testDebugUnitTest --tests *StatsTest --tests *SessionAggregationTest --tests *ShellTest.statsOpensOnWeek` passed in 3m 6s.
+- Checked midnight and hourly slices, Unassigned and root totals, Monday and year rollover, month lengths, zero days, local counts and Home navigation.
+- Not verified — X300 chart taps, large type, real goal ring percentage, palettes and instrumentation execution.
+- Commit `P3-EFX-M4: chart saved study and completions by calendar period`.

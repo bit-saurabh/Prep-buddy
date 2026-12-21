@@ -31,6 +31,20 @@ internal class SessionViewModel(
 ) : ViewModel() {
     val timerPane = MutableStateFlow(0)
 
+    private val period = MutableStateFlow(PeriodSize.Week)
+    private val anchor = MutableStateFlow<LocalDate?>(null)
+    val stats = combine(period, anchor, clockChanges) { size, selection, today ->
+        StatsRange(size, selection ?: today)
+    }.flatMapLatest { range -> repository.stats(range) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun period(size: PeriodSize) { period.value = size }
+    fun shift(by: Long) {
+        val range = stats.value?.range ?: return
+        anchor.value = range.shift(by).first
+    }
+    fun today() { anchor.value = null }
+
     private val days = MutableStateFlow(30)
     private val subject = MutableStateFlow<SubjectFilter?>(null)
     private val retry = MutableStateFlow(0)

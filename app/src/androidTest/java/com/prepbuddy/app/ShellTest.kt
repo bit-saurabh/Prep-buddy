@@ -31,6 +31,14 @@ class ShellTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @Test fun statsOpensOnWeek() {
+        awaitText("Stats")
+        compose.onNodeWithText("Stats").performScrollTo().performClick()
+        awaitText("Week")
+        compose.onNodeWithTag("pane-Week").assertIsSelected()
+        awaitText("Study time by day")
+    }
+
     @Test fun countdownWheelStepsWithoutDragging() {
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent { PrepBuddyTheme { CountdownPicker(rememberCountdown(1500)) } }

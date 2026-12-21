@@ -76,6 +76,9 @@ internal fun PrepBuddyShell(
         composable("reminders") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { RemindersScreen(settings, tree) { nav.popBackStack() } } }
         }
+        composable("stats") {
+            Scaffold { padding -> Box(Modifier.padding(padding)) { StatsScreen(sessions) { nav.popBackStack() } } }
+        }
         composable("streak") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { StreakScreen(settings) { nav.popBackStack() } } }
         }
@@ -152,6 +155,9 @@ internal fun PrepBuddyShell(
                                     val days by settings.overview.collectAsStateWithLifecycle()
                                     GoalControls(settings, home = true)
                                     StreakCard(days?.streak?.current ?: 0) { nav.navigate("streak") }
+                                    OutlinedButton(onClick = { nav.navigate("stats") }, modifier = Modifier.fillMaxWidth()) {
+                                        Text("Stats")
+                                    }
                                     Button(modifier = Modifier.fillMaxWidth(), onClick = {
                                         timer.useLastSubject()
                                         sessions.timerPane.value = 0

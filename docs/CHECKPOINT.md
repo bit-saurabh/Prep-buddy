@@ -13,21 +13,22 @@ M7 raise code and version, one full gate assembleDebug/testDebugUnitTest/assembl
 ## Milestones
 - M1 Countdown wheels — done · 3060d70
 - M2 Lock-screen timer notification — done · d73ffed
-- M3 Alarms tab — in progress
-- M4 Stats — not started · —
+- M3 Alarms tab — done · 8a21521
+- M4 Stats — in progress
 - M5 Backup and restore — not started · —
 - M6 Glance widget — not started · —
 - M7 0.7.0 handoff — not started · —
 ## Now
-M3 · Alarms tab
-- Review reminder storage, screen and scheduling.
-- Move alarms, implement Once, editing and undo.
-- Test scheduling and navigation.
+M4 · Stats
+- Inspect saved intervals and completion dates.
+- Add range aggregation and accessible charts.
+- Test date edges and totals.
 ## Uncommitted work
-Yes — checkpoint for M3.
+Yes — checkpoint for M4.
 ## Next action
-Implement and test Alarms tab.
+Implement and test Stats.
 ## Decisions
-Use the existing Room v1 schema and keep phone gates open.
+- Room v1 unchanged. Once uses a zero study weekday mask. Alarm taps preselect without interrupting active or unsaved sessions.
+- Public ongoing notifications may show study titles. Earlier phone gates remain open.
 ## Not verified yet
 Remaining milestones, final gate, instrumentation execution and all vivo X300 checks.
