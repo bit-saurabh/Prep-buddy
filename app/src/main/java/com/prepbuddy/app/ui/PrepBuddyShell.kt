@@ -55,6 +55,9 @@ internal fun PrepBuddyShell(
     // Each destination owns its insets. Opening a full-screen reader must not resize
     // the outgoing tree before Navigation saves its LazyColumn position.
     NavHost(navController = nav, startDestination = Tab.Home.route) {
+        composable("streak") {
+            Scaffold { padding -> Box(Modifier.padding(padding)) { StreakScreen(settings) { nav.popBackStack() } } }
+        }
         composable("diagnostics") {
             DiagnosticsScreen(settings) { nav.popBackStack() }
         }
@@ -64,7 +67,7 @@ internal fun PrepBuddyShell(
                 val failed by settings.failed.collectAsStateWithLifecycle()
                 val autoEnrol by settings.autoEnrol.collectAsStateWithLifecycle()
                 SettingsScreen(sync, { model.sync() }, { nav.popBackStack() }, choice, failed,
-                    settings::select, autoEnrol, settings::setAutoEnrol) {
+                    settings::select, autoEnrol, settings::setAutoEnrol, { TargetSettings(settings) }) {
                     nav.navigate("diagnostics") { launchSingleTop = true }
                 }
             }
@@ -120,6 +123,10 @@ internal fun PrepBuddyShell(
                                     nav.currentBackStackEntry?.savedStateHandle?.set("initialView", view)
                                 },
                                 notes = openTopic,
+                                highlights = {
+                                    val days by settings.overview.collectAsStateWithLifecycle()
+                                    StreakCard(days?.streak?.current ?: 0) { nav.navigate("streak") }
+                                },
                             )
                         }
                         Tab.Subjects -> StudyScreen(

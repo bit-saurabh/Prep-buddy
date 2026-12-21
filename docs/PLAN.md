@@ -174,3 +174,6 @@ SettingsRepository reuses the existing settings DataStore. Save only the last op
 Store auto-enrol beside theme and last topic. Default it on. Consult it on first Done, including bulk changes, and before initial backfill. Switching off leaves existing schedules and manual controls intact. Turning it back on affects future first completions. Read the displayed intervals from RevisionPolicy.
 
 On each Diagnostics resume, query notification permission, channel counts, exact-alarm capability and battery optimization independently. An unreadable service shows “not available”. No permission requests or scheduling. Room still prunes by insertion ID in the append transaction. Show events in descending ID order and UTC. Exclude details from the display model. Clipboard reports accept only known codes, numeric IDs, instants, app build and typed status values. Unknown event types become EVENT and unknown reasons and kinds are omitted. No Phase 3 producers.
+
+### Rest day setting
+Allow zero or one new rest mark per Monday–Sunday week (default one). Only this week is editable, including future dates. Turning off new marks preserves previous marks and permits removal this week. A qualifying mark counts first. Otherwise it bridges without adding a day.

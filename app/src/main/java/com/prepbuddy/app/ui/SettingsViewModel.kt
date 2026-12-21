@@ -14,8 +14,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal class SettingsViewModel(
-    private val repository: SettingsRepository, events: EventRepository, private val readStatus: () -> SystemStatus,
+    private val repository: SettingsRepository, events: EventRepository,
+    private val days: com.prepbuddy.app.data.DayRepository, private val readStatus: () -> SystemStatus,
 ) : ViewModel() {
+    val overview = days.overview.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val restError = MutableStateFlow<String?>(null)
+    fun rest(day: java.time.LocalDate) = save { restError.value = days.toggle(day) }
+    fun targets(t: com.prepbuddy.app.domain.Targets) = save { days.save(t) }
     val events = events.events.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
     private val _status = MutableStateFlow(SystemStatus())
     val status = _status.asStateFlow()

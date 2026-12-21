@@ -43,4 +43,5 @@ internal class AppContainer(application: Application) {
     }
     val sessions = SessionRepository(database, clock, ZoneId::systemDefault, events, timer)
     val clockChanges = localDays(application, distinct = false, clock = clock)
+    val overview = com.prepbuddy.app.data.DayRepository(database, application.preferences, clock, sessions, clockChanges)
 }

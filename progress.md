@@ -337,3 +337,13 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - `git diff --exit-code 346f8d2 -- app/schemas instruction.md "study material" app/src/main/AndroidManifest.xml` clean. No Part C work.
 - Not verified — Android instrumentation execution, X300 update, retained sessions, real time pickers, filter and Undo gestures. AndroidX ObsoleteLintCustomCheck skipped UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage. Prior device gates remain open.
 - Commit `P3-B-M4: verify the 0.5.1 APK and document X300 session checks`.
+
+### Review of Part B · 2026-12-21
+- Checkpoint complete through 13a5e95. Clean Git status. Offline `.\gradlew.bat :app:testDebugUnitTest` succeeded in 40s (35 up-to-date). X300 results pending.
+
+### P3-CD-M1 · 2026-12-21 · complete locally
+- Streak, StudyDays, PrepDatabase, Home, Settings, StreakScreen, wiring, PLAN and StreakTest.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to StreakTest SessionDatabaseTest ShellTest.opensHome* passed.
+- Covered Monday, rest precedence, incomplete today, edits, threshold, Room history and Home smoke. DataStore allows zero or one new mark.
+- Not verified — Heatmap gestures and contrast on phone, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M1: calculate streaks and show weekly rest marks`.

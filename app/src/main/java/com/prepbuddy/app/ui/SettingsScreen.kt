@@ -23,7 +23,7 @@ import com.prepbuddy.app.data.ThemeChoice
 @Composable
 internal fun SettingsScreen(state: ImportState, onSync: () -> Unit, onBack: () -> Unit,
     choice: ThemeChoice, failed: Boolean, select: (ThemeChoice) -> Unit,
-    autoEnrol: Boolean?, setAutoEnrol: (Boolean) -> Unit, diagnostics: () -> Unit,
+    autoEnrol: Boolean?, setAutoEnrol: (Boolean) -> Unit, extras: @Composable () -> Unit, diagnostics: () -> Unit,
 ) {
     Column(
         Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.section, vertical = Space.medium),
@@ -72,6 +72,7 @@ internal fun SettingsScreen(state: ImportState, onSync: () -> Unit, onBack: () -
             Switch(checked = autoEnrol == true, onCheckedChange = null, enabled = autoEnrol != null)
         }
         Text("Revision intervals · ${revisionIntervals.joinToString(" / ")} days")
+        extras()
         OutlinedButton(onClick = diagnostics, modifier = Modifier.fillMaxWidth()) { Text("Diagnostics") }
         Text("About", Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleLarge)
         Text("Prep Buddy ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})")

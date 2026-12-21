@@ -1,32 +1,34 @@
-# Phase 3 · Part B · Session history and manual sessions · 0.5.1 (10)
+# Phase 3 · C+D · Streaks, goals, alarms and notifications · 0.6.0 (11)
 ## Scope and rules
-Owner authorized Part B only. Step 0 read only AGENTS and checkpoint. Stop for RESUME if A incomplete. Git status, incremental build + unit tests and two-line Review of Part A done.
-Use v1 continuous focus intervals grouped by groupId, preserving pauses. Stop and propose any necessary migration. No notifications, alarms, permission work or Part C. Original signing, increase versionCode.
-M1 extend splitByDay and Today. Domain + repository day, range, subject and Unassigned totals, group active sums. Fake-clock tests for pauses, groups, midnight, multiple days, DST, filters, empty and large ranges.
-M2 Timer | History like Tasks | Checklists, no back link. Lazy 30-day pages, Load earlier, friendly daily headers + total. Show range, active duration, path/Unassigned, Timer/Manual, details. Existing subject picker and Clear filter. No sessions yet / No sessions match this filter. 48dp, floating bottom-right action and list padding.
-M3 + Session with date, times across midnight, topic picker or Unassigned and optional note. Pure tests and errors for nonpositive, future, >16h and named overlap (touching OK). Edit all for manual or single timer interval, metadata only across multi-interval group. Delete group with snackbar Undo. Private added/edited/deleted events.
-Handoff single full gate, verify signed debug APK path and SHA-256. X300 Update, previous durations, pause grouping, DSA yesterday 23:50 to today 00:10 (10 each), edit to today 00:05 (5), filter/clear, reject clash, delete/Undo/delete. Stop.
-No clean, no long logs/polling, filtered tests per change, keep existing tests and update labels, small UI smoke tests, stop on second same failure. Gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop + record 5 min lint stall. Retry only failures then gate once more. APK file copy only. No device tooling.
-Overwrite checkpoint before and after each milestone, <50 lines. Commit once immediately after tests (WIP Mx if low). Record hash and next action. Log ~8 lines each in progress.md incl. Not verified. No rewrites.
+Step 0 read AGENTS and checkpoint only, B complete, git status + incremental unit build and two-line review done. No APK, assembly or lint until M7. No clean, long logs or polling. Filter tests per change, retain tests and update changed UI labels. Stop on second identical test failure.
+Room v1 only. Stop and propose any required migration. Reuse B session aggregation for all minutes. No INTERNET, foreground service, Part E or widget. Keep original signing. No device tooling. File-copy APK only.
+M1 threshold 30 configurable, current through today or yesterday, all-time longest, one optional rest per Monday week including future days this week. Qualifying wins. Home streak card to six-month Canvas heatmap and daily sessions/mark/unmark. Test boundaries, edits and recalculation.
+M2 daily 240 min and optional weekly goals from Settings/Home. Rings then streak, Start studying (idle last subject), existing cards. Test zero, unset, Monday and overflow.
+M3 first PLAN Notifications and alarms ≤40 lines with current API 37 docs, failure cases and duplicate guard. POST_NOTIFICATIONS, USE_EXACT_ALARM, SCHEDULE through 32, boot and vibrate. In-context explanation/request. Six channels versioned by sound/vibration. One next alarm per reminder, setAlarmClock with show intent for study/timer, exact idle for others.
+Cold idempotent fire/boot/update/time/zone receivers. Recompute on start/settings. Private scheduled/due, fired, suppressed/reason, posted, denial and reschedule events. Test scheduling, API branches, suppression.
+M4 Settings Reminders multiple study labels, weekdays, optional subject, time. Off defaults revision 08, nudge 18, risk 21. System/picked/silent and vibration. Recheck database at fire: due count, zero study, active streak below threshold without rest and minutes remaining. Route taps Revise/Timer/Streak. Test conditions.
+M5 exact countdown/phase end once across concurrent opens, rearm auto, cancel on pause/stop. Ongoing chronometer countdown or elapsed, static paused, repository Pause/Resume/Stop, repost on open and remove when done. Test decisions and duplicates.
+M6 reliability live permission, exact access, battery and last fire with safe settings links. Generic unreadable vivo toggles. Real immediate notification and 1 minute alarm tests logged. Diagnostics events and scheduled count.
+M7 bump version. Single gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop and log 5 min lint stall. Retry failures only then gate. Signed APK path, SHA-256 and ~14 X300 checks: update, both tests first, study +3, locked countdown 2 once, 1/1 phases, controls, revision/nudge ±study, streak/rest, goals, reboot +5.
+Overwrite checkpoint before and after milestones ≤80 lines. Commit once immediately after tests (WIP Mx if low). Log ~8 lines each incl Not verified. Stop after M7.
 ## Milestones
-- M1 Aggregation and Timer Today — done · 2b382bd
-- M2 History tab and details — done · 4f9a47f
-- M3 Manual sessions, edit, delete and Undo — done · 642be85
-- M4 Handoff — done · 13a5e95
+- M1 Streaks and heatmap — in progress · pending
+- M2 Goals and Home — not started · pending
+- M3 Notification foundation — not started · pending
+- M4 Reminder controls and conditions — not started · pending
+- M5 Timer alerts and actions — not started · pending
+- M6 Reliability and Diagnostics — not started · pending
+- M7 0.6.0 handoff — not started · pending
 ## Now
-Complete · stopped after Part B handoff
-- Completed the combined gate.
-- Verified APK and recorded evidence in progress.md.
-- X300 checks are in docs/TASKS.md. No Part C work.
+M1 Streaks and heatmap
+- Build pure streaks and settings
+- Render heatmap and day details
+- Run targeted tests and commit.
 ## Uncommitted work
-Yes — only this post-commit checkpoint with the new hash.
+Yes — checkpoint and review.
 ## Next action
-Stop here and await the owner’s X300 results.
+Begin Streaks and heatmap.
 ## Decisions
-- Explicit Part B authorization supersedes the old part cap. Part A phone results remain open.
-- History clips each day but retains the complete group for details and edits. Today also counts live and draft focus.
-- Timer groups with multiple intervals allow whole-group assignment and note edits only. Their interval times stay fixed.
-- Earlier end times roll into tomorrow. Moving an overnight start to before its end time keeps the original end date.
-- Check actual intervals, including live focus. Touching and pause gaps are allowed. Undo rechecks for clashes.
+- Owner authorized C+D only. Earlier device gates remain open.
 ## Not verified yet
-Instrumentation execution and real X300 update, retention, gestures, date/time pickers, filters and Undo. Prior gates open. AndroidX skipped two lifecycle lint checks.
+M1 onward, instrumentation execution and X300 behavior.

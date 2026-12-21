@@ -26,6 +26,7 @@ internal fun HomeScreen(
     tree: StudyTree?, sync: ImportState, today: LocalDate?, revisions: Map<Long, Revision>?,
     tasks: TaskViewModel, lastTopic: Long?, settings: () -> Unit, subjects: () -> Unit,
     revise: () -> Unit, showTasks: (TaskView) -> Unit, notes: (Long) -> Unit,
+    highlights: @Composable () -> Unit,
 ) {
     val book by tasks.book.collectAsStateWithLifecycle()
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -49,6 +50,7 @@ internal fun HomeScreen(
             dashboard(tree, revisions.values, data.tasks, data.ticks, today)
         }
         val topics = remember(tree) { tree.topicNames() }
+        highlights()
         OverallCard(home, tree.countLabel(), subjects)
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(Space.medium)) {
             CountCard("Tasks today", home.tasksToday, Modifier.weight(1f), false) { showTasks(TaskView.TODAY) }

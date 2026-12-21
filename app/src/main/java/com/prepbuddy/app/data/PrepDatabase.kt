@@ -31,4 +31,5 @@ internal abstract class PrepDatabase : RoomDatabase() {
     abstract fun events(): EventDao
     abstract fun timer(): TimerDao
     abstract fun sessions(): SessionDao
+    abstract fun rest(): RestDao
 }
