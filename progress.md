@@ -510,7 +510,7 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 | File and line | Before in private comparison | After |
 |---|---|---|
 | instruction.md 9 | [Owner line](.local-tools/phase4-private-lines.md#L5) | `- **Owner:** <owner>, final-year CS student. Strong in JavaScript, React and Node. New to Kotlin and Android. He builds this for his own daily use.` |
-| study material/BLUEPRINT.md 4 | [Root line](.local-tools/phase4-private-lines.md#L14) | ``**Root** `<repo>``` |
+| study material/BLUEPRINT.md 4 | [Root line](.local-tools/phase4-private-lines.md#L14) | `` **Root** `<repo>` `` |
 
 ### Install 1.0.0 over the existing app
 
@@ -530,3 +530,11 @@ Checkpoint complete at 8d77442, git status clean. Incremental .\gradlew.bat :app
 - Decisions — H4 and lists already parsed. Improved wrapping and lazy reuse, cached topic blocks. All 141 keys frozen. Enforce 500 words on every edited or finished topic. Only unchanged short originals beyond the batch boundary are exempt during 1.0 drafting.
 - Not verified — Actual phone frame timing, memory, instrumentation execution and remaining content. No APK build in C0.
 - Commit `P4-C0: freeze the study tree and cache lazy reader blocks`
+
+## Phase 4 · C1 · expand Big O, Arrays and Strings for style review [complete]
+- Date 2026-12-21
+- Files — `"study material/01-dsa.md"` through Strings, ContentStructureTest, docs/CONTENT-NOTES.md and checkpoint.
+- Verified — `python -` executed 6/6 blocks plus 101 pair sizes, 19,530 arrays and text edge cases. `gradlew.bat --offline :app:testDebugUnitTest` filtered to ContentStructureTest, SeedTest, SeedDatabaseTest, TopicNotesTest and ShellTest.topicControlsUpdateAllLevelsAndSurviveResync passed 18/18. `git diff --check` passed.
+- Decisions — 870 / 908 / 931 words. Preamble and Hashing onward unchanged. Last key `dsa-patterns/strings`. WAITING FOR OWNER: style approval. Read the Markdown and reply “approved” or send edits.
+- Not verified — Style approval, actual X300 reading, remaining 130 topics, instrumentation execution and 1.1.0. No sample APK requested.
+- Commit `P4-C1: expand Big O, Arrays and Strings for style review`

@@ -10,10 +10,33 @@
 
 ## 01 Big O
 
+A placement coordinator wants to compare every pair of applicants for a team exercise. Your code feels instant on a class of ten. Next week the same screen will load ten thousand names. How much more work does that mean? Big O gives you a language for answering that question before the larger list arrives. In an interview, the useful part is showing how you got your bound.
+
 **Must-know** · Can this finish within the constraints?
+
+#### Core idea
+
+Pick a size and a unit of work. Here, n is the number of applicants and one comparison examines one pair. Assume each comparison costs a fixed amount. If a comparison itself reads two long résumés, introduce a second size for the text. A bound is only as informative as the work you chose to count.
+
+An upper bound says that from some input size onward, the work stays below a constant multiple of a function. For example, 3n + 8 is at most 4n once n reaches 8. That proves O(n). It is also at least 3n for positive n, so the growth is tightly bounded by Θ(n). The constants still matter when you measure a program on a particular phone.
+
+#### How it works
+
+Give the applicants indices 0 through 3. Comparing a person with themselves tells us nothing, and comparing 2 with 0 would repeat the result for 0 with 2. Start the second index just after the first.
+
+| First index | Later indices | New pairs |
+|---|---|---|
+| 0 | 1, 2, 3 | 3 |
+| 1 | 2, 3 | 2 |
+| 2 | 3 | 1 |
+| 3 | None | 0 |
+
+Read the last column downwards, then upwards. Each corresponding pair of counts sums to 3. Four rows give 12, and we counted each visit twice. Dividing by two gives six comparisons. For n rows, the same argument gives n times (n − 1), divided by two.
 
 Count how often each operation runs as input grows. Add consecutive phases and sum dependent loops.  
 Here the inner loop visits decreasing suffixes, giving n(n−1)/2 pairs.
+
+#### Worked example
 
 ```python
 def pairs(n):
@@ -23,6 +46,39 @@ def pairs(n):
 **Cost** · Θ(n²) time, O(1) extra space.  
 **Watch for** · A generator saves storage, not iterations. Include slicing and recursive frames.
 
+The outer range supplies each first index. For that index, the inner range begins at the next position and stops before n. The generator gives one to the sum for each visit. It never builds a list of pairs. For n equal to zero or one, the sum gets no values and returns zero.
+
+Now distinguish two requests. If the coordinator wants only the **number** of pairs, you can calculate it directly. If they want every pair scored by a separate comparison, you still have to do the comparisons.
+
+```python
+def pair_count(n):
+    if n < 0:
+        raise ValueError("negative group size")
+    return n * (n - 1) // 2
+
+for size in range(9):
+    assert pairs(size) == pair_count(size)
+
+assert pair_count(10) == 45
+assert pair_count(10_000) == 49_995_000
+```
+
+The check uses small inputs where enumeration is cheap. The final assertion answers the original planning question without running nearly fifty million comparisons. The product of consecutive integers is even, so integer division loses no information.
+
+#### Complexity and trade-offs
+
+With bounded arithmetic the formula takes constant time and space. Keeping all the pairs would take quadratic output space. Streaming each pair to a scorer keeps working memory small even when the total work is large. For very large Python integers, include the cost of arithmetic on their digits.
+
+A useful estimate for a change in scale is to substitute twice the input into your count. For 100 applicants there are 4,950 pairs. For 200 there are 19,900. Doubling the input has roughly quadrupled the comparisons. That estimate concerns work. Timing also depends on the operations, hardware and data.
+
+#### Common mistakes and edge cases
+
+- **Two independent sizes.** Comparing every applicant with every vacancy gives n times m comparisons. Keep both letters unless you know how the two sizes relate.
+- **Early exits.** A search for any compatible pair can finish on the first comparison. It can still exhaust all pairs. Say whether you are discussing best, worst or expected work.
+- **Hidden copies.** A loop that takes a fresh suffix slice on every turn can copy a triangular number of elements, even if its visible body looks tiny.
+
+#### Interview questions
+
 | Interview question | Short answer |
 |---|---|
 | O versus Θ? | Upper bound versus tight bound. |
@@ -30,6 +86,14 @@ def pairs(n):
 | Amortized cost? | Cost averaged across an operation sequence, even without random inputs. |
 | Why log n? | Halving repeatedly reaches one after about log₂ n steps. |
 | Two nested loops always quadratic? | No. A shared pointer may advance only n times total. |
+
+**Can a linear algorithm also be O(n²)?** Yes. For n at least one, n is at most n². The looser upper bound is valid. Giving Θ(n) communicates the stronger result when you can justify both sides.
+
+**Why can a growing list have cheap appends if some appends copy everything?** Imagine a list that doubles its capacity each time it fills. Across n appends, the earlier copies cost 1 + 2 + 4 and so on, less than 2n in total. Adding n writes still gives linear total work and constant amortized work per append.
+
+#### Practice
+
+For each exercise, write the sequence of costs for eight elements first. Then replace eight with n. For the merge exercise, assume each level combines all n elements and each recursive call halves its input.
 
 | Practice | Difficulty | One-line hint |
 |---|---|---|
@@ -41,10 +105,36 @@ def pairs(n):
 
 ## 02 Arrays
 
+Imagine a shop recording its net change in orders each day. A positive number means more orders came in than were cancelled. The manager wants the strongest uninterrupted stretch of days, even in a bad week. This is the maximum subarray problem. It makes a good interview question because one small decision at each array position can replace a search over every pair of dates.
+
 **Must-know** · Contiguous indexed data, running best or overwrite in place.
+
+#### Core idea
+
+An array gives each element a numbered position. In a fixed-width array, the address of element i is the starting address plus i times the slot size. That explains why jumping straight to a known position takes constant time. A Python list stores references in its slots, so the objects they point to can live separately.
+
+An index tells you where to look. The harder question is which earlier positions you still need. Suppose yesterday's best stretch ending **on that day** had a negative sum. Adding it to today's number would give less than taking today alone. You can forget that stretch and every worse stretch that also ended yesterday.
+
+If yesterday's best ending was positive, extend it. If it was zero, starting fresh and extending produce the same sum. The tie matters if the manager also wants dates.
+
+#### How it works
+
+Use the changes `[4, -6, 3, 5, -2]`. Each row considers two legal ways to end a nonempty stretch today. The first day has no previous stretch to extend.
+
+| Today | Extend | Best ending here | Best so far |
+|---|---|---|---|
+| 4 | — | 4 | 4 |
+| -6 | -2 | -2 | 4 |
+| 3 | 1 | 3 | 4 |
+| 5 | 8 | 8 | 8 |
+| -2 | 6 | 6 | 8 |
+
+After the loss of six, the best ending is negative but the best answer is still four. On day three, starting at three beats extending to one. Days three and four together give eight. The final loss leaves an ending of six. Returning that last ending would erase the best stretch.
 
 Kadane’s state is the best sum ending exactly here. Either start fresh or extend the previous subarray.  
 Keep a separate answer because the optimum may end earlier.
+
+#### Worked example
 
 ```python
 def best_sum(a):
@@ -58,6 +148,53 @@ def best_sum(a):
 **Cost** · O(n) time, O(1) space for nonempty input.  
 **Watch for** · Initializing to zero incorrectly permits an empty answer on all-negative data.
 
+The first assignment gives both variables a real one-day stretch. At the top of each iteration, `end` describes a stretch ending at the previous index. The first update makes it describe the current index. The second update asks whether that ending improves the answer anywhere in the prefix scanned so far.
+
+Why does this cover every possibility? Any nonempty stretch ending at i either contains only i or contains i and a contiguous stretch ending at i − 1. Adding the same number to two earlier sums preserves their order. Only the larger earlier sum can help. This argument also works when today's number is negative.
+
+Here is a version that returns the dates as zero-based indices, with the right end excluded so you can use them directly in a Python slice.
+
+```python
+def best_span(a):
+    if not a:
+        raise ValueError("at least one day required")
+    end = best = a[0]
+    start = left = 0
+    right = 1
+    for i in range(1, len(a)):
+        if end < 0:
+            start = i
+            end = a[i]
+        else:
+            end += a[i]
+        if end > best:
+            best = end
+            left, right = start, i + 1
+    return best, left, right
+
+days = [4, -6, 3, 5, -2]
+score, lo, hi = best_span(days)
+assert score == best_sum(days) == 8
+assert days[lo:hi] == [3, 5]
+assert best_span([-7, -2, -5]) == (-2, 1, 2)
+```
+
+The variable `start` can change each time a new candidate begins. Save a separate copy in `left` only when the record improves. Otherwise a later restart could attach the wrong date to an earlier score. Using a strict improvement keeps the earliest finishing optimum. Extending on zero keeps the earlier start for that finish.
+
+#### Complexity and trade-offs
+
+There is a fixed amount of work per position. Returning two indices avoids copying the winning slice. The last example creates a slice only to test the result. For a live feed, update the same running values whenever a new day arrives.
+
+Prefix sums are useful when many requests specify both endpoints in advance. They give a range sum by subtraction after one preprocessing pass. Trying every pair of endpoints would still take quadratic time. Here the endpoints themselves are unknown, and the running ending is enough.
+
+#### Common mistakes and edge cases
+
+- **Skipping losses.** Selecting 4, 3 and 5 would give 12, but it skips a day. That solves a different problem.
+- **Empty input.** The original function expects at least one item. The second function makes that contract explicit with an error.
+- **One day or tied days.** Try `[0]` and `[0, 2, -2, 2]`. The second input returns the first two positions under the stated tie rule.
+
+#### Interview questions
+
 | Interview question | Short answer |
 |---|---|
 | Index lookup? | O(1) in a Python list. |
@@ -65,6 +202,14 @@ def best_sum(a):
 | Subarray versus subsequence? | Only the former must be contiguous. |
 | Why keep two values? | A locally bad ending can follow a global optimum. |
 | Recover bounds? | Track candidate start on restart and snapshot it on improvement. |
+
+**Could we stop as soon as the running sum becomes negative?** No. We can discard that candidate, but a better stretch can start at the very next position. In the trace, quitting after the second day would miss the answer.
+
+**What changes if the stretch must last exactly three days?** Keep the sum of the last three values. As each new value enters, subtract the one leaving. Compare only complete windows. The freedom to restart after a loss no longer exists.
+
+#### Practice
+
+Write down what your variables mean before coding. For Move Zeroes, describe the prefix you have already written. For Product Except Self, decide which partial result can live in the output array.
 
 | Practice | Difficulty | One-line hint |
 |---|---|---|
@@ -76,10 +221,35 @@ def best_sum(a):
 
 ## 03 Strings
 
+Should a search for a saved label find it when the user changes the capitalization or adds a space? The answer depends on what the label means. A search box might ignore those differences. An exact file name comparison might need to preserve them. In a string interview question, deciding what counts as equal is often the most important part of the solution.
+
 **Must-know** · Compare text, extract tokens or build an output incrementally.
+
+#### Core idea
+
+Think of a string as a sequence of text units. In Python, indexing a string gives you a single Unicode code point as a string. What looks like one character on screen can consist of multiple code points. That difference matters when you index, count, reverse or compare text.
+
+Take a palindrome checker. A palindrome reads the same in both directions under your chosen rules. With literal comparison, the capital letter and punctuation in `Top, spot!` matter. For a phrase puzzle, we might want to ignore both. We can turn each input into a comparison form first and keep the original for display.
+
+Our first rule ignores case, punctuation and spaces but keeps letters and digits. Python's `casefold()` is intended for comparing text without case distinctions. It can expand one code point into several. For example, the German letter ß folds to two letters, ss. That is one reason to define the transformation before choosing an indexing strategy.
+
+#### How it works
+
+Trace `Top, spot!` through the pipeline. Read the intermediate results carefully. The comma and space disappear only during filtering.
+
+| Step | Value |
+|---|---|
+| Original | Top, spot! |
+| Case fold | top, spot! |
+| Keep letters and numbers | topspot |
+| Reverse | topspot |
+
+The first and last letters match, then the two o's, then the two p's. The middle s pairs with itself. For `Top, stop!`, the filtered text is `topstop`. The first t and final p disagree immediately. A useful test set includes both examples because the same punctuation appears in each.
 
 Choose whether equality is literal, normalized or case-insensitive. Build pieces then join once.  
 This example compares only alphanumeric characters after case folding.
+
+#### Worked example
 
 ```python
 def palindrome(s):
@@ -90,6 +260,54 @@ def palindrome(s):
 **Cost** · O(n) time and space including the reversed copy.  
 **Watch for** · Code points and displayed characters can differ. Agree on Unicode normalization first.
 
+The generator visits each folded code point. The filter keeps it only when `isalnum()` succeeds. Joining with an empty separator builds one string without inserting spaces. The slice with a step of minus one then creates a reversed string. Equality checks the entire result, including its length.
+
+There is a subtle case. The letter é can be stored as one code point or as an e followed by a combining acute accent. Both can look the same. The accent alone fails the alphanumeric filter. If one end uses the combined spelling and the other uses two code points, the original checker can keep é at one end and plain e at the other.
+
+If the requirement says those spellings should agree, normalize before filtering. NFC is a Unicode normalization form that combines code points into a single character where a canonical composition exists.
+
+```python
+from unicodedata import normalize
+
+def phrase_key(text):
+    folded = normalize("NFC", text).casefold()
+    folded = normalize("NFC", folded)
+    return "".join(c for c in folded if c.isalnum())
+
+def same_backwards(text):
+    key = phrase_key(text)
+    left, right = 0, len(key) - 1
+    while left < right:
+        if key[left] != key[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+mixed = "é e\u0301"
+assert not palindrome(mixed)
+assert same_backwards(mixed)
+assert same_backwards("Top, spot!")
+assert not same_backwards("Top, stop!")
+assert phrase_key("Straße") == "strasse"
+```
+
+Here `\u0301` represents the combining accent. The second normalization handles the output of case folding. At each pass through the loop, all pairs outside the two indices have already matched. A mismatch settles the question immediately. When the indices meet or cross, no unchecked pair remains.
+
+#### Complexity and trade-offs
+
+For the original function, filtering, building and reversing the text take linear work under the usual bounded character-operation model. The second comparison examines at most half as many pairs as there are characters in the prepared key. It avoids allocating a reversed copy, though building and normalizing the key still takes memory. Measure preprocessing separately if your application compares the same labels repeatedly. You can cache a key for each label and update it when the label changes.
+
+If the problem guarantees plain ASCII input, two pointers can skip punctuation in the original string and compare one letter at a time with constant working space. Extending that shortcut to unrestricted text can break comparisons when a single character expands.
+
+#### Common mistakes and edge cases
+
+- **No letters or digits.** Both functions accept `"!!!"` as a palindrome. A form that requires a meaningful label should reject an empty key separately.
+- **Accents.** Normalizing é does not turn it into e. Ignoring accents would be another rule. Some scripts also depend on marks the filter discards.
+- **Positions in the original.** A match at index five of a filtered key can refer to a different position in the original. Keep a mapping if the interface must highlight a match.
+
+#### Interview questions
+
 | Interview question | Short answer |
 |---|---|
 | Can strings mutate? | No, transformations create new values. |
@@ -97,6 +315,14 @@ def palindrome(s):
 | Substring cost? | Usually O(k) to copy k characters. |
 | Empty palindrome? | True under this definition. |
 | When use a trie? | Many queries sharing prefixes. |
+
+**Would lowercasing alone handle every case-insensitive comparison?** No. For example, lowercasing Straße leaves ß in place while lowercasing STRASSE gives strasse. Case folding brings those two spellings together.
+
+**Can two different labels have the same comparison key?** Yes. Under these rules, `A-12` and `a12` both become `a12`. A search index can store both original records under that key. Replacing one with the other would lose information.
+
+#### Practice
+
+For each exercise, specify whether case, punctuation and repeated letters matter. Try an empty string, a single character and a repeated character before using longer inputs. For the window problem, use a target containing two copies of the same letter.
 
 | Practice | Difficulty | One-line hint |
 |---|---|---|

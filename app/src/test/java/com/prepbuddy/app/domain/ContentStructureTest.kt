@@ -6,7 +6,7 @@ import kotlin.test.*
 
 class ContentStructureTest {
     // Move this boundary only when a batch is complete. Never exempt edits to later topics.
-    private val completedThrough: String? = null
+    private val completedThrough: String? = "dsa-patterns/strings"
 
     private fun resource(name: String) =
         requireNotNull(javaClass.getResourceAsStream("/$name")) { name }

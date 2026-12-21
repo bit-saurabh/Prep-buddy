@@ -10,3 +10,15 @@
 ## Example execution and claims
 
 C0 checked syntax handling and reading. It did not execute the original snippets. Execution records follow as topics are expanded. No content claims were added at C0.
+
+## C1 · DSA style sample
+
+Python 3.12.3 ran all six fenced blocks in topic order, with each lesson's original definition followed by its companion example. The largest block has 23 lines and the widest line has 58 characters. No examples skipped within C1.
+
+| Topic | Words | Checks run |
+|---|---:|---|
+| Big O | 870 | Compared enumeration and formula for sizes 0–100, checked 10,000 by formula and verified rejection of a negative size. |
+| Arrays | 908 | Compared both functions with exhaustive contiguous slices on all 19,530 arrays of lengths 1–6 over −2 through 2. Verified tie rule and empty-input error in best_span. |
+| Strings | 931 | Ran normalization and case-fold examples, eight extra palindrome inputs, and a punctuation-insensitive key collision. |
+
+No JDK or SQL examples occur in these three lessons. Later examples have not been run. No unresolved factual claims identified in this batch. Original practice tables supply five hinted exercises per topic. Each lesson adds two answered questions.
