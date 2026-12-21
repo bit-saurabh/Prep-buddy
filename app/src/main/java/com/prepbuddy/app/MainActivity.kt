@@ -71,14 +71,25 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer {
                 val app = application as PrepBuddyApplication
-                SettingsViewModel(app.container.settings, app.container.events, app.container.overview) { systemStatus(app) }
+                SettingsViewModel(app.container.settings, app.container.events, app.container.overview, app.container.scheduler) { systemStatus(app) }
             }
         }
+    }
+
+    private fun route(intent: android.content.Intent) {
+        val target = intent.getStringExtra("destination") ?: return
+        settings.destination.value = target to intent.getLongExtra("subject", 0).takeIf { it > 0 }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        route(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) route(intent)
         setContent {
             val choice by settings.choice.collectAsStateWithLifecycle()
             val dark = when (choice) {

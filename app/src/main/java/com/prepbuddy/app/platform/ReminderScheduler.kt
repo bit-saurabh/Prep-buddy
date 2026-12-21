@@ -16,7 +16,7 @@ import kotlinx.coroutines.sync.withLock
 
 internal class ReminderScheduler(
     private val context: Context, private val store: DataStore<Preferences>, private val clock: Clock,
-    val reminders: ReminderRepository, val alerts: Alerts,
+    val reminders: ReminderRepository, val alerts: Alerts, private val conditions: ReminderConditions,
 ) {
     private val alarms get() = requireNotNull(context.getSystemService(AlarmManager::class.java))
     private val lock = Mutex()
@@ -82,7 +82,14 @@ internal class ReminderScheduler(
             alerts.log("ALARM_SUPPRESSED", item.kind, item.due, "DISABLED")
             return
         }
-        alerts.post(item.kind, item.kind.title, r.label, r, item.due)
+        val facts = conditions.read(item.kind)
+        val reason = facts.reason(item.kind)
+        if (reason != null) alerts.log("ALARM_SUPPRESSED", item.kind, item.due, reason)
+        else alerts.post(item.kind, facts.title(r), when (item.kind) {
+            Kind.REVISION -> "Open Revise"
+            Kind.STREAK -> "View your streak"
+            else -> "Open Timer"
+        }, r, item.due)
     }
 
     suspend fun fire(item: Occurrence) = lock.withLock {

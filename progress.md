@@ -361,3 +361,10 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Checked weekdays, repeat calculation, channel identity, API precision, denied and blocked cases and simulated startup report. API 37 sources linked in PLAN. Inexact fallback tracked.
 - Not verified — OS delivery, power limits, consent and channels, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M3: schedule one-shot alarms and request notification consent`.
+
+### P3-CD-M4 · 2026-12-21 · complete locally
+- RemindersScreen, SettingsViewModel, navigation, ReminderConditions, Conditions and tests, scheduler and app wiring.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to ConditionsTest AlarmTest RevisionQueueTest ShellTest.opensHome* passed.
+- Verified revision due and nudge rules, risk at threshold, zero streak, rest exclusion and remaining minutes. Daily defaults off. Home smoke passed.
+- Not verified — Ringtone availability, notification taps, scheduled delivery, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M4: configure reminders and recheck study conditions at delivery`.

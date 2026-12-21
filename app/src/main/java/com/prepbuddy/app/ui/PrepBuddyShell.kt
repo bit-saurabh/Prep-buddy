@@ -36,6 +36,21 @@ internal fun PrepBuddyShell(
     val notice by model.notice.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
+    val target by settings.destination.collectAsStateWithLifecycle()
+    LaunchedEffect(target) {
+        val (kind, node) = target ?: return@LaunchedEffect
+        val route = when (kind) {
+            "REVISION" -> Tab.Revise.route
+            "STREAK" -> "streak"
+            else -> {
+                sessions.showHistory(false)
+                if (kind == "STUDY") timer.assign(node)
+                Tab.Timer.route
+            }
+        }
+        nav.navigate(route) { popUpTo(Tab.Home.route); launchSingleTop = true }
+        settings.destination.value = null
+    }
     val openTopic: (Long) -> Unit = { id ->
         settings.rememberTopic(id)
         nav.navigate("topic/$id") { launchSingleTop = true }
@@ -55,6 +70,9 @@ internal fun PrepBuddyShell(
     // Each destination owns its insets. Opening a full-screen reader must not resize
     // the outgoing tree before Navigation saves its LazyColumn position.
     NavHost(navController = nav, startDestination = Tab.Home.route) {
+        composable("reminders") {
+            Scaffold { padding -> Box(Modifier.padding(padding)) { RemindersScreen(settings, tree) { nav.popBackStack() } } }
+        }
         composable("streak") {
             Scaffold { padding -> Box(Modifier.padding(padding)) { StreakScreen(settings) { nav.popBackStack() } } }
         }
@@ -67,7 +85,10 @@ internal fun PrepBuddyShell(
                 val failed by settings.failed.collectAsStateWithLifecycle()
                 val autoEnrol by settings.autoEnrol.collectAsStateWithLifecycle()
                 SettingsScreen(sync, { model.sync() }, { nav.popBackStack() }, choice, failed,
-                    settings::select, autoEnrol, settings::setAutoEnrol, { TargetSettings(settings) }) {
+                    settings::select, autoEnrol, settings::setAutoEnrol, {
+                        TargetSettings(settings)
+                        OutlinedButton(onClick = { nav.navigate("reminders") }) { Text("Reminders") }
+                    }) {
                     nav.navigate("diagnostics") { launchSingleTop = true }
                 }
             }

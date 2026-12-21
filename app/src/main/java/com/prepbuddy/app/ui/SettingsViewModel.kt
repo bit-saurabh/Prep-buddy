@@ -15,10 +15,30 @@ import kotlinx.coroutines.launch
 
 internal class SettingsViewModel(
     private val repository: SettingsRepository, events: EventRepository,
-    private val days: com.prepbuddy.app.data.DayRepository, private val readStatus: () -> SystemStatus,
+    private val days: com.prepbuddy.app.data.DayRepository,
+    private val scheduler: com.prepbuddy.app.platform.ReminderScheduler, private val readStatus: () -> SystemStatus,
 ) : ViewModel() {
     val overview = days.overview.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val restError = MutableStateFlow<String?>(null)
+    val destination = MutableStateFlow<Pair<String, Long?>?>(null)
+    val reminders = scheduler.reminders.reminders.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+    val saving = MutableStateFlow(false)
+    fun update(r: com.prepbuddy.app.domain.Reminder, delete: Boolean = false) {
+        if (!saving.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            try {
+                if (delete) scheduler.reminders.delete(r.id) else scheduler.reminders.save(r)
+                scheduler.rescheduleAll("SETTINGS")
+                _failed.value = false
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _failed.value = true
+            } finally {
+                saving.value = false
+            }
+        }
+    }
     fun rest(day: java.time.LocalDate) = save { restError.value = days.toggle(day) }
     fun targets(t: com.prepbuddy.app.domain.Targets) = save { days.save(t) }
     val events = events.events.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)

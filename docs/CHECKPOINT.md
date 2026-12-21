@@ -14,22 +14,22 @@ Overwrite checkpoint before and after milestones ≤80 lines. Commit once immedi
 ## Milestones
 - M1 Streaks and heatmap — done · d2031e3
 - M2 Goals and Home — done · f4a40f5
-- M3 Notification foundation — in progress · pending
-- M4 Reminder controls and conditions — not started · pending
+- M3 Notification foundation — done · cde30a9
+- M4 Reminder controls and conditions — in progress · pending
 - M5 Timer alerts and actions — not started · pending
 - M6 Reliability and Diagnostics — not started · pending
 - M7 0.6.0 handoff — not started · pending
 ## Now
-M3 Notification foundation
-- Verify docs and record design
-- Wire channels, permission and scheduling
+M4 Reminder controls and conditions
+- Add reminder forms
+- Recheck fire conditions and route taps
 - Run targeted tests and commit.
 ## Uncommitted work
 Yes — checkpoint.
 ## Next action
-Begin Notification foundation.
+Begin Reminder controls and conditions.
 ## Decisions
 - Owner authorized C+D only. Earlier device gates remain open.
 - Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
 ## Not verified yet
-M3 onward, instrumentation execution and X300 behavior.
+M4 onward, instrumentation execution and X300 behavior.
