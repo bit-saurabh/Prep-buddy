@@ -18,14 +18,14 @@ Overwrite checkpoint before and after milestones ≤80 lines. Commit once immedi
 - M4 Reminder controls and conditions — done · aee9d97
 - M5 Timer alerts and actions — done · be54d31
 - M6 Reliability and Diagnostics — done · 9fa35b0
-- M7 0.6.0 handoff — done · HEAD (P3-CD-M7)
+- M7 0.6.0 handoff — done · 8d77442
 ## Now
 Complete · stopped after M7
 - Completed the gate with 122 passing tests
 - Verified signer, version and SHA-256 in progress.md
 - Recorded X300 checklist in docs/TASKS.md and stopped.
 ## Uncommitted work
-Yes — handoff docs and version pending M7 commit.
+Yes — only this post-commit checkpoint with the new hash.
 ## Next action
 Stop here and await the owner’s X300 results.
 ## Decisions
