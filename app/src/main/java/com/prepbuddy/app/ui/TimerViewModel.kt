@@ -30,6 +30,13 @@ internal class TimerViewModel(
 
     fun now() = repository.now()
     fun assign(id: Long?) { selection.value = Assignment(id) }
+    fun useLastSubject() {
+        selection.value = null
+        val latest = snapshot.value ?: return
+        if (latest.saved && latest.state.status == TimerStatus.FINISHED) {
+            command(TimerCommand.ACKNOWLEDGE, latest.state.generation)
+        }
+    }
     fun cancelDiscard() { short.value = false }
 
     fun foreground() {

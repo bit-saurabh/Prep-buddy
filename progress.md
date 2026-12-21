@@ -347,3 +347,10 @@ Did the X300 accept Update, keep the recorded data and pass the B1 checklist? Pl
 - Covered Monday, rest precedence, incomplete today, edits, threshold, Room history and Home smoke. DataStore allows zero or one new mark.
 - Not verified — Heatmap gestures and contrast on phone, Android instrumentation execution and real X300 behavior.
 - Commit `P3-CD-M1: calculate streaks and show weekly rest marks`.
+
+### P3-CD-M2 · 2026-12-21 · complete locally
+- Targets, DayRepository, GoalControls, Home shell, TimerViewModel, GoalTest and ShellTest.
+- Offline `gradlew.bat :app:testDebugUnitTest` filtered to GoalTest ShellTest.opensHome* ShellTest.bothPalettes* ShellTest.dashboard* passed.
+- Covered Monday cutover, fractional minutes, zero, exceeded and unset goals plus Home navigation and 160% palettes. Shortcut preserves active sessions.
+- Not verified — Physical ring rendering and preference changes, Android instrumentation execution and real X300 behavior.
+- Commit `P3-CD-M2: add daily and weekly goal rings and study shortcut`.

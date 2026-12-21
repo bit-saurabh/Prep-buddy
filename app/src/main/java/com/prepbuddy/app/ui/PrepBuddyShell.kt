@@ -125,7 +125,13 @@ internal fun PrepBuddyShell(
                                 notes = openTopic,
                                 highlights = {
                                     val days by settings.overview.collectAsStateWithLifecycle()
+                                    GoalControls(settings, home = true)
                                     StreakCard(days?.streak?.current ?: 0) { nav.navigate("streak") }
+                                    Button(modifier = Modifier.fillMaxWidth(), onClick = {
+                                        timer.useLastSubject()
+                                        sessions.showHistory(false)
+                                        nav.navigate(Tab.Timer.route) { restoreState = true; launchSingleTop = true }
+                                    }) { Text("Start studying") }
                                 },
                             )
                         }

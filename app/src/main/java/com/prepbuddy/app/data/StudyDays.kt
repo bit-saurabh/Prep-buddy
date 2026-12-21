@@ -30,10 +30,20 @@ internal class DayRepository(
 ) {
     private val threshold = intPreferencesKey("threshold")
     private val weeklyRest = intPreferencesKey("weekly_rest")
-    val targets = store.data.map { Targets(it[threshold] ?: 30, it[weeklyRest] ?: 1) }.distinctUntilChanged()
+    private val daily = intPreferencesKey("daily_goal")
+    private val weekly = intPreferencesKey("weekly_goal")
+    val targets = store.data.map {
+        Targets(it[threshold] ?: 30, it[weeklyRest] ?: 1, it[daily] ?: 240, it[weekly])
+    }.distinctUntilChanged()
     suspend fun save(t: Targets) {
         require(t.threshold > 0 && t.rests in 0..1)
-        store.edit { it[threshold] = t.threshold; it[weeklyRest] = t.rests }
+        require(t.daily > 0 && (t.weekly == null || t.weekly > 0))
+        store.edit {
+            it[threshold] = t.threshold
+            it[weeklyRest] = t.rests
+            it[daily] = t.daily
+            if (t.weekly == null) it.remove(weekly) else it[weekly] = t.weekly
+        }
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

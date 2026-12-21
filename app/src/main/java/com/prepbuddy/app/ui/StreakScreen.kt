@@ -19,6 +19,7 @@ internal fun TargetSettings(model: SettingsViewModel) {
     val days by model.overview.collectAsStateWithLifecycle()
     val t = days?.targets ?: return
     var edit by remember { mutableStateOf(false) }
+    GoalControls(model, home = false)
     Text("Streak", style = MaterialTheme.typography.titleMedium)
     OutlinedButton(onClick = { edit = true }) { Text("Streak threshold · ${t.threshold} min") }
     TimerSwitch("Allow one rest day per week", t.rests == 1) { model.targets(t.copy(rests = if (it) 1 else 0)) }

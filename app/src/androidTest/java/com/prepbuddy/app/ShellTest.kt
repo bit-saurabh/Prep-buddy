@@ -511,7 +511,7 @@ class ShellTest {
     @Test
     fun topicControlsUpdateAllLevelsAndSurviveResync() {
         assertSummary(0, 133)
-        compose.onNodeWithText("Overall progress").performClick()
+        compose.onNodeWithText("Overall progress").performScrollTo().performClick()
         reveal("DSA patterns")
         compose.onNodeWithText("DSA patterns").performClick()
         assertSummary(0, 28)

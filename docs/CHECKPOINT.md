@@ -12,23 +12,24 @@ M6 reliability live permission, exact access, battery and last fire with safe se
 M7 bump version. Single gate assembleDebug/testDebugUnitTest/assembleDebugAndroidTest/lintDebug. Stop and log 5 min lint stall. Retry failures only then gate. Signed APK path, SHA-256 and ~14 X300 checks: update, both tests first, study +3, locked countdown 2 once, 1/1 phases, controls, revision/nudge ±study, streak/rest, goals, reboot +5.
 Overwrite checkpoint before and after milestones ≤80 lines. Commit once immediately after tests (WIP Mx if low). Log ~8 lines each incl Not verified. Stop after M7.
 ## Milestones
-- M1 Streaks and heatmap — in progress · pending
-- M2 Goals and Home — not started · pending
+- M1 Streaks and heatmap — done · d2031e3
+- M2 Goals and Home — in progress · pending
 - M3 Notification foundation — not started · pending
 - M4 Reminder controls and conditions — not started · pending
 - M5 Timer alerts and actions — not started · pending
 - M6 Reliability and Diagnostics — not started · pending
 - M7 0.6.0 handoff — not started · pending
 ## Now
-M1 Streaks and heatmap
-- Build pure streaks and settings
-- Render heatmap and day details
+M2 Goals and Home
+- Compute goals from sessions
+- Add rings and shortcuts
 - Run targeted tests and commit.
 ## Uncommitted work
-Yes — checkpoint and review.
+Yes — checkpoint.
 ## Next action
-Begin Streaks and heatmap.
+Begin Goals and Home.
 ## Decisions
 - Owner authorized C+D only. Earlier device gates remain open.
+- Rest setting enables zero or one mark. Existing marks persist. Streaks and goals use saved focus.
 ## Not verified yet
-M1 onward, instrumentation execution and X300 behavior.
+M2 onward, instrumentation execution and X300 behavior.

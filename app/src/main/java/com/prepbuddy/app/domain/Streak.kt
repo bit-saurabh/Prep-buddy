@@ -3,7 +3,19 @@ package com.prepbuddy.app.domain
 import java.time.LocalDate
 
 internal fun LocalDate.monday() = minusDays(dayOfWeek.value - 1L)
-internal data class Targets(val threshold: Int = 30, val rests: Int = 1)
+internal data class Targets(val threshold: Int = 30, val rests: Int = 1, val daily: Int = 240, val weekly: Int? = null)
+
+internal data class Goal(val minutes: Long, val target: Int) {
+    val reached = target > 0 && minutes >= target
+    val fraction = if (target <= 0) 0f else (minutes.toFloat() / target).coerceIn(0f, 1f)
+}
+
+internal fun goals(ms: Map<LocalDate, Long>, today: LocalDate, targets: Targets) = buildList {
+    add(Goal((ms[today] ?: 0L) / MINUTE_MS, targets.daily))
+    targets.weekly?.let { goal ->
+        add(Goal(ms.filterKeys { it in today.monday()..today }.values.sum() / MINUTE_MS, goal))
+    }
+}
 internal data class Streak(val current: Int, val longest: Int)
 
 internal fun streak(minutes: Map<LocalDate, Long>, rests: Set<LocalDate>, threshold: Int, today: LocalDate): Streak {
